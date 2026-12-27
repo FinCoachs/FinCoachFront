@@ -1,0 +1,65 @@
+# FinCoach — application mobile
+
+Suivi de comptes bancaires et Mobile Money, budgets, import des transactions depuis les SMS (Android) et coach financier IA. Application Expo SDK 56 / React Native, en JavaScript. Le backend Laravel est dans un dépôt séparé (FinCoachBack).
+
+## Démarrer
+
+```bash
+nvm use            # version de Node définie dans .nvmrc
+npm install        # applique aussi les correctifs de patches/
+npm run web        # dans le navigateur
+npm run android    # build de développement sur un appareil ou un émulateur
+```
+
+L'import SMS, la connexion Google et les notifications push utilisent du code natif : ils ne fonctionnent pas dans Expo Go. Après un changement de `app.json` ou d'une dépendance native, régénérer le projet Android avec `npx expo prebuild --clean`.
+
+## Configuration
+
+Les valeurs par défaut sont dans `src/config.js`. Pour les changer en local, copier `.env.example` vers `.env.local`. Pour un build EAS, définir ces variables dans l'environnement EAS correspondant (`development`, `preview`, `production`).
+
+| Variable | Rôle |
+|---|---|
+| `EXPO_PUBLIC_API_URL` | Adresse de l'API |
+| `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` | Client OAuth Google de type « Web » |
+| `EXPO_PUBLIC_TERMS_URL`, `EXPO_PUBLIC_PRIVACY_URL` | Pages légales ; les liens et la case d'acceptation n'apparaissent que si elles sont définies |
+| `GOOGLE_SERVICES_JSON` | Fichier Firebase, en variable EAS de type « file ». Nécessaire aux notifications Android |
+
+Les variables `EXPO_PUBLIC_*` sont lisibles dans l'application : ne jamais y mettre de secret.
+
+La connexion Google sur Android demande en plus un client OAuth de type « Android » dans Google Cloud, avec le nom de paquet `com.eunock.FinCoach` et l'empreinte SHA-1 de chaque clé de signature.
+
+## Vérifier
+
+```bash
+npm run lint
+npm test
+npx expo-doctor
+```
+
+La CI GitHub lance le lint, les tests et un export Android à chaque pull request.
+
+## Construire
+
+```bash
+eas build --profile preview --platform android      # APK de test
+eas build --profile production --platform android   # AAB pour le Play Store
+```
+
+## Organisation
+
+| Dossier | Contenu |
+|---|---|
+| `src/screens` | Un fichier par écran : assemblage, sans appel réseau direct |
+| `src/components` | Composants partagés à la racine, composants d'une fonctionnalité dans son sous-dossier |
+| `src/hooks` | Logique réutilisable : `useSmsImport`, `useChat`, `useRemoteList`… |
+| `src/context` | Session, thème et données de l'utilisateur connecté |
+| `src/services` | API (`resources.js`), flux du coach, SMS, notifications, stockage |
+| `src/utils` | Fonctions pures, testées dans `__tests__` |
+| `src/constants` | Thème, opérateurs reconnus, types de transaction |
+
+Quelques règles :
+
+- Les montants sont des entiers : le franc CFA n'a pas de centimes.
+- Un nouvel opérateur ou expéditeur SMS s'ajoute dans `src/constants/operators.js`, avec un exemple de SMS anonymisé dans les tests du parseur.
+- Le texte d'un SMS n'est jamais enregistré ni envoyé ; seule une empreinte est conservée pour éviter les doublons.
+- Les commits suivent la forme `type(portée): description`, en français.

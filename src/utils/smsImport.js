@@ -9,13 +9,15 @@ const contentKey = (tx) => [toApiDate(tx.date), tx.type, Math.round(tx.montant),
 /**
  * Renvoie les empreintes des SMS déjà importés. Deux sources :
  *  1. les empreintes mémorisées sur cet appareil ;
- *  2. les transactions du serveur issues d'un SMS, pour couvrir une
- *     réinstallation ou un autre appareil. On compare des quantités : deux
- *     paiements identiques le même jour restent deux opérations distinctes.
+ *  2. les transactions du serveur, pour couvrir une réinstallation, un autre
+ *     appareil ou un import fait par une ancienne version. Le nom tiré d'un SMS
+ *     commence par l'opérateur : une saisie manuelle ne peut pas s'y confondre.
+ *     On compare des quantités : deux paiements identiques le même jour restent
+ *     deux opérations distinctes.
  */
 export const findImportedHashes = (smsTxs, knownHashes, serverTxs) => {
   const remaining = new Map();
-  serverTxs.filter((t) => t.viaSms).forEach((t) => {
+  serverTxs.forEach((t) => {
     const key = contentKey(t);
     remaining.set(key, (remaining.get(key) ?? 0) + 1);
   });

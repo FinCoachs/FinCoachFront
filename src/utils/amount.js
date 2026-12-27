@@ -17,3 +17,12 @@ export const parseAmountInput = (str) => {
   const n = parseInt(String(str ?? '').replace(/\D/g, ''), 10);
   return Number.isNaN(n) ? 0 : n;
 };
+
+export const BACKSPACE = 'backspace';
+const MAX_DIGITS = 10;
+
+/** Nouvelle saisie après une touche du pavé numérique, sans zéro en tête. */
+export const applyNumPadKey = (digits, key) => {
+  if (key === BACKSPACE) return digits.slice(0, -1);
+  return (digits + key).replace(/^0+/, '').slice(0, MAX_DIGITS);
+};

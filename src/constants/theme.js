@@ -41,11 +41,13 @@ export const DARK_COLORS = {
   onPrimary:   '#002817',
 
   // ── Sémantique ───────────────────────────────────────────
-  income:         '#00C47A',
-  expense:        '#FF5C5C',
-  warning:        '#F5B731',
-  error:          '#FF5C5C',
-  errorContainer: '#5C0000',
+  income:   '#00C47A',
+  expense:  '#FF5C5C',
+  success:  '#3DE8A0',
+  warning:  '#F5B731',
+  danger:   '#FF5C5C',
+  onDanger: '#2A0000',
+  overlay:  'rgba(0, 0, 0, 0.6)',
 
   transparent: 'transparent',
 };
@@ -88,17 +90,16 @@ export const LIGHT_COLORS = {
   onPrimary:   '#FFFFFF',
 
   // ── Sémantique ───────────────────────────────────────────
-  income:         '#006644',
-  expense:        '#C0392B',
-  warning:        '#B85E00',
-  error:          '#C0392B',
-  errorContainer: '#FCE8E8',
+  income:   '#006644',
+  expense:  '#C0392B',
+  success:  '#00875A',
+  warning:  '#A35200',
+  danger:   '#C0392B',
+  onDanger: '#FFFFFF',
+  overlay:  'rgba(0, 0, 0, 0.45)',
 
   transparent: 'transparent',
 };
-
-// Alias rétro-compatible
-export const COLORS = DARK_COLORS;
 
 // ── Ombres par thème ──────────────────────────────────────
 export const getShadow = (isDark) => isDark
@@ -127,18 +128,7 @@ export const BORDER_RADIUS = {
   sm: 8, md: 14, lg: 20, xl: 24, full: 9999,
 };
 
-export const SHADOWS = {
-  card: {
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 12,
-    elevation: 8,
-  },
-};
-
 export const TYPOGRAPHY = {
-  fontFamily: 'System',
   sizes: {
     displayAmount: { fontSize: 36, lineHeight: 44, fontWeight: '700' },
     headlineLg:    { fontSize: 28, lineHeight: 34, fontWeight: '700' },
@@ -149,5 +139,3 @@ export const TYPOGRAPHY = {
     labelSm:       { fontSize: 11, lineHeight: 14, fontWeight: '500' },
   },
 };
-
-export const SCREEN_SIZES = { maxWidth: 440 };

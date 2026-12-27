@@ -1,0 +1,19 @@
+/**
+ * Convertit un montant écrit dans un SMS en francs CFA entiers (le XOF n'a pas
+ * de sous-unité). Accepte « 5 000 », « 5,000 », « 5.000 », « 5 000,00 »…
+ */
+export const parseAmount = (str) => {
+  if (!str) return 0;
+  const digits = String(str)
+    .replace(/\s/g, '')
+    .replace(/[.,]\d{0,2}$/, '') // partie décimale : au plus 2 chiffres
+    .replace(/[.,]/g, '');       // séparateurs de milliers
+  const n = parseInt(digits, 10);
+  return Number.isNaN(n) ? 0 : n;
+};
+
+/** Montant saisi au clavier : on ne garde que les chiffres. */
+export const parseAmountInput = (str) => {
+  const n = parseInt(String(str ?? '').replace(/\D/g, ''), 10);
+  return Number.isNaN(n) ? 0 : n;
+};

@@ -28,7 +28,7 @@ export const CategoriesProvider = ({ children }) => {
     try {
       const res = await api.post('/budgets/', {
         libelle: cat.libelle,
-        plafond: cat.plafond || undefined,
+        plafond: cat.plafond ?? 0,
       });
       if (res.data.success) {
         const newId = res.data.data.id;

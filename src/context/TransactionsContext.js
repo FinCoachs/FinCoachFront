@@ -34,7 +34,7 @@ export const TransactionsProvider = ({ children }) => {
   const addTransaction = async ({ montant, date, description, type, categorie_id, compte_id }) => {
     const res = await api.post('/transactions/', {
       montant,
-      date: date instanceof Date ? date.toISOString() : date,
+      date: date instanceof Date ? date.toISOString().split('T')[0] : date,
       description: description || null,
       type,
       categorie_id,

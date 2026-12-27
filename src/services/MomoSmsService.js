@@ -292,7 +292,7 @@ export const parseMomoSms = (sms, operator) => {
       categorie: isBank ? 'Virement' : 'Autres',
       source: label,
       date:   new Date(Number(sms.date)),
-      smsRef: ref, balance, operator: op, rawSms: body,
+      smsRef: ref, balance, operator: op,
     };
   }
 
@@ -317,7 +317,7 @@ export const parseMomoSms = (sms, operator) => {
         : 'Autres',
       source: label,
       date:   new Date(Number(sms.date)),
-      smsRef: ref, balance, operator: op, rawSms: body,
+      smsRef: ref, balance, operator: op,
     };
   }
 
@@ -353,10 +353,10 @@ export const readMobileMoneyTransactions = () =>
     try {
       const SmsAndroid = require('react-native-get-sms-android');
       const allSenders = Object.values(OPERATORS).flat();
-      const minDate    = Date.now() - 90 * 24 * 60 * 60 * 1000; // 90 derniers jours
+      const minDate    = Date.now() - 365 * 24 * 60 * 60 * 1000; // 12 derniers mois
 
       SmsAndroid.list(
-        JSON.stringify({ box: 'inbox', maxCount: 300, indexFrom: 0, minDate }),
+        JSON.stringify({ box: 'inbox', maxCount: 1000, indexFrom: 0, minDate }),
         (err) => reject(new Error(err)),
         (_count, smsList) => {
           const messages = JSON.parse(smsList);

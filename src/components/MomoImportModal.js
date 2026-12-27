@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import {
   View, Text, StyleSheet, Modal, ScrollView,
-  TouchableOpacity, ActivityIndicator, Platform, Alert,
+  TouchableOpacity, ActivityIndicator, Platform, Alert, TextInput,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -11,15 +11,14 @@ import { useAccounts } from '../context/AccountContext';
 import { useCategories } from '../context/CategoriesContext';
 import { requestSmsPermission, readMobileMoneyTransactions } from '../services/MomoSmsService';
 import { SPACING, BORDER_RADIUS } from '../constants/theme';
+import { COLOR_OPTIONS } from '../constants/categories';
 
 // ── Badge opérateur ───────────────────────────────────────────────────────────
 
 const OPERATOR_COLORS = {
-  // Mobile Money
   mtn:      '#FFCC00',
   moov:     '#0070B8',
   celtiis:  '#E30613',
-  // Banques — couleur verte foncée commune pour les distinguer du MoMo
   ecobank:  '#006633',
   boa:      '#003087',
   uba:      '#CC0000',
@@ -38,11 +37,9 @@ const OPERATOR_COLORS = {
 };
 
 const OPERATOR_ABBR = {
-  // Mobile Money
   mtn:      'MTN',
   moov:     'MOV',
   celtiis:  'CEL',
-  // Banques
   ecobank:  'ECO',
   boa:      'BOA',
   uba:      'UBA',
@@ -60,15 +57,15 @@ const OPERATOR_ABBR = {
   batl:     'BAT',
 };
 
-// ── Ligne de transaction parsée ───────────────────────────────────────────────
+// ── Ligne de transaction (liste de sélection) ─────────────────────────────────
 
 const TxRow = ({ tx, selected, onToggle, colors, alreadyImported }) => {
-  const isCredit  = tx.type === 'entrée';
-  const dateStr   = tx.date instanceof Date
+  const isCredit = tx.type === 'entrée';
+  const dateStr  = tx.date instanceof Date
     ? tx.date.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })
     : '—';
-  const opColor   = OPERATOR_COLORS[tx.operator] ?? colors.primary;
-  const opAbbr    = OPERATOR_ABBR[tx.operator]   ?? '??';
+  const opColor  = OPERATOR_COLORS[tx.operator] ?? colors.primary;
+  const opAbbr   = OPERATOR_ABBR[tx.operator]   ?? '??';
 
   return (
     <TouchableOpacity
@@ -80,12 +77,9 @@ const TxRow = ({ tx, selected, onToggle, colors, alreadyImported }) => {
       onPress={() => !alreadyImported && onToggle()}
       activeOpacity={0.7}
     >
-      {/* Badge opérateur */}
       <View style={[styles.opBadge, { backgroundColor: opColor }]}>
         <Text style={styles.opBadgeText}>{opAbbr}</Text>
       </View>
-
-      {/* Checkbox */}
       <View style={[
         styles.checkbox,
         { borderColor: selected ? colors.primary : colors.border },
@@ -93,8 +87,6 @@ const TxRow = ({ tx, selected, onToggle, colors, alreadyImported }) => {
       ]}>
         {selected && <Ionicons name="checkmark" size={13} color="#fff" />}
       </View>
-
-      {/* Infos */}
       <View style={styles.txInfo}>
         <Text style={[styles.txName, { color: colors.textPrimary }]} numberOfLines={1}>
           {tx.name}
@@ -104,25 +96,77 @@ const TxRow = ({ tx, selected, onToggle, colors, alreadyImported }) => {
           <Text style={[styles.txDuplicate, { color: colors.placeholder }]}>déjà importé</Text>
         )}
       </View>
-
-      {/* Montant */}
-      <Text style={[
-        styles.txAmount,
-        { color: isCredit ? colors.income : colors.expense },
-      ]}>
+      <Text style={[styles.txAmount, { color: isCredit ? colors.income : colors.expense }]}>
         {isCredit ? '+' : '-'}{tx.montant.toLocaleString('fr-FR')} F
       </Text>
     </TouchableOpacity>
   );
 };
 
+// ── Ligne de review (assignation catégorie) ───────────────────────────────────
+
+const ReviewRow = ({ tx, category, onChangeCategory, colors }) => {
+  const isCredit = tx.type === 'entrée';
+  const dateStr  = tx.date instanceof Date
+    ? tx.date.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })
+    : '—';
+  const opColor  = OPERATOR_COLORS[tx.operator] ?? colors.primary;
+  const opAbbr   = OPERATOR_ABBR[tx.operator]   ?? '??';
+
+  return (
+    <View style={[styles.reviewRow, { borderBottomColor: colors.divider }]}>
+      <View style={styles.reviewRowTop}>
+        <View style={[styles.opBadge, { backgroundColor: opColor }]}>
+          <Text style={styles.opBadgeText}>{opAbbr}</Text>
+        </View>
+        <View style={styles.txInfo}>
+          <Text style={[styles.txName, { color: colors.textPrimary }]} numberOfLines={1}>
+            {tx.name}
+          </Text>
+          <Text style={[styles.txDate, { color: colors.placeholder }]}>{dateStr}</Text>
+        </View>
+        <Text style={[styles.txAmount, { color: isCredit ? colors.income : colors.expense }]}>
+          {isCredit ? '+' : '-'}{tx.montant.toLocaleString('fr-FR')} F
+        </Text>
+      </View>
+      <TouchableOpacity
+        style={[
+          styles.catChip,
+          {
+            borderColor: category ? (category.color ?? colors.primary) : colors.error,
+            backgroundColor: category
+              ? `${category.color ?? colors.primary}18`
+              : `${colors.error}18`,
+          },
+        ]}
+        onPress={onChangeCategory}
+        activeOpacity={0.7}
+      >
+        <View style={[
+          styles.catDot,
+          { backgroundColor: category?.color ?? colors.error },
+        ]} />
+        <Text style={[
+          styles.catChipText,
+          { color: category ? (category.color ?? colors.primary) : colors.error },
+        ]}>
+          {category ? category.libelle : 'Choisir une catégorie'}
+        </Text>
+        <Ionicons
+          name="chevron-down"
+          size={12}
+          color={category?.color ?? colors.error}
+        />
+      </TouchableOpacity>
+    </View>
+  );
+};
+
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
-// Cherche le meilleur compte existant pour un opérateur/source donné
 const findMatchingAccount = (accounts, source, operator) => {
-  const srcLow = (source || '').toLowerCase();
-  const opLow  = (operator || '').toLowerCase();
-  // Mots-clés extraits (ex: "BOA Bénin" → ["boa", "bénin"])
+  const srcLow   = (source   || '').toLowerCase();
+  const opLow    = (operator || '').toLowerCase();
   const srcWords = srcLow.split(/\s+/).filter(w => w.length > 2);
   return accounts.find(a => {
     const nameLow = a.name.toLowerCase();
@@ -135,40 +179,48 @@ const findMatchingAccount = (accounts, source, operator) => {
   }) ?? null;
 };
 
-// Mappe la catégorie SMS → catégorie backend
-const findCategory = (tx, categories) => {
+const suggestCategory = (tx, categories) => {
+  if (!categories?.length) return null;
   const name = (tx.name || '').toLowerCase();
   if (tx.type === 'entrée') {
     return categories.find(c => /transfert|virement/i.test(c.libelle))
         ?? categories.find(c => /salaire|revenu/i.test(c.libelle))
-        ?? categories[0];
+        ?? null;
   }
   if (/retrait/i.test(name)) {
     return categories.find(c => /espèce|cash/i.test(c.libelle))
         ?? categories.find(c => /transfert/i.test(c.libelle))
-        ?? categories[0];
+        ?? null;
   }
   if (/paiement|achat/i.test(name)) {
     return categories.find(c => /shopping|alimentation/i.test(c.libelle))
-        ?? categories[0];
+        ?? null;
   }
-  return categories.find(c => /transfert/i.test(c.libelle)) ?? categories[0];
+  return categories.find(c => /transfert/i.test(c.libelle)) ?? null;
 };
 
 // ── Modal principal ───────────────────────────────────────────────────────────
 
 export const MomoImportModal = ({ visible, onClose }) => {
-  const { colors }                                           = useTheme();
+  const { colors }                                             = useTheme();
   const { addTransaction, markSmsRefImported, isRefImported } = useTransactions();
-  const { accounts, addAccount }                             = useAccounts();
-  const { categories }                                       = useCategories();
+  const { accounts, addAccount }                              = useAccounts();
+  const { categories, addCategory }                           = useCategories();
 
+  // status : 'idle' | 'loading' | 'done' | 'review' | 'importing' | 'error'
   const [status,   setStatus]   = useState('idle');
-  // 'idle' | 'loading' | 'done' | 'importing' | 'error'
   const [parsed,   setParsed]   = useState([]);
   const [selected, setSelected] = useState(new Set());
   const [errorMsg, setErrorMsg] = useState('');
   const [progress, setProgress] = useState({ done: 0, total: 0 });
+
+  // Review step
+  const [txCategoryMap,   setTxCategoryMap]   = useState({}); // { txIndex: category }
+  const [catPickerIdx,    setCatPickerIdx]     = useState(null);
+  const [newCatName,      setNewCatName]       = useState('');
+  const [newCatColor,     setNewCatColor]      = useState(COLOR_OPTIONS[0]);
+  const [newCatSaving,    setNewCatSaving]     = useState(false);
+  const [showNewCatForm,  setShowNewCatForm]   = useState(false);
 
   useEffect(() => {
     if (visible) {
@@ -176,6 +228,10 @@ export const MomoImportModal = ({ visible, onClose }) => {
       setSelected(new Set());
       setStatus('idle');
       setProgress({ done: 0, total: 0 });
+      setTxCategoryMap({});
+      setCatPickerIdx(null);
+      setNewCatName('');
+      setShowNewCatForm(false);
     }
   }, [visible]);
 
@@ -196,7 +252,6 @@ export const MomoImportModal = ({ visible, onClose }) => {
     try {
       const txs = await readMobileMoneyTransactions();
       setParsed(txs);
-      // Pré-sélectionner seulement les transactions des 30 derniers jours
       const thirtyDaysAgo = Date.now() - 30 * 24 * 60 * 60 * 1000;
       const sel = new Set(
         txs
@@ -214,7 +269,7 @@ export const MomoImportModal = ({ visible, onClose }) => {
       setStatus('error');
       setErrorMsg(
         e.message?.includes('NativeModule')
-          ? 'Module natif non disponible.\nConstruisez un APK avec "npx expo run:android".'
+          ? 'Module natif non disponible.\nConstruisez un APK avec "eas build".'
           : (e.message || 'Erreur inconnue'),
       );
     }
@@ -242,22 +297,62 @@ export const MomoImportModal = ({ visible, onClose }) => {
     });
   };
 
-  // ── Import avec sauvegarde backend ────────────────────────────────────────
+  // ── Passage à l'étape review ────────────────────────────────────────────────
+
+  const handleGoReview = () => {
+    const map = {};
+    [...selected].forEach(i => {
+      const suggested = suggestCategory(parsed[i], categories);
+      if (suggested && !String(suggested.id).startsWith('local_')) {
+        map[i] = suggested;
+      }
+    });
+    setTxCategoryMap(map);
+    setCatPickerIdx(null);
+    setShowNewCatForm(false);
+    setStatus('review');
+  };
+
+  // ── Création rapide de catégorie (depuis la review) ──────────────────────────
+
+  const handleCreateCat = async () => {
+    const name = newCatName.trim();
+    if (!name) return;
+    setNewCatSaving(true);
+    try {
+      const newId = await addCategory({ libelle: name, plafond: 0, color: newCatColor });
+      if (newId) {
+        // Construire l'objet catégorie à partir des données locales + id retourné
+        const newCat = { id: newId, libelle: name, color: newCatColor };
+        if (catPickerIdx !== null) {
+          setTxCategoryMap(prev => ({ ...prev, [catPickerIdx]: newCat }));
+        }
+      }
+      setShowNewCatForm(false);
+      setNewCatName('');
+      setNewCatColor(COLOR_OPTIONS[0]);
+      setCatPickerIdx(null);
+    } finally {
+      setNewCatSaving(false);
+    }
+  };
+
+  // ── Import ─────────────────────────────────────────────────────────────────
 
   const handleImport = async () => {
     const toImport = [...selected]
-      .map((i) => parsed[i])
-      .filter((tx) => !isRefImported(tx.smsRef ?? ''));
+      .map((i) => ({ tx: parsed[i], idx: i }))
+      .filter(({ tx }) => !isRefImported(tx.smsRef ?? ''));
 
     if (!toImport.length) { onClose(); return; }
 
-    // Vérifier que des catégories existent
-    if (!categories || categories.length === 0) {
+    // Vérifier que toutes les transactions ont une catégorie
+    const missing = toImport.filter(({ idx }) => !txCategoryMap[idx]);
+    if (missing.length > 0) {
       Alert.alert(
         'Catégories manquantes',
-        'Aucune catégorie disponible. Créez d\'abord au moins une catégorie dans l\'application.',
+        `${missing.length} transaction${missing.length > 1 ? 's' : ''} sans catégorie.\nAssignez une catégorie à chaque transaction avant d'importer.`,
       );
-      setStatus('done');
       return;
     }
 
@@ -265,20 +360,18 @@ export const MomoImportModal = ({ visible, onClose }) => {
     setProgress({ done: 0, total: toImport.length });
 
     // Étape 1 : trouver ou créer les comptes manquants
-    const accountCache = {};  // source → compte_id
-
-    const uniqueSources = [...new Set(toImport.map((tx) => tx.source))];
+    const accountCache = {};
+    const uniqueSources = [...new Set(toImport.map(({ tx }) => tx.source))];
     for (const source of uniqueSources) {
       const existing = findMatchingAccount(
         accounts,
         source,
-        toImport.find((t) => t.source === source)?.operator,
+        toImport.find(({ tx }) => tx.source === source)?.tx.operator,
       );
-
       if (existing) {
         accountCache[source] = existing.id;
       } else {
-        const sampleTx = toImport.find((t) => t.source === source);
+        const sampleTx = toImport.find(({ tx }) => tx.source === source)?.tx;
         try {
           const created = await addAccount({
             libelle:       source,
@@ -286,28 +379,20 @@ export const MomoImportModal = ({ visible, onClose }) => {
             solde_initial: sampleTx?.balance ?? 0,
           });
           accountCache[source] = created?.id ?? null;
-          if (!created?.id) {
-            console.warn('[MomoImport] addAccount returned no id for source:', source);
-          }
         } catch (e) {
-          const detail = e?.response?.data?.message ?? e?.message;
-          console.warn('[MomoImport] addAccount failed for', source, ':', detail);
+          console.warn('[MomoImport] addAccount failed for', source, ':', e?.response?.data?.message ?? e?.message);
           accountCache[source] = null;
         }
       }
     }
 
-    // Étape 2 : importer chaque transaction vers le backend
+    // Étape 2 : importer chaque transaction
     let done = 0;
     let errors = 0;
     let lastErrorDetail = '';
-    // Catégorie de fallback = première catégorie disponible
-    const fallbackCat = categories[0];
 
-    for (const tx of toImport) {
+    for (const { tx, idx } of toImport) {
       const compteId = accountCache[tx.source] ?? null;
-
-      // compte_id est requis côté backend
       if (!compteId) {
         errors++;
         if (!lastErrorDetail) lastErrorDetail = `Compte introuvable pour "${tx.source}"`;
@@ -315,11 +400,17 @@ export const MomoImportModal = ({ visible, onClose }) => {
         continue;
       }
 
+      const cat   = txCategoryMap[idx];
+      const catId = cat?.id != null && !String(cat.id).startsWith('local_') ? cat.id : null;
+
+      if (!catId) {
+        errors++;
+        if (!lastErrorDetail) lastErrorDetail = 'Catégorie invalide (non synchronisée).';
+        setProgress({ done: done + errors, total: toImport.length });
+        continue;
+      }
+
       try {
-        const cat = findCategory(tx, categories) ?? fallbackCat;
-        // Rejeter les IDs locaux non synchronisés (ex: 'local_1234')
-        const catId = cat?.id != null && !String(cat.id).startsWith('local_') ? cat.id : null;
-        if (!catId) throw new Error('Catégories non synchronisées avec le serveur. Reconnectez-vous.');
         await addTransaction({
           montant:      tx.montant,
           date:         tx.date,
@@ -338,9 +429,7 @@ export const MomoImportModal = ({ visible, onClose }) => {
           (e?.response?.data ? JSON.stringify(e.response.data) : null) ??
           e?.message ??
           'Erreur inconnue';
-        console.warn('[MomoImport] addTransaction failed:', detail, '\nPayload:', {
-          montant: tx.montant, type: tx.type, compte_id: compteId,
-        });
+        console.warn('[MomoImport] addTransaction failed:', detail);
         if (!lastErrorDetail) lastErrorDetail = detail;
       }
       setProgress({ done: done + errors, total: toImport.length });
@@ -355,8 +444,12 @@ export const MomoImportModal = ({ visible, onClose }) => {
 
   // ── Render ─────────────────────────────────────────────────────────────────
 
-  const importableCount   = parsed.filter((tx) => !isRefImported(tx.smsRef ?? '')).length;
+  const importableCount      = parsed.filter((tx) => !isRefImported(tx.smsRef ?? '')).length;
   const alreadyImportedCount = parsed.length - importableCount;
+  const selectedList         = [...selected].map(i => ({ i, tx: parsed[i] }));
+
+  // Toutes les tx sélectionnées ont une catégorie assignée ?
+  const allCategorized = selectedList.every(({ i }) => txCategoryMap[i]);
 
   return (
     <Modal visible={visible} animationType="slide" transparent={false} onRequestClose={onClose}>
@@ -364,19 +457,34 @@ export const MomoImportModal = ({ visible, onClose }) => {
 
         {/* Header */}
         <View style={[styles.header, { borderBottomColor: colors.divider }]}>
-          <TouchableOpacity onPress={onClose} style={styles.closeBtn} activeOpacity={0.7}>
-            <Ionicons name="close" size={22} color={colors.textPrimary} />
+          <TouchableOpacity
+            onPress={() => {
+              if (status === 'review') { setStatus('done'); return; }
+              onClose();
+            }}
+            style={styles.closeBtn}
+            activeOpacity={0.7}
+          >
+            <Ionicons
+              name={status === 'review' ? 'arrow-back' : 'close'}
+              size={22}
+              color={colors.textPrimary}
+            />
           </TouchableOpacity>
           <View style={styles.headerCenter}>
-            <Text style={[styles.headerTitle, { color: colors.primary }]}>Import SMS</Text>
+            <Text style={[styles.headerTitle, { color: colors.primary }]}>
+              {status === 'review' ? 'Catégories' : 'Import SMS'}
+            </Text>
             <Text style={[styles.headerSub, { color: colors.textSecondary }]}>
-              MoMo · Moov · Celtiis · Ecobank · BOA · UBA · NSIA · +
+              {status === 'review'
+                ? 'Assignez une catégorie à chaque transaction'
+                : 'MoMo · Moov · Celtiis · Ecobank · BOA · UBA · NSIA · +'}
             </Text>
           </View>
           <View style={{ width: 36 }} />
         </View>
 
-        {/* ── État : idle ── */}
+        {/* ── idle ── */}
         {status === 'idle' && (
           <View style={styles.center}>
             <View style={[styles.iconWrap, { backgroundColor: `${colors.primary}15` }]}>
@@ -399,7 +507,7 @@ export const MomoImportModal = ({ visible, onClose }) => {
           </View>
         )}
 
-        {/* ── État : loading ── */}
+        {/* ── loading ── */}
         {status === 'loading' && (
           <View style={styles.center}>
             <ActivityIndicator size="large" color={colors.primary} />
@@ -409,7 +517,7 @@ export const MomoImportModal = ({ visible, onClose }) => {
           </View>
         )}
 
-        {/* ── État : error ── */}
+        {/* ── error ── */}
         {status === 'error' && (
           <View style={styles.center}>
             <Ionicons name="alert-circle-outline" size={48} color={colors.expense} />
@@ -425,7 +533,7 @@ export const MomoImportModal = ({ visible, onClose }) => {
           </View>
         )}
 
-        {/* ── État : importing ── */}
+        {/* ── importing ── */}
         {status === 'importing' && (
           <View style={styles.center}>
             <ActivityIndicator size="large" color={colors.primary} />
@@ -441,7 +549,7 @@ export const MomoImportModal = ({ visible, onClose }) => {
           </View>
         )}
 
-        {/* ── État : done ── */}
+        {/* ── done : sélection des transactions ── */}
         {status === 'done' && (
           <>
             <View style={[styles.controlBar, { borderBottomColor: colors.divider }]}>
@@ -494,16 +602,156 @@ export const MomoImportModal = ({ visible, onClose }) => {
               <View style={[styles.footer, { borderTopColor: colors.divider, backgroundColor: colors.surface }]}>
                 <TouchableOpacity
                   style={[styles.importBtn, { backgroundColor: colors.primary }]}
-                  onPress={handleImport}
+                  onPress={handleGoReview}
                   activeOpacity={0.85}
                 >
-                  <Ionicons name="checkmark-circle-outline" size={20} color="#fff" />
+                  <Ionicons name="pricetag-outline" size={20} color="#fff" />
                   <Text style={styles.importBtnText}>
-                    Importer {selected.size} transaction{selected.size > 1 ? 's' : ''}
+                    Continuer · {selected.size} transaction{selected.size > 1 ? 's' : ''}
                   </Text>
                 </TouchableOpacity>
               </View>
             )}
+          </>
+        )}
+
+        {/* ── review : assignation des catégories ── */}
+        {status === 'review' && (
+          <>
+            {categories.length === 0 && (
+              <View style={[styles.noCatBanner, { backgroundColor: `${colors.warning ?? '#F39C12'}18`, borderColor: colors.warning ?? '#F39C12' }]}>
+                <Ionicons name="warning-outline" size={16} color={colors.warning ?? '#F39C12'} />
+                <Text style={[styles.noCatBannerText, { color: colors.warning ?? '#F39C12' }]}>
+                  Aucune catégorie — créez-en une ci-dessous pour chaque transaction.
+                </Text>
+              </View>
+            )}
+
+            <ScrollView style={{ flex: 1 }} showsVerticalScrollIndicator={false}>
+              {selectedList.map(({ i, tx }) => (
+                <View key={i}>
+                  <ReviewRow
+                    tx={tx}
+                    category={txCategoryMap[i] ?? null}
+                    onChangeCategory={() => {
+                      setCatPickerIdx(catPickerIdx === i ? null : i);
+                      setShowNewCatForm(false);
+                    }}
+                    colors={colors}
+                  />
+
+                  {/* Picker inline de catégories */}
+                  {catPickerIdx === i && (
+                    <View style={[styles.catPicker, { backgroundColor: colors.surface, borderColor: colors.divider }]}>
+                      <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+                        {categories
+                          .filter(c => !String(c.id).startsWith('local_'))
+                          .map(cat => (
+                            <TouchableOpacity
+                              key={cat.id}
+                              style={[
+                                styles.catPickerChip,
+                                {
+                                  borderColor: cat.color ?? colors.primary,
+                                  backgroundColor: txCategoryMap[i]?.id === cat.id
+                                    ? `${cat.color ?? colors.primary}30`
+                                    : `${cat.color ?? colors.primary}10`,
+                                },
+                              ]}
+                              onPress={() => {
+                                setTxCategoryMap(prev => ({ ...prev, [i]: cat }));
+                                setCatPickerIdx(null);
+                              }}
+                              activeOpacity={0.7}
+                            >
+                              <View style={[styles.catDot, { backgroundColor: cat.color ?? colors.primary }]} />
+                              <Text style={[styles.catPickerText, { color: cat.color ?? colors.primary }]}>
+                                {cat.libelle}
+                              </Text>
+                            </TouchableOpacity>
+                          ))}
+                        <TouchableOpacity
+                          style={[styles.catPickerChip, styles.newCatChip, { borderColor: colors.border, backgroundColor: colors.inputBg }]}
+                          onPress={() => { setShowNewCatForm(true); setCatPickerIdx(i); }}
+                          activeOpacity={0.7}
+                        >
+                          <Ionicons name="add" size={14} color={colors.textSecondary} />
+                          <Text style={[styles.catPickerText, { color: colors.textSecondary }]}>Nouvelle</Text>
+                        </TouchableOpacity>
+                      </ScrollView>
+
+                      {showNewCatForm && catPickerIdx === i && (
+                        <View style={[styles.newCatForm, { borderTopColor: colors.divider }]}>
+                          <TextInput
+                            style={[styles.newCatInput, { color: colors.textPrimary, borderColor: colors.border, backgroundColor: colors.inputBg }]}
+                            placeholder="Nom de la catégorie"
+                            placeholderTextColor={colors.placeholder}
+                            value={newCatName}
+                            onChangeText={setNewCatName}
+                            autoFocus
+                          />
+                          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.colorRow}>
+                            {COLOR_OPTIONS.map(c => (
+                              <TouchableOpacity
+                                key={c}
+                                onPress={() => setNewCatColor(c)}
+                                style={[
+                                  styles.colorDot,
+                                  { backgroundColor: c },
+                                  newCatColor === c && styles.colorDotSelected,
+                                ]}
+                                activeOpacity={0.8}
+                              />
+                            ))}
+                          </ScrollView>
+                          <TouchableOpacity
+                            style={[
+                              styles.newCatSaveBtn,
+                              { backgroundColor: newCatName.trim() && !newCatSaving ? colors.primary : colors.inputBg },
+                            ]}
+                            onPress={handleCreateCat}
+                            disabled={!newCatName.trim() || newCatSaving}
+                            activeOpacity={0.8}
+                          >
+                            {newCatSaving
+                              ? <ActivityIndicator size="small" color="#fff" />
+                              : <Text style={[styles.newCatSaveBtnText, { color: newCatName.trim() ? '#fff' : colors.placeholder }]}>
+                                  Créer « {newCatName.trim() || '…'} »
+                                </Text>}
+                          </TouchableOpacity>
+                        </View>
+                      )}
+                    </View>
+                  )}
+                </View>
+              ))}
+              <View style={{ height: 100 }} />
+            </ScrollView>
+
+            <View style={[styles.footer, { borderTopColor: colors.divider, backgroundColor: colors.surface }]}>
+              {!allCategorized && (
+                <Text style={[styles.reviewWarning, { color: colors.error }]}>
+                  Assignez une catégorie à toutes les transactions avant de confirmer.
+                </Text>
+              )}
+              <TouchableOpacity
+                style={[
+                  styles.importBtn,
+                  { backgroundColor: allCategorized ? colors.primary : colors.inputBg },
+                ]}
+                onPress={allCategorized ? handleImport : undefined}
+                activeOpacity={allCategorized ? 0.85 : 1}
+              >
+                <Ionicons
+                  name="checkmark-circle-outline"
+                  size={20}
+                  color={allCategorized ? '#fff' : colors.textSecondary}
+                />
+                <Text style={[styles.importBtnText, !allCategorized && { color: colors.textSecondary }]}>
+                  Confirmer l'import · {selectedList.length} transaction{selectedList.length > 1 ? 's' : ''}
+                </Text>
+              </TouchableOpacity>
+            </View>
           </>
         )}
 
@@ -522,10 +770,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: SPACING.marginX, height: 60,
     borderBottomWidth: 1,
   },
-  closeBtn:    { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
-  headerCenter:{ flex: 1, alignItems: 'center' },
-  headerTitle: { fontSize: 17, fontWeight: '700' },
-  headerSub:   { fontSize: 11, marginTop: 1 },
+  closeBtn:     { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
+  headerCenter: { flex: 1, alignItems: 'center' },
+  headerTitle:  { fontSize: 17, fontWeight: '700' },
+  headerSub:    { fontSize: 11, marginTop: 1, textAlign: 'center' },
 
   center: {
     flex: 1, alignItems: 'center', justifyContent: 'center',
@@ -533,8 +781,7 @@ const styles = StyleSheet.create({
   },
   iconWrap: {
     width: 80, height: 80, borderRadius: 40,
-    alignItems: 'center', justifyContent: 'center',
-    marginBottom: 8,
+    alignItems: 'center', justifyContent: 'center', marginBottom: 8,
   },
   emptyTitle:  { fontSize: 18, fontWeight: '700', textAlign: 'center' },
   emptyHint:   { fontSize: 13, textAlign: 'center', lineHeight: 20 },
@@ -550,10 +797,8 @@ const styles = StyleSheet.create({
   readBtnText: { color: '#fff', fontSize: 15, fontWeight: '700' },
 
   controlBar: {
-    flexDirection: 'row', alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: SPACING.marginX, paddingVertical: 10,
-    borderBottomWidth: 1,
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
+    paddingHorizontal: SPACING.marginX, paddingVertical: 10, borderBottomWidth: 1,
   },
   countText:     { fontSize: 12 },
   countHint:     { fontSize: 10, marginTop: 1 },
@@ -564,10 +809,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: SPACING.marginX, paddingVertical: 14,
     borderBottomWidth: 1, gap: 10,
   },
-  opBadge: {
-    width: 32, height: 32, borderRadius: 8,
-    alignItems: 'center', justifyContent: 'center',
-  },
+  opBadge:     { width: 32, height: 32, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
   opBadgeText: { color: '#fff', fontSize: 9, fontWeight: '800' },
   checkbox: {
     width: 22, height: 22, borderRadius: 6, borderWidth: 2,
@@ -578,6 +820,64 @@ const styles = StyleSheet.create({
   txDate:      { fontSize: 11 },
   txDuplicate: { fontSize: 10, fontStyle: 'italic' },
   txAmount:    { fontSize: 14, fontWeight: '700', minWidth: 80, textAlign: 'right' },
+
+  // Review step
+  reviewRow: {
+    paddingHorizontal: SPACING.marginX, paddingVertical: 12,
+    borderBottomWidth: 1, gap: 8,
+  },
+  reviewRowTop: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+
+  catChip: {
+    flexDirection: 'row', alignItems: 'center', gap: 6,
+    paddingHorizontal: 12, paddingVertical: 7,
+    borderRadius: BORDER_RADIUS.full, borderWidth: 1.5,
+    alignSelf: 'flex-start', marginLeft: 42,
+  },
+  catDot:      { width: 8, height: 8, borderRadius: 4 },
+  catChipText: { fontSize: 12, fontWeight: '600' },
+
+  catPicker: {
+    marginHorizontal: SPACING.marginX, marginBottom: 8,
+    borderRadius: 12, borderWidth: 1, overflow: 'hidden',
+  },
+  catPickerChip: {
+    flexDirection: 'row', alignItems: 'center', gap: 5,
+    paddingHorizontal: 12, paddingVertical: 8,
+    borderRadius: 20, borderWidth: 1.5, marginRight: 8,
+    marginHorizontal: 4, marginVertical: 8,
+  },
+  newCatChip:    {},
+  catPickerText: { fontSize: 12, fontWeight: '600' },
+
+  newCatForm: {
+    padding: 12, borderTopWidth: 1, gap: 10,
+  },
+  newCatInput: {
+    height: 40, borderRadius: 8, borderWidth: 1,
+    paddingHorizontal: 12, fontSize: 14,
+  },
+  colorRow:        { marginVertical: 4 },
+  colorDot:        { width: 24, height: 24, borderRadius: 12, marginRight: 8 },
+  colorDotSelected: {
+    borderWidth: 3, borderColor: '#fff',
+    shadowColor: '#000', shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0.4, shadowRadius: 4, elevation: 4,
+  },
+  newCatSaveBtn: {
+    height: 38, borderRadius: 8,
+    alignItems: 'center', justifyContent: 'center',
+  },
+  newCatSaveBtnText: { fontSize: 13, fontWeight: '700' },
+
+  noCatBanner: {
+    flexDirection: 'row', alignItems: 'center', gap: 8,
+    margin: SPACING.marginX, padding: 10,
+    borderRadius: 10, borderWidth: 1,
+  },
+  noCatBannerText: { flex: 1, fontSize: 12, lineHeight: 17 },
+
+  reviewWarning: { fontSize: 12, textAlign: 'center', marginBottom: 6 },
 
   footer: {
     position: 'absolute', bottom: 0, left: 0, right: 0,

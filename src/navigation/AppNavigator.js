@@ -1,4 +1,5 @@
 import { NavigationContainer, DarkTheme, DefaultTheme } from '@react-navigation/native';
+import { navigationRef } from './navigationRef';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import {
   WelcomeScreen,
@@ -31,7 +32,7 @@ export const AppNavigator = () => {
   const { isDark, colors } = useTheme();
 
   return (
-    <NavigationContainer theme={buildNavTheme(isDark, colors)}>
+    <NavigationContainer ref={navigationRef} theme={buildNavTheme(isDark, colors)}>
       <Stack.Navigator
         initialRouteName="Welcome"
         screenOptions={{

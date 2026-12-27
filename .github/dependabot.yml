@@ -9,10 +9,15 @@ updates:
       # Versions imposées par le SDK : à mettre à jour avec « npx expo install --fix »
       - dependency-name: 'expo*'
       - dependency-name: '@expo/*'
+      - dependency-name: 'eslint-config-expo'
       - dependency-name: 'react'
       - dependency-name: 'react-dom'
       - dependency-name: 'react-native*'
+      - dependency-name: '@react-native-async-storage/*'
       - dependency-name: 'jest*'
+      # Pas encore compatible avec les plugins de eslint-config-expo
+      - dependency-name: 'eslint'
+        update-types: ['version-update:semver-major']
   - package-ecosystem: github-actions
     directory: /
     schedule:

@@ -7,18 +7,13 @@ export const DARK_COLORS = {
   // ── Surfaces ────────────────────────────────────────────
   background:             '#070E1C',
   surface:                '#0B1526',
-  surfaceLight:           '#101D30',
-  surfaceLighter:         '#152238',
   surfaceContainerHigh:   '#1E2D42',
-  surfaceContainerLowest: '#060C18',
 
   // ── Marque ──────────────────────────────────────────────
   primary:          '#3DE8A0',
   primaryDark:      '#00C47A',
-  primaryContainer: '#003D27',
 
   secondary:          '#F5B731',
-  secondaryContainer: '#6B4F00',
 
   // ── Verre / glassmorphisme ───────────────────────────────
   glassBg:     'rgba(16, 29, 48, 0.75)',
@@ -27,9 +22,6 @@ export const DARK_COLORS = {
   // ── Texte ───────────────────────────────────────────────
   textPrimary:      '#E2E8F8',
   textSecondary:    '#8BA3BF',
-  textWhite:        '#FFFFFF',
-  onSurface:        '#E2E8F8',
-  onSurfaceVariant: '#8BA3BF',
 
   // ── Tokens composites ────────────────────────────────────
   cardBg:      '#101D30',
@@ -48,26 +40,19 @@ export const DARK_COLORS = {
   danger:   '#FF5C5C',
   onDanger: '#2A0000',
   overlay:  'rgba(0, 0, 0, 0.6)',
-
-  transparent: 'transparent',
 };
 
 export const LIGHT_COLORS = {
   // ── Surfaces ────────────────────────────────────────────
   background:             '#EFF3FF',
   surface:                '#FFFFFF',
-  surfaceLight:           '#FFFFFF',
-  surfaceLighter:         '#F5F8FF',
   surfaceContainerHigh:   '#E2E9F8',
-  surfaceContainerLowest: '#EAF0FA',
 
   // ── Marque ──────────────────────────────────────────────
   primary:          '#00875A',
   primaryDark:      '#006644',
-  primaryContainer: '#C8F0DF',
 
   secondary:          '#A85E00',
-  secondaryContainer: '#FFE5B2',
 
   // ── Verre / glassmorphisme ───────────────────────────────
   glassBg:     'rgba(255, 255, 255, 0.90)',
@@ -76,9 +61,6 @@ export const LIGHT_COLORS = {
   // ── Texte ───────────────────────────────────────────────
   textPrimary:      '#0B1626',
   textSecondary:    '#3B5270',
-  textWhite:        '#FFFFFF',
-  onSurface:        '#0B1626',
-  onSurfaceVariant: '#3B5270',
 
   // ── Tokens composites ────────────────────────────────────
   cardBg:      '#FFFFFF',
@@ -97,8 +79,6 @@ export const LIGHT_COLORS = {
   danger:   '#C0392B',
   onDanger: '#FFFFFF',
   overlay:  'rgba(0, 0, 0, 0.45)',
-
-  transparent: 'transparent',
 };
 
 // ── Ombres par thème ──────────────────────────────────────
@@ -126,16 +106,4 @@ export const SPACING = {
 
 export const BORDER_RADIUS = {
   sm: 8, md: 14, lg: 20, xl: 24, full: 9999,
-};
-
-export const TYPOGRAPHY = {
-  sizes: {
-    displayAmount: { fontSize: 36, lineHeight: 44, fontWeight: '700' },
-    headlineLg:    { fontSize: 28, lineHeight: 34, fontWeight: '700' },
-    headlineMd:    { fontSize: 22, lineHeight: 28, fontWeight: '600' },
-    bodyLg:        { fontSize: 16, lineHeight: 24, fontWeight: '400' },
-    bodyMd:        { fontSize: 14, lineHeight: 20, fontWeight: '400' },
-    labelCaps:     { fontSize: 11, lineHeight: 16, fontWeight: '700', letterSpacing: 0.8, textTransform: 'uppercase' },
-    labelSm:       { fontSize: 11, lineHeight: 14, fontWeight: '500' },
-  },
 };

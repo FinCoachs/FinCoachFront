@@ -60,3 +60,15 @@ export const getPeriodRanges = (period, now = new Date()) => {
 
 export const filterByRange = (txs, { start, end }) =>
   txs.filter((t) => t.date >= start && t.date <= end);
+
+/** Jours d'un mois en semaines commençant le lundi ; null pour les cases vides du début. */
+export const monthGrid = (date) => {
+  const y = date.getFullYear();
+  const m = date.getMonth();
+  const offset = (new Date(y, m, 1).getDay() + 6) % 7;
+  const days   = new Date(y, m + 1, 0).getDate();
+  return [
+    ...Array(offset).fill(null),
+    ...Array.from({ length: days }, (_, i) => new Date(y, m, i + 1)),
+  ];
+};

@@ -17,8 +17,12 @@ describe('findImportedHashes', () => {
     expect([...findImportedHashes(list, new Set(['h1']), server)]).toEqual(['h1']);
   });
 
-  test('ignore une saisie manuelle identique', () => {
-    expect(findImportedHashes([tx()], new Set(), [tx({ viaSms: false })]).size).toBe(0);
+  test('reconnaît un import fait par une ancienne version, sans marque SMS', () => {
+    expect(findImportedHashes([tx()], new Set(), [tx({ viaSms: false })]).size).toBe(1);
+  });
+
+  test('ne confond pas avec une saisie manuelle', () => {
+    expect(findImportedHashes([tx()], new Set(), [tx({ name: 'PAUL' })]).size).toBe(0);
   });
 });
 

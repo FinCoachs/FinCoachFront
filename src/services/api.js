@@ -1,39 +1,64 @@
 import axios from 'axios';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { navigationRef } from '../navigation/navigationRef';
+import { API_URL } from '../config';
+import { getToken } from './tokenStorage';
 
-const API_URL = 'https://fincoachback.onrender.com/api';
+// Le serveur peut mettre plusieurs dizaines de secondes à se réveiller.
+const TIMEOUT_MS     = 30_000;
+const RETRY_DELAY_MS = 1_000;
 
 const api = axios.create({
   baseURL: API_URL,
-  headers: {
-    'Content-Type': 'application/json',
-    'Accept': 'application/json',
-  },
+  timeout: TIMEOUT_MS,
+  headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
 });
 
-api.interceptors.request.use(
-  async (config) => {
-    const token = await AsyncStorage.getItem('userToken');
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`;
-    }
-    return config;
-  },
-  (error) => Promise.reject(error)
-);
+let onUnauthorized = null;
+
+/** AuthContext s'enregistre ici pour fermer la session quand le jeton est refusé. */
+export const setUnauthorizedHandler = (handler) => { onUnauthorized = handler; };
+
+/** À appeler sur tout 401. Ignoré si le jeton refusé n'est plus celui de la session. */
+export const reportUnauthorized = async (rejectedToken) => {
+  if (rejectedToken && rejectedToken === (await getToken())) onUnauthorized?.();
+};
+
+api.interceptors.request.use(async (config) => {
+  const token = await getToken();
+  if (token) config.headers.Authorization = `Bearer ${token}`;
+  config.sentToken = token;
+  return config;
+});
 
 api.interceptors.response.use(
   (response) => response,
   async (error) => {
-    if (error.response?.status === 401) {
-      await AsyncStorage.removeItem('userToken');
-      if (navigationRef.isReady()) {
-        navigationRef.reset({ index: 0, routes: [{ name: 'Welcome' }] });
-      }
+    const { config, response } = error;
+
+    if (response?.status === 401) await reportUnauthorized(config?.sentToken);
+
+    // Une lecture sans réponse (réseau, délai dépassé) est retentée une fois.
+    const canRetry =
+      !response && config?.method === 'get' && !config.isRetry && !axios.isCancel(error);
+    if (canRetry) {
+      await new Promise((resolve) => setTimeout(resolve, RETRY_DELAY_MS));
+      return api({ ...config, isRetry: true });
     }
     return Promise.reject(error);
-  }
+  },
 );
+
+/** Message lisible par l'utilisateur. Le détail d'une erreur 5xx n'est jamais affiché. */
+export const getErrorMessage = (error, fallback) => {
+  if (!axios.isAxiosError(error)) return fallback;
+  if (!error.response) {
+    return error.code === 'ECONNABORTED'
+      ? 'Le serveur met trop de temps à répondre. Réessayez dans un instant.'
+      : 'Connexion impossible. Vérifiez votre réseau et réessayez.';
+  }
+  const { status, data } = error.response;
+  if (status >= 500) return fallback;
+  if (data?.errors) return Object.values(data.errors).flat().join('\n');
+  return data?.message || fallback;
+};
 
 export default api;

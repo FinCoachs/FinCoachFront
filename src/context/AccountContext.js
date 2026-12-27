@@ -1,5 +1,7 @@
-import { createContext, useContext, useState, useEffect, useCallback } from 'react';
-import api from '../services/api';
+import { createContext, useCallback, useContext, useEffect, useMemo } from 'react';
+import { useRemoteList } from '../hooks/useRemoteList';
+import { accountsApi } from '../services/resources';
+import { isAutoAccountNumber } from '../utils/smsImport';
 
 const CARD_COLORS = [
   { bg: '#1A3A6E', textColor: '#FFFFFF' },
@@ -10,72 +12,56 @@ const CARD_COLORS = [
   { bg: '#00838F', textColor: '#FFFFFF' },
 ];
 
-const detectTypeLabel = (libelle) => {
-  const l = libelle.toLowerCase();
-  if (/momo|mtn|moov|wave|flooz/.test(l)) return 'Mobile Money';
-  if (/espèce|espece|cash|liquid/.test(l))  return 'Espèces';
-  return 'Banque';
+export const ACCOUNT_KIND = { MOMO: 'Mobile Money', CASH: 'Espèces', BANK: 'Banque' };
+
+export const detectAccountKind = (name) => {
+  if (/momo|mtn|moov|wave|flooz|celtiis/i.test(name)) return ACCOUNT_KIND.MOMO;
+  if (/esp[èe]ce|cash|liquid/i.test(name))            return ACCOUNT_KIND.CASH;
+  return ACCOUNT_KIND.BANK;
 };
 
-const normalizeAccount = (acc, index) => {
-  const { bg, textColor } = CARD_COLORS[index % CARD_COLORS.length];
-  const abbr = acc.libelle.trim().split(/\s+/).map(w => w[0]).join('').slice(0, 3).toUpperCase();
-  return {
-    id:        acc.id,
-    name:      acc.libelle,
-    balance:   acc.solde ?? 0,
-    numero:    acc.numero,
-    typeLabel: detectTypeLabel(acc.libelle),
-    abbr,
-    bg,
-    textColor,
-  };
-};
+const normalizeAccount = (acc) => ({
+  id:            acc.id,
+  name:          acc.libelle,
+  balance:       acc.solde ?? 0,
+  numero:        acc.numero,
+  displayNumber: isAutoAccountNumber(acc.numero) ? null : acc.numero,
+  kind:          detectAccountKind(acc.libelle),
+  abbr:          acc.libelle.trim().split(/\s+/).map((w) => w[0]).join('').slice(0, 3).toUpperCase(),
+});
 
+const fetchAccounts = async () => (await accountsApi.list()).map(normalizeAccount);
 
 const AccountContext = createContext(null);
 
 export const AccountProvider = ({ children }) => {
-  const [accounts, setAccounts] = useState([]);
-  const [loading,  setLoading]  = useState(true);
+  const { items, loading, error, reload, mutate } =
+    useRemoteList(fetchAccounts, 'Impossible de charger vos comptes.');
 
-  const load = useCallback(async () => {
-    try {
-      const res = await api.get('/comptes/');
-      if (res.data.success) {
-        setAccounts(res.data.data.map((a, i) => normalizeAccount(a, i)));
-      }
-    } catch (_) {
-      // non authentifié ou réseau — liste vide
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  useEffect(() => { reload(); }, [reload]);
 
-  useEffect(() => { load(); }, [load]);
+  const addAccount = useCallback(async (fields) => {
+    const account = normalizeAccount(await accountsApi.create(fields));
+    // La réponse de création n'inclut pas toujours le solde de départ
+    const created = { ...account, balance: account.balance || fields.solde_initial || 0 };
+    mutate((prev) => [...prev, created]);
+    return created;
+  }, [mutate]);
 
-  const addAccount = async ({ libelle, numero, solde_initial = 0 }) => {
-    const res = await api.post('/comptes/', { libelle, numero, solde_initial });
-    if (res.data.success) {
-      const newAccount = normalizeAccount(res.data.data, accounts.length);
-      setAccounts(prev => [...prev, normalizeAccount(res.data.data, prev.length)]);
-      return newAccount;
-    }
-    return null;
-  };
+  const deleteAccount = useCallback(async (id) => {
+    await accountsApi.remove(id);
+    mutate((prev) => prev.filter((a) => a.id !== id));
+  }, [mutate]);
 
-  const deleteAccount = async (id) => {
-    await api.delete(`/comptes/${id}`);
-    setAccounts(prev => prev.filter(a => a.id !== id));
-  };
+  const value = useMemo(() => {
+    const accounts = items.map((a, i) => ({ ...a, ...CARD_COLORS[i % CARD_COLORS.length] }));
+    return {
+      accounts, loading, error, reload, addAccount, deleteAccount,
+      totalBalance: accounts.reduce((sum, a) => sum + a.balance, 0),
+    };
+  }, [items, loading, error, reload, addAccount, deleteAccount]);
 
-  const totalBalance = accounts.reduce((s, a) => s + a.balance, 0);
-
-  return (
-    <AccountContext.Provider value={{ accounts, addAccount, deleteAccount, loading, totalBalance, reload: load }}>
-      {children}
-    </AccountContext.Provider>
-  );
+  return <AccountContext.Provider value={value}>{children}</AccountContext.Provider>;
 };
 
 export const useAccounts = () => useContext(AccountContext);

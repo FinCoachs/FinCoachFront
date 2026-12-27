@@ -1,0 +1,62 @@
+const pad = (n) => String(n).padStart(2, '0');
+
+/** Date locale au format attendu par l'API (toISOString décalerait le jour autour de minuit). */
+export const toApiDate = (date) =>
+  `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+
+/** L'API renvoie un jour sans fuseau : on le lit comme une date locale. */
+export const parseApiDate = (value) => {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(value ?? '');
+  return m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : new Date(value);
+};
+
+export const isSameDay = (a, b) => toApiDate(a) === toApiDate(b);
+
+export const addDays = (date, n) =>
+  new Date(date.getFullYear(), date.getMonth(), date.getDate() + n);
+
+export const isInMonth = (date, month, year) =>
+  date.getMonth() === month && date.getFullYear() === year;
+
+/** « Aujourd'hui », « Hier », sinon la date formatée. */
+export const dayLabel = (date, options = { day: 'numeric', month: 'short' }, now = new Date()) => {
+  if (isSameDay(date, now)) return "Aujourd'hui";
+  if (isSameDay(date, addDays(now, -1))) return 'Hier';
+  return date.toLocaleDateString('fr-FR', options);
+};
+
+export const relativeTime = (value, now = new Date()) => {
+  if (!value) return '';
+  const date  = new Date(value);
+  const hours = (now - date) / 3_600_000;
+  if (Number.isNaN(hours)) return '';
+  if (hours < 1)      return "À l'instant";
+  if (hours < 24)     return `Il y a ${Math.floor(hours)} h`;
+  if (hours < 24 * 7) return `Il y a ${Math.floor(hours / 24)} j`;
+  return date.toLocaleDateString('fr-FR', { day: '2-digit', month: 'short' });
+};
+
+const endOfDay = (y, m, d) => new Date(y, m, d, 23, 59, 59, 999);
+
+/** Plage courante et plage précédente pour « Semaine », « Mois » ou « 3 mois ». */
+export const getPeriodRanges = (period, now = new Date()) => {
+  const y = now.getFullYear();
+  const m = now.getMonth();
+  const d = now.getDate();
+
+  if (period === 'Semaine') {
+    return {
+      current:  { start: new Date(y, m, d - 6),  end: endOfDay(y, m, d) },
+      previous: { start: new Date(y, m, d - 13), end: endOfDay(y, m, d - 7) },
+    };
+  }
+  const months = period === 'Mois' ? 1 : 3;
+  const first  = m - (months - 1);
+  return {
+    current:  { start: new Date(y, first, 1),          end: endOfDay(y, m, d) },
+    previous: { start: new Date(y, first - months, 1), end: endOfDay(y, first, 0) },
+  };
+};
+
+export const filterByRange = (txs, { start, end }) =>
+  txs.filter((t) => t.date >= start && t.date <= end);

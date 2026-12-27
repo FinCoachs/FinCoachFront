@@ -6,7 +6,7 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
     "splash": {
       "image": "./assets/splash-icon.png",
       "resizeMode": "contain",
@@ -25,7 +25,8 @@
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
-      "package": "com.eunock.FinCoach"
+      "package": "com.eunock.FinCoach",
+      "allowBackup": false
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -33,9 +34,9 @@
     "plugins": [
       "expo-status-bar",
       "expo-web-browser",
-      [
-        "@react-native-google-signin/google-signin"
-      ]
+      "expo-secure-store",
+      "expo-notifications",
+      "expo-system-ui"
     ],
     "extra": {
       "eas": {

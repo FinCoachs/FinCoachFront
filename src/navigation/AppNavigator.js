@@ -1,82 +1,84 @@
-import { NavigationContainer, DarkTheme, DefaultTheme } from '@react-navigation/native';
-import { navigationRef } from './navigationRef';
+import { useMemo } from 'react';
+import { DarkTheme, DefaultTheme, NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import {
-  WelcomeScreen,
-  SignupScreen,
-  LoginScreen,
-  ProfileSetupScreen,
-  AddTransactionScreen,
-  RecommandationsScreen,
-  ReportsScreen,
-} from '../../screens';
-import { SwipeNavigator } from './SwipeNavigator';
+import { AUTH_STATUS, useAuth } from '../context/AuthContext';
+import { SessionProviders } from '../context/SessionProviders';
 import { useTheme } from '../context/ThemeContext';
+import {
+  AddTransactionScreen, AlertsScreen, LoginScreen, ProfileSetupScreen,
+  RecommandationsScreen, ReportsScreen, SignupScreen, SmsImportScreen, StartupScreen,
+  WelcomeScreen,
+} from '../screens';
+import { MainTabs } from './MainTabs';
+import { navigationRef } from './navigationRef';
 
 const Stack = createNativeStackNavigator();
 
-const buildNavTheme = (isDark, colors) => ({
-  ...(isDark ? DarkTheme : DefaultTheme),
-  colors: {
-    ...(isDark ? DarkTheme.colors : DefaultTheme.colors),
-    primary:      colors.primary,
-    background:   colors.background,
-    card:         colors.background,
-    text:         colors.textPrimary,
-    border:       'transparent',
-    notification: colors.primary,
-  },
-});
+const buildNavTheme = (isDark, colors) => {
+  const base = isDark ? DarkTheme : DefaultTheme;
+  return {
+    ...base,
+    colors: {
+      ...base.colors,
+      primary:      colors.primary,
+      background:   colors.background,
+      card:         colors.background,
+      text:         colors.textPrimary,
+      border:       'transparent',
+      notification: colors.primary,
+    },
+  };
+};
+
+const SIGNED_OUT_SCREENS = (
+  <>
+    <Stack.Screen name="Welcome" component={WelcomeScreen} />
+    <Stack.Screen name="Signup"  component={SignupScreen} />
+    <Stack.Screen name="Login"   component={LoginScreen} />
+  </>
+);
+
+const SIGNED_IN_SCREENS = (
+  <>
+    <Stack.Screen name="Main"            component={MainTabs} />
+    <Stack.Screen name="AddTransaction"  component={AddTransactionScreen} options={{ animation: 'slide_from_bottom' }} />
+    <Stack.Screen name="SmsImport"       component={SmsImportScreen} options={{ animation: 'slide_from_bottom' }} />
+    <Stack.Screen name="Recommandations" component={RecommandationsScreen} />
+    <Stack.Screen name="Reports"         component={ReportsScreen} />
+    <Stack.Screen name="Alerts"          component={AlertsScreen} />
+  </>
+);
+
+// Les écrans disponibles dépendent de l'état de la session : il est impossible
+// d'atteindre un écran connecté sans jeton valide, ou l'inverse.
+const SCREENS = {
+  [AUTH_STATUS.SIGNED_OUT]: SIGNED_OUT_SCREENS,
+  [AUTH_STATUS.ONBOARDING]: <Stack.Screen name="ProfileSetup" component={ProfileSetupScreen} />,
+  [AUTH_STATUS.SIGNED_IN]:  SIGNED_IN_SCREENS,
+};
 
 export const AppNavigator = () => {
   const { isDark, colors } = useTheme();
+  const { status, user }   = useAuth();
+  const navTheme = useMemo(() => buildNavTheme(isDark, colors), [isDark, colors]);
 
-  return (
-    <NavigationContainer ref={navigationRef} theme={buildNavTheme(isDark, colors)}>
+  if (!SCREENS[status]) return <StartupScreen />;
+
+  const navigator = (
+    <NavigationContainer ref={navigationRef} theme={navTheme}>
       <Stack.Navigator
-        initialRouteName="Welcome"
         screenOptions={{
           headerShown: false,
           contentStyle: { backgroundColor: colors.background },
           animation: 'slide_from_right',
         }}
       >
-        {/* ── Flux d'authentification ── */}
-        <Stack.Screen name="Welcome"      component={WelcomeScreen} />
-        <Stack.Screen name="Signup"       component={SignupScreen} />
-        <Stack.Screen name="Login"        component={LoginScreen} />
-        <Stack.Screen name="ProfileSetup" component={ProfileSetupScreen} />
-
-        {/* ── Onglets principaux : balayage géré par SwipeNavigator ── */}
-        <Stack.Screen
-          name="Main"
-          component={SwipeNavigator}
-          options={{ animation: 'fade' }}
-        />
-
-        {/* ── Sous-écran modal ── */}
-        <Stack.Screen
-          name="AddTransaction"
-          component={AddTransactionScreen}
-          options={{ animation: 'slide_from_bottom' }}
-        />
-
-        {/* ── Sous-écrans Coach IA ── */}
-        <Stack.Screen
-          name="Recommandations"
-          component={RecommandationsScreen}
-          options={{ animation: 'slide_from_right' }}
-        />
-
-        {/* ── Statistiques ── */}
-        <Stack.Screen
-          name="Reports"
-          component={ReportsScreen}
-          options={{ animation: 'slide_from_right' }}
-        />
+        {SCREENS[status]}
       </Stack.Navigator>
     </NavigationContainer>
   );
-};
 
-export default AppNavigator;
+  return status === AUTH_STATUS.SIGNED_IN
+    ? <SessionProviders key={user.id}>{navigator}</SessionProviders>
+    : navigator;
+};

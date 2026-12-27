@@ -485,6 +485,24 @@ export const CoachIAScreen = ({ navigation }) => {
       setMessages(prev => prev.map(m =>
         m.id === streamMsgId ? { ...m, isStreaming: false } : m
       ));
+      if (xhr.status === 401) {
+        setMessages(prev => [...prev, {
+          id: `err-${Date.now()}`, expediteur: 'agent', time: getTime(),
+          contenu: "Session expirée. Veuillez vous reconnecter.",
+        }]);
+        setIsSending(false);
+        return;
+      }
+      if (xhr.status >= 400) {
+        if (!streamingStarted) {
+          setMessages(prev => [...prev, {
+            id: `err-${Date.now()}`, expediteur: 'agent', time: getTime(),
+            contenu: `Erreur serveur (${xhr.status}). Réessayez dans quelques instants.`,
+          }]);
+        }
+        setIsSending(false);
+        return;
+      }
       if (!streamingStarted) {
         setMessages(prev => [...prev, {
           id: `fallback-${Date.now()}`, expediteur: 'agent', time: getTime(),

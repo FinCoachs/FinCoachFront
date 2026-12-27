@@ -199,7 +199,7 @@ export const AddTransactionScreen = ({ navigation }) => {
     if (!name) return;
     setNewCatSaving(true);
     try {
-      const newId = await addCategory({ libelle: name, plafond: null, color: newCatColor });
+      const newId = await addCategory({ libelle: name, plafond: 0, color: newCatColor });
       if (newId) setSelectedCategoryId(newId);
       setShowNewCatForm(false);
       setNewCatName('');

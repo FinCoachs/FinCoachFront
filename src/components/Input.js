@@ -1,106 +1,85 @@
 import { useState } from 'react';
-import { View, TextInput, Text, TouchableOpacity, StyleSheet, Platform } from 'react-native';
+import { Platform, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { useTheme } from '../context/ThemeContext';
 import { BORDER_RADIUS, SPACING } from '../constants/theme';
+import { useTheme } from '../context/ThemeContext';
+import { createThemedStyles } from '../utils/themedStyles';
+import { IconButton } from './IconButton';
 
+/**
+ * Champ de saisie. `label` est toujours lu par les lecteurs d'écran ;
+ * `showLabel={false}` le masque visuellement. Les autres props vont au TextInput.
+ */
 export const Input = ({
   label,
-  placeholder,
-  value,
-  onChangeText,
+  showLabel = true,
   icon,
-  secureTextEntry = false,
-  keyboardType = 'default',
-  autoCapitalize = 'none',
+  suffix,
+  hint,
   error,
-  style,
+  secureTextEntry = false,
   containerStyle,
+  maxLength = 255,
+  ...inputProps
 }) => {
   const { colors } = useTheme();
   const styles     = getStyles(colors);
-
-  const [isFocused,    setIsFocused]    = useState(false);
-  const [showPassword, setShowPassword] = useState(false);
+  const [isFocused, setIsFocused] = useState(false);
+  const [isVisible, setIsVisible] = useState(false);
 
   return (
     <View style={[styles.container, containerStyle]}>
-      {label && <Text style={styles.label}>{label}</Text>}
-      <View style={[
-        styles.inputContainer,
-        isFocused && styles.inputFocused,
-        error     && styles.inputError,
-        style,
-      ]}>
-        {icon && <View style={styles.icon}>{icon}</View>}
+      {showLabel && <Text style={styles.label}>{label}</Text>}
+      <View style={[styles.field, isFocused && styles.focused, !!error && styles.invalid]}>
+        {icon && <Ionicons name={icon} size={20} color={colors.textSecondary} />}
         <TextInput
-          style={styles.input}
-          placeholder={placeholder}
+          autoCapitalize="none"
           placeholderTextColor={colors.placeholder}
-          value={value}
-          onChangeText={onChangeText}
-          secureTextEntry={secureTextEntry && !showPassword}
-          keyboardType={keyboardType}
-          autoCapitalize={autoCapitalize}
-          onFocus={() => setIsFocused(true)}
-          onBlur={() => setIsFocused(false)}
+          maxLength={maxLength}
+          {...inputProps}
+          style={styles.input}
+          secureTextEntry={secureTextEntry && !isVisible}
+          accessibilityLabel={label}
+          accessibilityHint={error || hint}
+          onFocus={(e) => { setIsFocused(true);  inputProps.onFocus?.(e); }}
+          onBlur={(e)  => { setIsFocused(false); inputProps.onBlur?.(e); }}
         />
+        {suffix && <Text style={styles.suffix}>{suffix}</Text>}
         {secureTextEntry && (
-          <TouchableOpacity
-            style={styles.eyeButton}
-            onPress={() => setShowPassword(v => !v)}
-            activeOpacity={0.7}
-          >
-            <Ionicons
-              name={showPassword ? 'eye-outline' : 'eye-off-outline'}
-              size={20}
-              color={colors.textSecondary}
-            />
-          </TouchableOpacity>
+          <IconButton
+            plain
+            icon={isVisible ? 'eye-off-outline' : 'eye-outline'}
+            size={20}
+            label={isVisible ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
+            onPress={() => setIsVisible((v) => !v)}
+          />
         )}
       </View>
-      {error && <Text style={styles.errorText}>{error}</Text>}
+      {hint && !error && <Text style={styles.hint}>{hint}</Text>}
+      {!!error && <Text style={styles.error} accessibilityLiveRegion="polite">{error}</Text>}
     </View>
   );
 };
 
-const getStyles = (colors) => StyleSheet.create({
-  container: { marginBottom: SPACING.md },
+const getStyles = createThemedStyles((colors) => StyleSheet.create({
+  container: { gap: 6 },
   label: {
-    color: colors.textSecondary,
-    fontSize: 11,
-    fontWeight: '600',
-    marginBottom: 6,
-    marginLeft: 4,
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
+    fontSize: 11, fontWeight: '700', letterSpacing: 0.5, textTransform: 'uppercase',
+    color: colors.textSecondary, marginLeft: 4,
   },
-  inputContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: colors.inputBg,
-    borderRadius: BORDER_RADIUS.md,
-    height: 56,
-    borderWidth: 1.5,
-    borderColor: colors.borderLight,
+  field: {
+    flexDirection: 'row', alignItems: 'center', gap: 10,
+    minHeight: 54, paddingHorizontal: SPACING.md,
+    backgroundColor: colors.inputBg, borderRadius: BORDER_RADIUS.md,
+    borderWidth: 1.5, borderColor: colors.borderLight,
   },
-  inputFocused: { borderColor: colors.primary, backgroundColor: `${colors.primary}08` },
-  inputError:   { borderColor: colors.error,   backgroundColor: `${colors.error}08`   },
-  icon:         { paddingLeft: SPACING.md },
+  focused: { borderColor: colors.primary },
+  invalid: { borderColor: colors.danger },
   input: {
-    flex: 1,
-    color: colors.textPrimary,
-    fontSize: 15,
-    paddingHorizontal: SPACING.md,
-    ...Platform.select({ web: { outlineStyle: 'none' } }),
+    flex: 1, fontSize: 15, color: colors.textPrimary, paddingVertical: 12,
+    ...Platform.select({ web: { outlineStyle: 'none' }, default: {} }),
   },
-  eyeButton: { paddingRight: SPACING.md },
-  errorText: {
-    color: colors.error,
-    fontSize: 12,
-    marginTop: SPACING.xs,
-    marginLeft: 4,
-  },
-});
-
-export default Input;
+  suffix: { fontSize: 12, fontWeight: '600', color: colors.textSecondary },
+  hint:   { fontSize: 12, color: colors.textSecondary, marginLeft: 4 },
+  error:  { fontSize: 12, color: colors.danger, marginLeft: 4 },
+}));

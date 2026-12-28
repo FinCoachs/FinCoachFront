@@ -5,7 +5,6 @@ jest.mock('../../../modules/sms-reader', () => ({
   __esModule: true,
   default: { listInboxAsync: jest.fn() },
 }));
-jest.mock('../logger');
 jest.mock('expo-crypto', () => ({
   CryptoDigestAlgorithm: { SHA256: 'SHA-256' },
   digestStringAsync: async (_algorithm: string, text: string) => `empreinte:${text}`,

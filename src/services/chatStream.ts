@@ -1,12 +1,13 @@
 import { API_URL } from '../config';
 import { reportUnauthorized } from './api';
+import { ExpectedError } from './errors';
 import type { Id } from '../types';
 import { type SseResult, createSseReader } from './sse';
 import { getToken } from './tokenStorage';
 
 const STREAM_TIMEOUT_MS = 120_000;
 
-export class ChatError extends Error {
+export class ChatError extends ExpectedError {
   reason: 'http' | 'network' | 'timeout' | 'empty';
   status: number;
 

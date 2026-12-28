@@ -34,6 +34,8 @@ const createState = () => {
       { categorie: 'Épargne', label: 'Épargne', icon: 'piggy-bank-outline', iconLib: 'community', texte: 'Mettez 10 000 FCFA de côté.', temps: 'Cette semaine' },
     ] as ApiRecommendation[],
     conversations: [{ id: 'v-1', title: 'Épargner pour un projet', updated_at: '2026-06-14T09:00:00Z' }] as ApiConversation[],
+    /** Contenu brut des rapports de plantage envoyés. */
+    crashReports: [] as string[],
     /** Pannes à simuler. */
     down: false,
     sessionExpired: false,
@@ -56,6 +58,10 @@ export const mockApi = async (page: Page) => {
   const handle = async (route: Route) => {
     const request = route.request();
     const path = new URL(request.url()).pathname.replace(/^\/api|\/$/g, '');
+    if (path === '/1/envelope') { // Sentry
+      state.crashReports.push(request.postData() ?? '');
+      return route.fulfill({ json: {} });
+    }
     const key = `${request.method()} ${path}`;
     const body = request.postDataJSON() ?? {};
     const json = (data: object, status = 200) => route.fulfill({ status, json: data });

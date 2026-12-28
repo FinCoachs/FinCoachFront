@@ -12,5 +12,8 @@ export const GOOGLE_WEB_CLIENT_ID =
 export const TERMS_URL   = process.env.EXPO_PUBLIC_TERMS_URL   || '';
 export const PRIVACY_URL = process.env.EXPO_PUBLIC_PRIVACY_URL || '';
 
+/** Clé publique d'envoi des rapports de plantage. Vide : aucun rapport. */
+export const SENTRY_DSN = process.env.EXPO_PUBLIC_SENTRY_DSN || '';
+
 export const EAS_PROJECT_ID =
   Constants.easConfig?.projectId ?? Constants.expoConfig?.extra?.eas?.projectId ?? null;

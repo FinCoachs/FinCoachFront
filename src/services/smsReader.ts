@@ -3,7 +3,6 @@ import * as Crypto from 'expo-crypto';
 import SmsReader from '../../modules/sms-reader';
 import { KNOWN_SENDERS } from '../constants/operators';
 import type { SmsTransaction } from '../types';
-import { logError } from './logger';
 import { type ParsedSms, parseSms } from './smsParser';
 
 const MAX_SMS    = 1000; // messages d'opérateurs reconnus, les plus récents d'abord
@@ -25,7 +24,6 @@ const listInbox = async () => {
   try {
     return await SmsReader.listInboxAsync(KNOWN_SENDERS, Date.now() - MAX_AGE_MS, MAX_SMS);
   } catch (e) {
-    logError('sms', e);
     throw new Error('Impossible de lire les SMS de cet appareil.', { cause: e });
   }
 };

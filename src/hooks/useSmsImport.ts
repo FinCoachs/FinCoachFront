@@ -6,6 +6,7 @@ import { useUser } from '../context/AuthContext';
 import { useCategories } from '../context/CategoriesContext';
 import { useTransactions } from '../context/TransactionsContext';
 import { getErrorMessage, getErrorStatus } from '../services/api';
+import { ExpectedError } from '../services/errors';
 import { logError } from '../services/logger';
 import { readSmsTransactions, requestSmsPermission } from '../services/smsReader';
 import { STORAGE_KEYS, loadImportedHashes, readJson, saveImportedHashes, writeJson } from '../services/storage';
@@ -78,7 +79,7 @@ export const useSmsImport = () => {
     setError('');
     try {
       if (!(await requestSmsPermission())) {
-        throw new Error("L'accès aux SMS est refusé. Vous pouvez l'autoriser dans les paramètres d'Android, ou saisir vos transactions à la main.");
+        throw new ExpectedError("L'accès aux SMS est refusé. Vous pouvez l'autoriser dans les paramètres d'Android, ou saisir vos transactions à la main.");
       }
       const [hashes, txs] = await Promise.all([
         loadImportedHashes(user.id),

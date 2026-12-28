@@ -29,7 +29,10 @@ export default defineConfig({
   webServer: {
     // --clear : l'adresse de l'API est figée dans le cache de Metro
     command: `npx expo export --platform web --output-dir dist --clear && npx expo serve --port ${PORT}`,
-    env: { EXPO_PUBLIC_API_URL: `${BASE_URL}/api` },
+    env: {
+      EXPO_PUBLIC_API_URL: `${BASE_URL}/api`,
+      EXPO_PUBLIC_SENTRY_DSN: `http://cledetest@localhost:${PORT}/1`, // reçu par le faux backend
+    },
     url: BASE_URL,
     timeout: 300_000,
     reuseExistingServer: false,

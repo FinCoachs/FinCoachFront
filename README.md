@@ -22,11 +22,19 @@ Les valeurs par défaut sont dans `src/config.ts`. Pour les changer en local, co
 | `EXPO_PUBLIC_API_URL` | Adresse de l'API |
 | `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` | Client OAuth Google de type « Web » |
 | `EXPO_PUBLIC_TERMS_URL`, `EXPO_PUBLIC_PRIVACY_URL` | Pages légales ; les liens et la case d'acceptation n'apparaissent que si elles sont définies |
+| `EXPO_PUBLIC_SENTRY_DSN` | Clé d'envoi des rapports de plantage. Vide : rien n'est envoyé |
+| `SENTRY_ORG`, `SENTRY_PROJECT`, `SENTRY_AUTH_TOKEN` | Source maps envoyées à Sentry pendant un build EAS. Le jeton est un secret : à définir dans EAS uniquement |
 | `GOOGLE_SERVICES_JSON` | Fichier Firebase, en variable EAS de type « file ». Nécessaire aux notifications Android |
 
 Les variables `EXPO_PUBLIC_*` sont lisibles dans l'application : ne jamais y mettre de secret.
 
 La connexion Google sur Android demande en plus un client OAuth de type « Android » dans Google Cloud, avec le nom de paquet `com.eunock.FinCoach` et l'empreinte SHA-1 de chaque clé de signature.
+
+### Rapports de plantage
+
+Créer un projet « React Native » sur [sentry.io](https://sentry.io), puis renseigner les variables ci-dessus dans EAS. Un rapport contient l'erreur, le modèle d'appareil et la version de l'application ; jamais l'utilisateur, ses requêtes ni ses montants (`src/services/crashReporter.ts`). Dans les réglages du projet Sentry, activer aussi « Prevent Storing of IP Addresses », et mentionner Sentry dans la politique de confidentialité.
+
+Une erreur rattrapée passe par `logError`. Une panne attendue (réseau, refus de l'utilisateur) étend `ExpectedError` : elle n'est pas signalée.
 
 ## Vérifier
 

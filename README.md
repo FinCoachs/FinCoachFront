@@ -34,10 +34,13 @@ La connexion Google sur Android demande en plus un client OAuth de type « Andro
 npm run lint
 npm run typecheck
 npm test
+npm run e2e        # utilise le Google Chrome installé sur la machine
 npx expo-doctor
 ```
 
-La CI GitHub lance le lint, le typage, les tests et un export Android à chaque pull request.
+Les tests de bout en bout (`e2e/`) pilotent la version web contre un faux backend : ils ne touchent jamais au vrai serveur. L'import SMS, la connexion Google et les notifications n'existent que sur Android : ils restent à vérifier sur un téléphone.
+
+La CI GitHub lance le lint, le typage, tous ces tests et un export Android à chaque pull request.
 
 ## Construire
 

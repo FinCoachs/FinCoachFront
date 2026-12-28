@@ -9,7 +9,8 @@
     "web": "expo start --web",
     "test": "jest",
     "lint": "eslint . --max-warnings 0",
-    "typecheck": "tsc"
+    "typecheck": "tsc",
+    "e2e": "playwright test"
   },
   "dependencies": {
     "@expo/metro-runtime": "~57.0.19",
@@ -43,6 +44,7 @@
   },
   "private": true,
   "devDependencies": {
+    "@playwright/test": "~1.66.1",
     "@types/jest": "^29.5.14",
     "@types/react": "~19.2.2",
     "eslint": "^9.39.5",
@@ -56,7 +58,8 @@
     "testPathIgnorePatterns": [
       "/node_modules/",
       "/android/",
-      "/dist/"
+      "/dist/",
+      "/e2e/"
     ]
   }
 }

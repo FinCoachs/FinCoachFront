@@ -1,0 +1,62 @@
+import { button, expect, openTab, signIn, submitLogin, test, text } from './fixtures';
+import { PASSWORD } from './mockApi';
+
+test('inscription : erreurs, puis profil financier, puis tableau de bord', async ({ app, api }) => {
+  await button(app, 'Créer un compte').click();
+  await button(app, 'Continuer').click();
+  await expect(text(app, 'Le nom complet est requis')).toBeVisible();
+
+  await app.getByLabel('Nom complet').fill('Awa Test');
+  await app.getByLabel('E-mail').fill('awa@test.dev');
+  await app.getByLabel('Mot de passe', { exact: true }).fill(PASSWORD);
+  await app.getByLabel('Confirmer le mot de passe').fill(PASSWORD);
+  await button(app, 'Continuer').click();
+
+  await expect(text(app, 'Votre profil financier')).toBeVisible();
+  for (const answer of ['Salarié', '50 000 – 150 000 FCFA', 'Suivre mes dépenses', 'Seul(e)']) {
+    await app.getByRole('radio', { name: answer }).click();
+  }
+  await app.getByRole('checkbox', { name: 'Espèces' }).click();
+  await button(app, 'Commencer avec FinCoach').click();
+
+  await expect(text(app, 'Bonjour, Awa')).toBeVisible();
+  expect(api.accounts.map((a) => a.libelle)).toContain('Espèces');
+});
+
+test('connexion : refus, puis succès conservé au rechargement', async ({ app }) => {
+  await button(app, "J'ai déjà un compte").click();
+  await submitLogin(app, 'mauvais-mot-de-passe');
+  await expect(text(app, 'Identifiants incorrects')).toBeVisible();
+
+  await submitLogin(app);
+  await expect(text(app, 'Bonjour, Awa')).toBeVisible();
+  await app.reload();
+  await expect(text(app, 'Bonjour, Awa')).toBeVisible();
+});
+
+test('serveur en panne au démarrage : la session est gardée', async ({ app, api }) => {
+  await signIn(app);
+  api.down = true;
+  await app.reload();
+  await expect(text(app, 'Serveur injoignable')).toBeVisible({ timeout: 20_000 });
+
+  api.down = false;
+  await button(app, 'Réessayer').click();
+  await expect(text(app, 'Bonjour, Awa')).toBeVisible();
+});
+
+test("session expirée : retour à l'accueil avec une explication", async ({ app, api }) => {
+  await signIn(app);
+  api.sessionExpired = true;
+  await app.reload();
+  await expect(text(app, 'Votre session a expiré')).toBeVisible();
+});
+
+test('déconnexion : aucun jeton ne reste sur l’appareil', async ({ app }) => {
+  await signIn(app);
+  await openTab(app, 'Profil');
+  await button(app, 'Se déconnecter').click();
+  await app.getByRole('alert').getByRole('button', { name: 'Se déconnecter' }).click();
+  await expect(text(app, 'Votre argent, enfin sous contrôle.')).toBeVisible();
+  expect(await app.evaluate(() => JSON.stringify(localStorage))).not.toContain('jeton-de-test');
+});

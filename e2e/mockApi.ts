@@ -1,0 +1,148 @@
+import type { Page, Route } from '@playwright/test';
+import type {
+  ApiAccount, ApiAlert, ApiCategory, ApiConversation, ApiRecommendation, ApiTransaction, ApiUser,
+} from '../src/services/resources';
+
+export const PASSWORD = 'motdepasse';
+/** Horloge du navigateur : les écrans dépendent du mois en cours. */
+export const NOW = new Date('2026-06-15T10:00:00+01:00');
+const TOKEN = 'jeton-de-test';
+
+const account = (id: string, libelle: string, solde: number): ApiAccount => ({ id, libelle, solde, numero: `NUM-${id}-0001` });
+const category = (id: string, libelle: string, plafond: number | null): ApiCategory => ({ id, libelle, plafond });
+
+const createState = () => {
+  const accounts = [account('a-mtn', 'MTN MoMo', 85_000), account('a-boa', 'BOA Bénin', 240_000)];
+  const categories = [category('c-food', 'Alimentation', 50_000), category('c-bus', 'Transport', 20_000), category('c-pay', 'Salaire', null)];
+  const tx = (
+    id: string, date: string, type: ApiTransaction['type'], montant: number, description: string, categorie: number, compte: number,
+  ): ApiTransaction => ({ id, date, type, montant, description, categorie: categories[categorie], compte: accounts[compte] });
+
+  return {
+    user: { id: 'u-1', name: 'Awa Test', email: 'awa@test.dev', profil: '{}' } as ApiUser,
+    accounts,
+    categories,
+    transactions: [
+      tx('t-1', '2026-06-15', 'depense', 12_000, 'Marché Dantokpa', 0, 0),
+      tx('t-2', '2026-06-14', 'depense', 19_000, 'Zem du mois', 1, 0),
+      tx('t-3', '2026-06-02', 'revenu', 150_000, 'Virement employeur', 2, 1),
+      tx('t-4', '2026-05-06', 'depense', 8_000, 'Vieille course', 0, 0),
+    ],
+    alerts: [{ id: 'n-1', message: 'Budget Transport presque atteint', lue: false, date: '2026-06-15' }] as ApiAlert[],
+    recommendations: [
+      { categorie: 'Alertes', label: 'Budget', icon: 'alert-circle-outline', iconLib: 'ionicons', texte: 'Votre budget transport est presque atteint.', temps: "Aujourd'hui" },
+      { categorie: 'Épargne', label: 'Épargne', icon: 'piggy-bank-outline', iconLib: 'community', texte: 'Mettez 10 000 FCFA de côté.', temps: 'Cette semaine' },
+    ] as ApiRecommendation[],
+    conversations: [{ id: 'v-1', title: 'Épargner pour un projet', updated_at: '2026-06-14T09:00:00Z' }] as ApiConversation[],
+    /** Pannes à simuler. */
+    down: false,
+    sessionExpired: false,
+    chatFails: false,
+  };
+};
+
+const sse = (...events: object[]) =>
+  [...events.map((e) => `data: ${JSON.stringify(e)}`), 'data: [DONE]', ''].join('\n\n');
+
+/**
+ * Faux backend FinCoach, propre à chaque test. Toute requête vers un autre
+ * serveur est bloquée : un test ne peut pas toucher aux vraies données.
+ */
+export const mockApi = async (page: Page) => {
+  const state = createState();
+  let lastId = 0;
+  const newId = () => `nouveau-${++lastId}`;
+
+  const handle = async (route: Route) => {
+    const request = route.request();
+    const path = new URL(request.url()).pathname.replace(/^\/api|\/$/g, '');
+    const key = `${request.method()} ${path}`;
+    const body = request.postDataJSON() ?? {};
+    const json = (data: object, status = 200) => route.fulfill({ status, json: data });
+    const ok = (data: unknown) => json({ success: true, data });
+
+    if (state.down) return json({ message: 'Service indisponible' }, 503);
+
+    if (key === 'POST /login') {
+      return body.password === PASSWORD
+        ? json({ token: TOKEN, user: state.user })
+        : json({ message: 'Identifiants incorrects.', errors: { email: ['Identifiants incorrects.'] } }, 422);
+    }
+    if (key === 'POST /register') {
+      state.user = { ...state.user, name: body.name, email: body.email, profil: null };
+      return json({ token: TOKEN, user: state.user }, 201);
+    }
+    if (state.sessionExpired || request.headers().authorization !== `Bearer ${TOKEN}`) {
+      return json({ message: 'Unauthenticated.' }, 401);
+    }
+
+    const [, resource, id] = path.match(/^\/(comptes|budgets|transactions|chat\/conversations)\/([^/]+)$/) ?? [];
+    if (request.method() === 'DELETE' && id) {
+      const without = <T extends { id: string }>(list: T[]) => list.filter((item) => item.id !== id);
+      if (resource === 'comptes') state.accounts = without(state.accounts);
+      if (resource === 'transactions') state.transactions = without(state.transactions);
+      if (resource === 'chat/conversations') state.conversations = without(state.conversations);
+      if (resource === 'budgets') {
+        state.categories = without(state.categories);
+        state.transactions = state.transactions.filter((t) => t.categorie?.id !== id);
+      }
+      return json({ success: true });
+    }
+    if (request.method() === 'PUT' && resource === 'budgets') {
+      Object.assign(state.categories.find((c) => c.id === id) ?? {}, body);
+      return json({ success: true });
+    }
+
+    switch (key) {
+      case 'GET /user':              return ok(state.user);
+      case 'PATCH /user/profil':     return json({ success: true });
+      case 'POST /logout':           return json({});
+      case 'GET /comptes':           return ok(state.accounts);
+      case 'GET /budgets/categories': return ok(state.categories);
+      case 'GET /transactions':      return ok(state.transactions);
+      case 'GET /alertes':           return ok(state.alerts);
+      case 'GET /recommandations':   return ok(state.recommendations);
+      case 'GET /chat/conversations': return ok(state.conversations);
+      case 'GET /chat/conversations/v-1/messages':
+        return ok([{ role: 'user', content: 'Bonjour' }, { role: 'assistant', content: 'Bonjour Awa, que puis-je faire ?' }]);
+      case 'POST /alertes/lire':
+        state.alerts.forEach((a) => { a.lue = true; });
+        return json({});
+      case 'POST /comptes': {
+        const created = { id: newId(), libelle: body.libelle, numero: body.numero, solde: body.solde_initial };
+        state.accounts.push(created);
+        return ok(created);
+      }
+      case 'POST /budgets': {
+        const created = { id: newId(), libelle: body.libelle, plafond: body.plafond };
+        state.categories.push(created);
+        return ok(created);
+      }
+      case 'POST /transactions': {
+        const created: ApiTransaction = {
+          id: newId(), date: body.date, type: body.type, montant: body.montant, description: body.description,
+          categorie: state.categories.find((c) => c.id === body.categorie_id),
+          compte: state.accounts.find((a) => a.id === body.compte_id),
+        };
+        state.transactions.unshift(created);
+        return ok(created);
+      }
+      case 'POST /chat/messages':
+        if (state.chatFails) return json({ message: 'Erreur' }, 500);
+        return route.fulfill({
+          contentType: 'text/event-stream',
+          body: sse(
+            { type: 'stream_start', conversation_id: 'v-2' },
+            { type: 'text_delta', delta: 'Votre solde est ' },
+            { type: 'text_delta', delta: 'de 325 000 FCFA.' },
+          ),
+        });
+      default:
+        return json({ message: `Route inconnue : ${key}` }, 404);
+    }
+  };
+
+  await page.route((url) => url.hostname !== 'localhost', (route) => route.abort());
+  await page.route('**/api/**', handle);
+  return state;
+};

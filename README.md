@@ -1,6 +1,6 @@
 # FinCoach — application mobile
 
-Suivi de comptes bancaires et Mobile Money, budgets, import des transactions depuis les SMS (Android) et coach financier IA. Application Expo SDK 56 / React Native, en JavaScript. Le backend Laravel est dans un dépôt séparé (FinCoachBack).
+Suivi de comptes bancaires et Mobile Money, budgets, import des transactions depuis les SMS (Android) et coach financier IA. Application Expo SDK 57 / React Native, en JavaScript. Le backend Laravel est dans un dépôt séparé (FinCoachBack).
 
 ## Démarrer
 

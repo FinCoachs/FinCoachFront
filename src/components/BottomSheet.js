@@ -35,7 +35,7 @@ export const BottomSheet = ({ visible, title, onClose, headerRight, scroll = tru
 
 const getStyles = createThemedStyles((colors) => StyleSheet.create({
   wrap:     { flex: 1, justifyContent: 'flex-end' },
-  backdrop: { ...StyleSheet.absoluteFillObject, backgroundColor: colors.overlay },
+  backdrop: { ...StyleSheet.absoluteFill, backgroundColor: colors.overlay },
   sheet: {
     maxHeight: '88%', backgroundColor: colors.surface,
     borderTopLeftRadius: 24, borderTopRightRadius: 24, borderTopWidth: 1, borderColor: colors.border,

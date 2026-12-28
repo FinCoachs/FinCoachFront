@@ -143,7 +143,7 @@ const getStyles = createThemedStyles((colors) => StyleSheet.create({
   title: { fontSize: 16, fontWeight: '700', color: colors.textPrimary },
 
   donut:       { alignSelf: 'center' },
-  donutCenter: { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 34 },
+  donutCenter: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 34 },
   donutPct:    { fontSize: 22, fontWeight: '800', color: colors.textPrimary },
 
   category:     { gap: 6 },

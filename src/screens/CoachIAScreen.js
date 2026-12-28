@@ -95,7 +95,7 @@ export const CoachIAScreen = ({ navigation }) => {
 
 const styles = StyleSheet.create({
   flex:      { flex: 1 },
-  pulseWrap: { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center', pointerEvents: 'none' },
+  pulseWrap: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center', pointerEvents: 'none' },
   pulse:     { width: 288, height: 288, borderRadius: 144 },
   messages:  { paddingHorizontal: SPACING.marginX, paddingVertical: SPACING.stackLg, gap: SPACING.stackLg },
   intro:     { flexGrow: 1, justifyContent: 'center', paddingHorizontal: SPACING.marginX },

@@ -1,19 +1,41 @@
 import type { Operator } from '../../constants/operators';
 import type { SmsTransaction, Transaction } from '../../types';
 import {
-  computeInitialBalance, findAccountForOperator, findImportedHashes, isAutoAccountNumber, makeAutoAccountNumber,
+  computeInitialBalance,
+  findAccountForOperator,
+  findImportedHashes,
+  isAutoAccountNumber,
+  makeAutoAccountNumber,
 } from '../smsImport';
 
-const common = { type: 'depense', montant: 1000, name: 'MTN MoMo – PAUL', date: new Date(2026, 5, 2, 14) } as const;
+const common = {
+  type: 'depense',
+  montant: 1000,
+  name: 'MTN MoMo – PAUL',
+  date: new Date(2026, 5, 2, 14),
+} as const;
 
 /** Opération lue dans un SMS. */
 const tx = (o: Partial<SmsTransaction> = {}): SmsTransaction => ({
-  ...common, hash: 'h1', operator: 'mtn', source: 'MTN MoMo', isWithdrawal: false, balance: null, ...o,
+  ...common,
+  hash: 'h1',
+  operator: 'mtn',
+  source: 'MTN MoMo',
+  isWithdrawal: false,
+  balance: null,
+  ...o,
 });
 
 /** Transaction déjà enregistrée sur le serveur. */
 const saved = (o: Partial<Transaction> = {}): Transaction => ({
-  ...common, id: 't1', viaSms: true, categorie: 'Repas', categorie_id: 'c1', source: 'MTN', compte_id: 'a1', ...o,
+  ...common,
+  id: 't1',
+  viaSms: true,
+  categorie: 'Repas',
+  categorie_id: 'c1',
+  source: 'MTN',
+  compte_id: 'a1',
+  ...o,
 });
 
 describe('findImportedHashes', () => {
@@ -22,7 +44,7 @@ describe('findImportedHashes', () => {
   });
 
   test('retrouve sur le serveur après réinstallation, en respectant les quantités', () => {
-    const list   = [tx(), tx({ hash: 'h2', date: new Date(2026, 5, 2, 18) })];
+    const list = [tx(), tx({ hash: 'h2', date: new Date(2026, 5, 2, 18) })];
     const server = [saved({ date: new Date(2026, 5, 2) })];
     expect(findImportedHashes(list, new Set(), server).size).toBe(1);
     expect(findImportedHashes(list, new Set(), [...server, ...server]).size).toBe(2);
@@ -40,12 +62,19 @@ describe('findImportedHashes', () => {
 
 describe('findAccountForOperator', () => {
   const accounts = [
-    { id: 1, name: 'Coris Bank', numero: '' }, { id: 2, name: 'Mon MTN perso', numero: '' },
-    { id: 3, name: 'BOA Bénin', numero: '' }, { id: 4, name: 'Renommé', numero: 'AUTO-MOOV-ABCDEF' },
+    { id: 1, name: 'Coris Bank', numero: '' },
+    { id: 2, name: 'Mon MTN perso', numero: '' },
+    { id: 3, name: 'BOA Bénin', numero: '' },
+    { id: 4, name: 'Renommé', numero: 'AUTO-MOOV-ABCDEF' },
   ];
-  test.each<[Operator, number | undefined]>([['atlantic', undefined], ['coris', 1], ['mtn', 2], ['boa', 3], ['moov', 4], ['uba', undefined]])(
-    '%s', (op, id) => expect(findAccountForOperator(accounts, op)?.id).toBe(id),
-  );
+  test.each<[Operator, number | undefined]>([
+    ['atlantic', undefined],
+    ['coris', 1],
+    ['mtn', 2],
+    ['boa', 3],
+    ['moov', 4],
+    ['uba', undefined],
+  ])('%s', (op, id) => expect(findAccountForOperator(accounts, op)?.id).toBe(id));
 });
 
 test('numéro automatique conforme au backend (8 caractères minimum)', () => {

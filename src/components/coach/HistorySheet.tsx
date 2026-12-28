@@ -26,8 +26,8 @@ const ConversationRow = ({ conversation, active, onSelect, onDelete }: RowProps)
   const { colors } = useTheme();
   const styles = getStyles(colors);
   const [confirming, setConfirming] = useState(false);
-  const [deleting,   setDeleting]   = useState(false);
-  const [error,      setError]      = useState('');
+  const [deleting, setDeleting] = useState(false);
+  const [error, setError] = useState('');
   const title = conversation.title || 'Conversation';
 
   const handleDelete = async () => {
@@ -55,11 +55,18 @@ const ConversationRow = ({ conversation, active, onSelect, onDelete }: RowProps)
         >
           <Ionicons name="chatbubble-outline" size={18} color={colors.primary} />
           <View style={styles.info}>
-            <Text style={[styles.title, active && { color: colors.primary }]} numberOfLines={1}>{title}</Text>
+            <Text style={[styles.title, active && { color: colors.primary }]} numberOfLines={1}>
+              {title}
+            </Text>
             <Text style={styles.date}>{relativeTime(conversation.updated_at)}</Text>
           </View>
         </TouchableOpacity>
-        <IconButton plain icon="trash-outline" label={`Supprimer « ${title} »`} onPress={() => setConfirming(true)} />
+        <IconButton
+          plain
+          icon="trash-outline"
+          label={`Supprimer « ${title} »`}
+          onPress={() => setConfirming(true)}
+        />
       </View>
       {confirming && (
         <ConfirmBox
@@ -85,10 +92,14 @@ type HistoryProps = {
 const History = ({ currentId, onSelect, onDeleted }: HistoryProps) => {
   const { colors } = useTheme();
   const styles = getStyles(colors);
-  const { items, loading, error, reload, mutate } =
-    useRemoteList(chatApi.conversations, "Impossible de charger l'historique.");
+  const { items, loading, error, reload, mutate } = useRemoteList(
+    chatApi.conversations,
+    "Impossible de charger l'historique.",
+  );
 
-  useEffect(() => { reload(); }, [reload]);
+  useEffect(() => {
+    reload();
+  }, [reload]);
 
   const handleDelete = async (id: Id) => {
     await chatApi.remove(id);
@@ -102,12 +113,23 @@ const History = ({ currentId, onSelect, onDeleted }: HistoryProps) => {
       keyExtractor={(item) => item.id}
       contentContainerStyle={styles.list}
       renderItem={({ item }) => (
-        <ConversationRow conversation={item} active={item.id === currentId} onSelect={onSelect} onDelete={handleDelete} />
+        <ConversationRow
+          conversation={item}
+          active={item.id === currentId}
+          onSelect={onSelect}
+          onDelete={handleDelete}
+        />
       )}
-      ListHeaderComponent={<ErrorBanner message={error} onRetry={() => reload({ force: true })} loading={loading} />}
-      ListEmptyComponent={loading
-        ? <ActivityIndicator color={colors.primary} style={styles.loader} />
-        : error ? null : <EmptyState icon="chatbubbles-outline" title="Aucune conversation pour l'instant" />}
+      ListHeaderComponent={
+        <ErrorBanner message={error} onRetry={() => reload({ force: true })} loading={loading} />
+      }
+      ListEmptyComponent={
+        loading ? (
+          <ActivityIndicator color={colors.primary} style={styles.loader} />
+        ) : error ? null : (
+          <EmptyState icon="chatbubbles-outline" title="Aucune conversation pour l'instant" />
+        )
+      }
     />
   );
 };
@@ -126,14 +148,16 @@ export const HistorySheet = ({ visible, currentId, onSelect, onNew, onDeleted, o
   </BottomSheet>
 );
 
-const getStyles = createThemedStyles((colors) => StyleSheet.create({
-  list:      { gap: SPACING.stackSm },
-  loader:    { marginVertical: SPACING.xl },
-  row:       { borderRadius: 12, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.cardBg },
-  rowActive: { borderColor: `${colors.primary}60`, backgroundColor: `${colors.primary}12` },
-  rowTop:    { flexDirection: 'row', alignItems: 'center', paddingRight: 6 },
-  main:      { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12 },
-  info:      { flex: 1, gap: 2 },
-  title:     { fontSize: 14, fontWeight: '600', color: colors.textPrimary },
-  date:      { fontSize: 12, color: colors.textSecondary },
-}));
+const getStyles = createThemedStyles((colors) =>
+  StyleSheet.create({
+    list: { gap: SPACING.stackSm },
+    loader: { marginVertical: SPACING.xl },
+    row: { borderRadius: 12, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.cardBg },
+    rowActive: { borderColor: `${colors.primary}60`, backgroundColor: `${colors.primary}12` },
+    rowTop: { flexDirection: 'row', alignItems: 'center', paddingRight: 6 },
+    main: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12 },
+    info: { flex: 1, gap: 2 },
+    title: { fontSize: 14, fontWeight: '600', color: colors.textPrimary },
+    date: { fontSize: 12, color: colors.textSecondary },
+  }),
+);

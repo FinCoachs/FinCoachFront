@@ -14,11 +14,11 @@ export const EditProfileForm = ({ onDone }: { onDone: () => void }) => {
   const { updateUser } = useAuth();
   const { values, bind, check } = useForm({ name: user.fullName, email: user.email });
   const [saving, setSaving] = useState(false);
-  const [error,  setError]  = useState('');
+  const [error, setError] = useState('');
 
   const handleSave = async () => {
     const errors: FormErrors<typeof values> = {};
-    if (!values.name.trim())   errors.name  = 'Le nom est requis';
+    if (!values.name.trim()) errors.name = 'Le nom est requis';
     if (!isEmail(values.email)) errors.email = "L'adresse e-mail n'est pas valide";
     if (!check(errors)) return;
 

@@ -8,8 +8,17 @@ import { validateLogin, validateSignup } from '../validation';
 
 const NOW = new Date(2026, 5, 15, 10);
 const tx = (o: Partial<Transaction> = {}): Transaction => ({
-  id: 't1', type: 'depense', montant: 1000, name: 'Marché', categorie: 'Repas', categorie_id: 'c1',
-  compte_id: 'a1', source: 'MTN', viaSms: false, date: new Date(2026, 5, 15), ...o,
+  id: 't1',
+  type: 'depense',
+  montant: 1000,
+  name: 'Marché',
+  categorie: 'Repas',
+  categorie_id: 'c1',
+  compte_id: 'a1',
+  source: 'MTN',
+  viaSms: false,
+  date: new Date(2026, 5, 15),
+  ...o,
 });
 
 describe('pavé numérique', () => {
@@ -41,15 +50,28 @@ describe('graphiques', () => {
 });
 
 describe('rapports', () => {
-  const categories = [{ id: 'c1', libelle: 'Repas', color: '#111' }, { id: 'c2', libelle: 'Transport', color: '#222' }];
+  const categories = [
+    { id: 'c1', libelle: 'Repas', color: '#111' },
+    { id: 'c2', libelle: 'Transport', color: '#222' },
+  ];
   test('compare au mois précédent et regroupe par identifiant de catégorie', () => {
-    const report = buildReport([
-      tx({ montant: 3000 }), tx({ montant: 1000, categorie_id: 'c2', categorie: 'Transport' }),
-      tx({ montant: 2000, date: new Date(2026, 4, 31) }), tx({ type: 'revenu', montant: 9000 }),
-    ], categories, 'Mois', NOW);
+    const report = buildReport(
+      [
+        tx({ montant: 3000 }),
+        tx({ montant: 1000, categorie_id: 'c2', categorie: 'Transport' }),
+        tx({ montant: 2000, date: new Date(2026, 4, 31) }),
+        tx({ type: 'revenu', montant: 9000 }),
+      ],
+      categories,
+      'Mois',
+      NOW,
+    );
     expect(report.current).toEqual({ expense: 4000, income: 9000 });
     expect(report.previous).toEqual({ expense: 2000, income: 0 });
-    expect(report.slices.map((s) => [s.label, s.pct])).toEqual([['Repas', 75], ['Transport', 25]]);
+    expect(report.slices.map((s) => [s.label, s.pct])).toEqual([
+      ['Repas', 75],
+      ['Transport', 25],
+    ]);
   });
   test('pas de pourcentage inventé sans période précédente', () => {
     expect(percentChange(5000, 0)).toBeNull();
@@ -59,11 +81,17 @@ describe('rapports', () => {
 
 describe('liste des transactions', () => {
   const list = [
-    tx({ id: 't1' }), tx({ id: 't2', type: 'revenu', montant: 4000 }),
-    tx({ id: 't3', date: new Date(2026, 5, 9) }), tx({ id: 't4', date: new Date(2026, 5, 8) }),
+    tx({ id: 't1' }),
+    tx({ id: 't2', type: 'revenu', montant: 4000 }),
+    tx({ id: 't3', date: new Date(2026, 5, 9) }),
+    tx({ id: 't4', date: new Date(2026, 5, 8) }),
   ];
   test('période', () => {
-    expect(filterByPeriod(list, { mode: PERIOD.WEEK, month: 5, year: 2026 }, NOW).map((t) => t.id)).toEqual(['t1', 't2', 't3']);
+    expect(filterByPeriod(list, { mode: PERIOD.WEEK, month: 5, year: 2026 }, NOW).map((t) => t.id)).toEqual([
+      't1',
+      't2',
+      't3',
+    ]);
     expect(filterByPeriod(list, { mode: PERIOD.MONTH, month: 4, year: 2026 }, NOW)).toEqual([]);
   });
   test('recherche sans accents, type et catégorie', () => {
@@ -73,12 +101,22 @@ describe('liste des transactions', () => {
   });
   test('groupes par jour avec total', () => {
     const sections = groupByDay(list);
-    expect(sections.map((s) => [s.data.length, s.total])).toEqual([[2, 3000], [1, -1000], [1, -1000]]);
+    expect(sections.map((s) => [s.data.length, s.total])).toEqual([
+      [2, 3000],
+      [1, -1000],
+      [1, -1000],
+    ]);
   });
 });
 
 describe('formulaires', () => {
-  const valid = { fullName: 'Awa', email: 'a@b.co', password: 'motdepasse', confirmation: 'motdepasse', acceptTerms: false };
+  const valid = {
+    fullName: 'Awa',
+    email: 'a@b.co',
+    password: 'motdepasse',
+    confirmation: 'motdepasse',
+    acceptTerms: false,
+  };
   test('connexion', () => {
     expect(Object.keys(validateLogin({ email: 'a@b', password: '' }))).toEqual(['email', 'password']);
     expect(validateLogin({ email: ' a@b.co ', password: 'x' })).toEqual({});
@@ -86,6 +124,8 @@ describe('formulaires', () => {
   test('inscription', () => {
     expect(validateSignup(valid, { termsRequired: false })).toEqual({});
     expect(Object.keys(validateSignup(valid, { termsRequired: true }))).toEqual(['acceptTerms']);
-    expect(Object.keys(validateSignup({ ...valid, confirmation: 'autre' }, { termsRequired: false }))).toEqual(['confirmation']);
+    expect(
+      Object.keys(validateSignup({ ...valid, confirmation: 'autre' }, { termsRequired: false })),
+    ).toEqual(['confirmation']);
   });
 });

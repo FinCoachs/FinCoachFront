@@ -31,7 +31,10 @@ describe('readSmsTransactions', () => {
       sms('MTN MoMo', 'Votre code de confirmation est 123456 pour 5 000 FCFA', 4_000),
     ]);
     const txs = await readSmsTransactions();
-    expect(txs.map((t) => [t.type, t.montant])).toEqual([['depense', 700], ['revenu', 5000]]);
+    expect(txs.map((t) => [t.type, t.montant])).toEqual([
+      ['depense', 700],
+      ['revenu', 5000],
+    ]);
     txs.forEach((t) => expect(t).not.toHaveProperty('dedupKey'));
   });
 

@@ -7,8 +7,8 @@ import { createThemedStyles } from '../utils/themedStyles';
 /** Barre d'onglets du bas ; l'indicateur suit le doigt pendant le balayage. */
 export const TabBar = ({ state, descriptors, navigation, position }: MaterialTopTabBarProps) => {
   const { colors } = useTheme();
-  const styles   = getStyles(colors);
-  const insets   = useSafeAreaInsets();
+  const styles = getStyles(colors);
+  const insets = useSafeAreaInsets();
   const tabWidth = useWindowDimensions().width / state.routes.length;
   const translateX = Animated.multiply(position, tabWidth);
 
@@ -18,7 +18,7 @@ export const TabBar = ({ state, descriptors, navigation, position }: MaterialTop
       {state.routes.map((route, index) => {
         const { title, tabBarIcon } = descriptors[route.key].options;
         const focused = state.index === index;
-        const color   = focused ? colors.primary : colors.textSecondary;
+        const color = focused ? colors.primary : colors.textSecondary;
 
         const onPress = () => {
           const event = navigation.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
@@ -46,15 +46,31 @@ export const TabBar = ({ state, descriptors, navigation, position }: MaterialTop
   );
 };
 
-const getStyles = createThemedStyles((colors) => StyleSheet.create({
-  bar: {
-    flexDirection: 'row', backgroundColor: colors.surface,
-    borderTopWidth: 1, borderTopColor: colors.border,
-  },
-  indicator: {
-    position: 'absolute', top: 0, left: 0, bottom: 0,
-    borderTopWidth: 3, borderTopColor: colors.primary, backgroundColor: `${colors.primary}14`,
-  },
-  tab:   { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 3, minHeight: 56, paddingVertical: 8 },
-  label: { fontSize: 11, fontWeight: '600' },
-}));
+const getStyles = createThemedStyles((colors) =>
+  StyleSheet.create({
+    bar: {
+      flexDirection: 'row',
+      backgroundColor: colors.surface,
+      borderTopWidth: 1,
+      borderTopColor: colors.border,
+    },
+    indicator: {
+      position: 'absolute',
+      top: 0,
+      left: 0,
+      bottom: 0,
+      borderTopWidth: 3,
+      borderTopColor: colors.primary,
+      backgroundColor: `${colors.primary}14`,
+    },
+    tab: {
+      flex: 1,
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: 3,
+      minHeight: 56,
+      paddingVertical: 8,
+    },
+    label: { fontSize: 11, fontWeight: '600' },
+  }),
+);

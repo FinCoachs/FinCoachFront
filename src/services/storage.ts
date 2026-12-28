@@ -3,11 +3,11 @@ import type { Id } from '../types';
 import { logError } from './logger';
 
 export const STORAGE_KEYS = {
-  THEME:           'theme',
-  CONVERSATION:    'chatConversationId',
-  ONBOARDING:      'onboardingPending',
+  THEME: 'theme',
+  CONVERSATION: 'chatConversationId',
+  ONBOARDING: 'onboardingPending',
   CATEGORY_COLORS: 'categoryColors',
-  SMS_CONSENT:     'smsConsent',
+  SMS_CONSENT: 'smsConsent',
 };
 
 // Écrit par les anciennes versions (SMS lus en arrière-plan) : à effacer.
@@ -56,9 +56,10 @@ export const clearSessionStorage = () =>
 // contenu lisible, et les perdre recréerait des doublons à la reconnexion.
 
 const MAX_HASHES = 5000;
-const hashesKey  = (userId: Id) => `smsImported:${userId}`;
+const hashesKey = (userId: Id) => `smsImported:${userId}`;
 
-export const loadImportedHashes = async (userId: Id) => new Set(await readJson<string[]>(hashesKey(userId), []));
+export const loadImportedHashes = async (userId: Id) =>
+  new Set(await readJson<string[]>(hashesKey(userId), []));
 
 export const saveImportedHashes = (userId: Id, hashes: Set<string>) =>
   writeJson(hashesKey(userId), [...hashes].slice(-MAX_HASHES));

@@ -27,10 +27,12 @@ export const CategoryForm = ({ initialValues, onSubmit, withLimit = true }: Prop
   const isEdit = !!initialValues;
 
   const [libelle, setLibelle] = useState(initialValues?.libelle ?? '');
-  const [plafond, setPlafond] = useState(initialValues && hasLimit(initialValues) ? String(initialValues.plafond) : '');
-  const [color,   setColor]   = useState(initialValues?.color ?? COLOR_OPTIONS[0]);
-  const [saving,  setSaving]  = useState(false);
-  const [error,   setError]   = useState('');
+  const [plafond, setPlafond] = useState(
+    initialValues && hasLimit(initialValues) ? String(initialValues.plafond) : '',
+  );
+  const [color, setColor] = useState(initialValues?.color ?? COLOR_OPTIONS[0]);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
 
   const name = libelle.trim();
 
@@ -87,7 +89,7 @@ export const CategoryForm = ({ initialValues, onSubmit, withLimit = true }: Prop
 };
 
 const styles = StyleSheet.create({
-  form:   { gap: SPACING.stackMd },
+  form: { gap: SPACING.stackMd },
   colors: { gap: 8 },
-  label:  { fontSize: 11, fontWeight: '700', letterSpacing: 0.5, textTransform: 'uppercase', marginLeft: 4 },
+  label: { fontSize: 11, fontWeight: '700', letterSpacing: 0.5, textTransform: 'uppercase', marginLeft: 4 },
 });

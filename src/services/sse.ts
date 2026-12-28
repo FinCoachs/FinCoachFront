@@ -11,7 +11,7 @@ type SseEvent = {
 const readEvent = (event: SseEvent): { text?: string; failed?: boolean } => {
   const { type, delta } = event;
   if (type === 'text_delta') {
-    return { text: typeof delta === 'string' ? delta : delta?.text ?? '' };
+    return { text: typeof delta === 'string' ? delta : (delta?.text ?? '') };
   }
   if (type === 'content_block_delta' && typeof delta === 'object' && delta.type === 'text_delta') {
     return { text: delta.text ?? '' };
@@ -34,7 +34,11 @@ export const createSseReader = () => {
       const raw = line.slice(5).trim();
       if (!raw || raw === '[DONE]') continue;
       let event: SseEvent;
-      try { event = JSON.parse(raw); } catch { continue; }
+      try {
+        event = JSON.parse(raw);
+      } catch {
+        continue;
+      }
       const { text = '', failed = false } = readEvent(event);
       result.text += text;
       result.failed = result.failed || failed;

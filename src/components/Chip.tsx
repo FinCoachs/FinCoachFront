@@ -19,7 +19,14 @@ type Props = {
 
 /** Option sélectionnable. */
 export const Chip = ({
-  label, selected = false, onPress, dotColor, icon, role = 'radio', disabled = false, style,
+  label,
+  selected = false,
+  onPress,
+  dotColor,
+  icon,
+  role = 'radio',
+  disabled = false,
+  style,
 }: Props) => {
   const { colors } = useTheme();
   const styles = getStyles(colors);
@@ -35,19 +42,30 @@ export const Chip = ({
     >
       {dotColor && <View style={[styles.dot, { backgroundColor: dotColor }]} />}
       {icon && <Ionicons name={icon} size={16} color={selected ? colors.primary : colors.textSecondary} />}
-      <Text style={[styles.text, selected && styles.textSelected]} numberOfLines={1}>{label}</Text>
+      <Text style={[styles.text, selected && styles.textSelected]} numberOfLines={1}>
+        {label}
+      </Text>
     </TouchableOpacity>
   );
 };
 
-const getStyles = createThemedStyles((colors) => StyleSheet.create({
-  chip: {
-    flexDirection: 'row', alignItems: 'center', gap: 7, minHeight: 38,
-    paddingHorizontal: 14, paddingVertical: 8, borderRadius: BORDER_RADIUS.full,
-    borderWidth: 1.5, borderColor: colors.border, backgroundColor: colors.inputBg,
-  },
-  selected:     { borderColor: colors.primary, backgroundColor: `${colors.primary}18` },
-  dot:          { width: 9, height: 9, borderRadius: 5 },
-  text:         { fontSize: 13, fontWeight: '500', color: colors.textSecondary, flexShrink: 1 },
-  textSelected: { fontWeight: '700', color: colors.primary },
-}));
+const getStyles = createThemedStyles((colors) =>
+  StyleSheet.create({
+    chip: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 7,
+      minHeight: 38,
+      paddingHorizontal: 14,
+      paddingVertical: 8,
+      borderRadius: BORDER_RADIUS.full,
+      borderWidth: 1.5,
+      borderColor: colors.border,
+      backgroundColor: colors.inputBg,
+    },
+    selected: { borderColor: colors.primary, backgroundColor: `${colors.primary}18` },
+    dot: { width: 9, height: 9, borderRadius: 5 },
+    text: { fontSize: 13, fontWeight: '500', color: colors.textSecondary, flexShrink: 1 },
+    textSelected: { fontWeight: '700', color: colors.primary },
+  }),
+);

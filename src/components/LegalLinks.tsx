@@ -4,7 +4,7 @@ import { PRIVACY_URL, TERMS_URL } from '../config';
 import { useTheme } from '../context/ThemeContext';
 
 const LINKS = [
-  { label: "conditions d'utilisation",      url: TERMS_URL },
+  { label: "conditions d'utilisation", url: TERMS_URL },
   { label: 'politique de confidentialité', url: PRIVACY_URL },
 ].filter((link): link is { label: string; url: string } => !!link.url);
 

@@ -1,5 +1,14 @@
 import type { ReactNode } from 'react';
-import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import {
+  KeyboardAvoidingView,
+  Modal,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { SPACING } from '../constants/theme';
 import { useTheme } from '../context/ThemeContext';
@@ -25,10 +34,17 @@ export const BottomSheet = ({ visible, title, onClose, headerRight, scroll = tru
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose} statusBarTranslucent>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.wrap}>
-        <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel="Fermer" accessibilityRole="button" />
+        <Pressable
+          style={styles.backdrop}
+          onPress={onClose}
+          accessibilityLabel="Fermer"
+          accessibilityRole="button"
+        />
         <View style={styles.sheet} accessibilityViewIsModal>
           <View style={styles.header}>
-            <Text style={styles.title} accessibilityRole="header">{title}</Text>
+            <Text style={styles.title} accessibilityRole="header">
+              {title}
+            </Text>
             {headerRight}
             <IconButton icon="close" label="Fermer" onPress={onClose} />
           </View>
@@ -36,26 +52,43 @@ export const BottomSheet = ({ visible, title, onClose, headerRight, scroll = tru
             <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={[styles.body, bottom]}>
               {children}
             </ScrollView>
-          ) : <View style={[styles.fixedBody, bottom]}>{children}</View>}
+          ) : (
+            <View style={[styles.fixedBody, bottom]}>{children}</View>
+          )}
         </View>
       </KeyboardAvoidingView>
     </Modal>
   );
 };
 
-const getStyles = createThemedStyles((colors) => StyleSheet.create({
-  wrap:     { flex: 1, justifyContent: 'flex-end' },
-  backdrop: { ...StyleSheet.absoluteFill, backgroundColor: colors.overlay },
-  sheet: {
-    maxHeight: '88%', backgroundColor: colors.surface,
-    borderTopLeftRadius: 24, borderTopRightRadius: 24, borderTopWidth: 1, borderColor: colors.border,
-  },
-  header: {
-    flexDirection: 'row', alignItems: 'center', gap: 10,
-    paddingHorizontal: SPACING.marginX, paddingVertical: SPACING.stackMd,
-    borderBottomWidth: 1, borderBottomColor: colors.divider,
-  },
-  title:     { flex: 1, fontSize: 18, fontWeight: '700', color: colors.textPrimary },
-  body:      { paddingHorizontal: SPACING.marginX, paddingTop: SPACING.stackMd, gap: SPACING.stackMd },
-  fixedBody: { flexShrink: 1, paddingHorizontal: SPACING.marginX, paddingTop: SPACING.stackMd, gap: SPACING.stackMd },
-}));
+const getStyles = createThemedStyles((colors) =>
+  StyleSheet.create({
+    wrap: { flex: 1, justifyContent: 'flex-end' },
+    backdrop: { ...StyleSheet.absoluteFill, backgroundColor: colors.overlay },
+    sheet: {
+      maxHeight: '88%',
+      backgroundColor: colors.surface,
+      borderTopLeftRadius: 24,
+      borderTopRightRadius: 24,
+      borderTopWidth: 1,
+      borderColor: colors.border,
+    },
+    header: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 10,
+      paddingHorizontal: SPACING.marginX,
+      paddingVertical: SPACING.stackMd,
+      borderBottomWidth: 1,
+      borderBottomColor: colors.divider,
+    },
+    title: { flex: 1, fontSize: 18, fontWeight: '700', color: colors.textPrimary },
+    body: { paddingHorizontal: SPACING.marginX, paddingTop: SPACING.stackMd, gap: SPACING.stackMd },
+    fixedBody: {
+      flexShrink: 1,
+      paddingHorizontal: SPACING.marginX,
+      paddingTop: SPACING.stackMd,
+      gap: SPACING.stackMd,
+    },
+  }),
+);

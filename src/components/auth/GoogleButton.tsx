@@ -28,9 +28,11 @@ export const GoogleButton = () => {
         accessibilityLabel="Continuer avec Google"
         accessibilityState={{ busy: loading, disabled: loading }}
       >
-        {loading
-          ? <ActivityIndicator color={colors.primary} />
-          : <Image source={require('../../../assets/logoext/image.png')} style={styles.logo} />}
+        {loading ? (
+          <ActivityIndicator color={colors.primary} />
+        ) : (
+          <Image source={require('../../../assets/logoext/image.png')} style={styles.logo} />
+        )}
         <Text style={styles.text}>Continuer avec Google</Text>
       </TouchableOpacity>
       <FormError>{error}</FormError>
@@ -38,15 +40,24 @@ export const GoogleButton = () => {
   );
 };
 
-const getStyles = createThemedStyles((colors) => StyleSheet.create({
-  wrap:    { gap: SPACING.stackMd },
-  divider: { flexDirection: 'row', alignItems: 'center', gap: SPACING.md },
-  line:    { flex: 1, height: 1, backgroundColor: colors.divider },
-  or:      { fontSize: 13, color: colors.textSecondary },
-  button: {
-    minHeight: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10,
-    borderRadius: BORDER_RADIUS.md, borderWidth: 1.5, borderColor: colors.border, backgroundColor: colors.cardBg,
-  },
-  logo: { width: 22, height: 22, resizeMode: 'contain' },
-  text: { fontSize: 15, fontWeight: '600', color: colors.textPrimary },
-}));
+const getStyles = createThemedStyles((colors) =>
+  StyleSheet.create({
+    wrap: { gap: SPACING.stackMd },
+    divider: { flexDirection: 'row', alignItems: 'center', gap: SPACING.md },
+    line: { flex: 1, height: 1, backgroundColor: colors.divider },
+    or: { fontSize: 13, color: colors.textSecondary },
+    button: {
+      minHeight: 52,
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: 10,
+      borderRadius: BORDER_RADIUS.md,
+      borderWidth: 1.5,
+      borderColor: colors.border,
+      backgroundColor: colors.cardBg,
+    },
+    logo: { width: 22, height: 22, resizeMode: 'contain' },
+    text: { fontSize: 15, fontWeight: '600', color: colors.textPrimary },
+  }),
+);

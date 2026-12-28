@@ -9,21 +9,31 @@ import { getErrorMessage, getErrorStatus } from '../services/api';
 import { ExpectedError } from '../services/errors';
 import { logError } from '../services/logger';
 import { readSmsTransactions, requestSmsPermission } from '../services/smsReader';
-import { STORAGE_KEYS, loadImportedHashes, readJson, saveImportedHashes, writeJson } from '../services/storage';
+import {
+  STORAGE_KEYS,
+  loadImportedHashes,
+  readJson,
+  saveImportedHashes,
+  writeJson,
+} from '../services/storage';
 import type { Account, Category, Id, SmsTransaction } from '../types';
 import { addDays } from '../utils/date';
 import {
-  computeInitialBalance, findAccountForOperator, findImportedHashes, makeAutoAccountNumber, suggestCategory,
+  computeInitialBalance,
+  findAccountForOperator,
+  findImportedHashes,
+  makeAutoAccountNumber,
+  suggestCategory,
 } from '../utils/smsImport';
 
 export const IMPORT_STEP = {
-  CONSENT:   'consent',
-  READING:   'reading',
-  SELECT:    'select',
-  REVIEW:    'review',
+  CONSENT: 'consent',
+  READING: 'reading',
+  SELECT: 'select',
+  REVIEW: 'review',
   IMPORTING: 'importing',
-  RESULT:    'result',
-  ERROR:     'error',
+  RESULT: 'result',
+  ERROR: 'error',
 } as const;
 
 export type ImportStep = (typeof IMPORT_STEP)[keyof typeof IMPORT_STEP];
@@ -54,22 +64,24 @@ export const useSmsImport = () => {
   const { accounts, addAccount, reload: reloadAccounts } = useAccounts();
   const { categories } = useCategories();
 
-  const [step,        setStep]        = useState<ImportStep>(IMPORT_STEP.READING);
-  const [error,       setError]       = useState('');
-  const [found,       setFound]       = useState<SmsTransaction[]>([]);
+  const [step, setStep] = useState<ImportStep>(IMPORT_STEP.READING);
+  const [error, setError] = useState('');
+  const [found, setFound] = useState<SmsTransaction[]>([]);
   const [knownHashes, setKnownHashes] = useState(() => new Set<string>());
-  const [progress,    setProgress]    = useState<ImportProgress>({ done: 0, total: 0 });
-  const [result,      setResult]      = useState<ImportResult | null>(null);
+  const [progress, setProgress] = useState<ImportProgress>({ done: 0, total: 0 });
+  const [result, setResult] = useState<ImportResult | null>(null);
 
   // Choix de l'utilisateur ; le reste est déduit au rendu
-  const [checked,        setChecked]        = useState<Record<string, boolean>>({}); // par empreinte
+  const [checked, setChecked] = useState<Record<string, boolean>>({}); // par empreinte
   const [chosenCategory, setChosenCategory] = useState<Record<string, Id>>({}); // par empreinte
-  const [chosenAccount,  setChosenAccount]  = useState<Partial<Record<Operator, Id>>>({}); // compte ou NEW_ACCOUNT
+  const [chosenAccount, setChosenAccount] = useState<Partial<Record<Operator, Id>>>({}); // compte ou NEW_ACCOUNT
 
   const mounted = useRef(true);
   useEffect(() => {
     mounted.current = true;
-    return () => { mounted.current = false; };
+    return () => {
+      mounted.current = false;
+    };
   }, []);
 
   // ── Lecture ────────────────────────────────────────────────────────────────
@@ -79,7 +91,9 @@ export const useSmsImport = () => {
     setError('');
     try {
       if (!(await requestSmsPermission())) {
-        throw new ExpectedError("L'accès aux SMS est refusé. Vous pouvez l'autoriser dans les paramètres d'Android, ou saisir vos transactions à la main.");
+        throw new ExpectedError(
+          "L'accès aux SMS est refusé. Vous pouvez l'autoriser dans les paramètres d'Android, ou saisir vos transactions à la main.",
+        );
       }
       const [hashes, txs] = await Promise.all([
         loadImportedHashes(user.id),
@@ -119,7 +133,10 @@ export const useSmsImport = () => {
     () => findImportedHashes(found, knownHashes, transactions),
     [found, knownHashes, transactions],
   );
-  const importable = useMemo(() => found.filter((tx) => !importedHashes.has(tx.hash)), [found, importedHashes]);
+  const importable = useMemo(
+    () => found.filter((tx) => !importedHashes.has(tx.hash)),
+    [found, importedHashes],
+  );
 
   const selected = useMemo(() => {
     const recent = addDays(new Date(), -PRESELECT_DAYS);
@@ -127,42 +144,56 @@ export const useSmsImport = () => {
   }, [importable, checked]);
   const selectedHashes = useMemo(() => new Set(selected.map((tx) => tx.hash)), [selected]);
 
-  const toggle = useCallback((hash: string) => {
-    setChecked((prev) => ({ ...prev, [hash]: !selectedHashes.has(hash) }));
-  }, [selectedHashes]);
+  const toggle = useCallback(
+    (hash: string) => {
+      setChecked((prev) => ({ ...prev, [hash]: !selectedHashes.has(hash) }));
+    },
+    [selectedHashes],
+  );
 
   const allSelected = importable.length > 0 && selected.length === importable.length;
   const toggleAll = () => setChecked(Object.fromEntries(importable.map((tx) => [tx.hash, !allSelected])));
 
   // ── Vérification ───────────────────────────────────────────────────────────
 
-  const rows = useMemo(() => selected.map((tx): ImportRow => ({
-    tx,
-    category: categories.find((c) => c.id === chosenCategory[tx.hash]) ?? suggestCategory(tx, categories),
-  })), [selected, categories, chosenCategory]);
+  const rows = useMemo(
+    () =>
+      selected.map((tx): ImportRow => ({
+        tx,
+        category: categories.find((c) => c.id === chosenCategory[tx.hash]) ?? suggestCategory(tx, categories),
+      })),
+    [selected, categories, chosenCategory],
+  );
 
-  const targets = useMemo(() => [...new Set(selected.map((tx) => tx.operator))].map((operator): ImportTarget => {
-    const choice  = chosenAccount[operator];
-    const account = choice === NEW_ACCOUNT
-      ? null
-      : accounts.find((a) => a.id === choice) ?? findAccountForOperator(accounts, operator) ?? null;
-    return { operator, account };
-  }), [selected, accounts, chosenAccount]);
+  const targets = useMemo(
+    () =>
+      [...new Set(selected.map((tx) => tx.operator))].map((operator): ImportTarget => {
+        const choice = chosenAccount[operator];
+        const account =
+          choice === NEW_ACCOUNT
+            ? null
+            : (accounts.find((a) => a.id === choice) ?? findAccountForOperator(accounts, operator) ?? null);
+        return { operator, account };
+      }),
+    [selected, accounts, chosenAccount],
+  );
 
   const chooseCategory = (hash: string, id: Id) => setChosenCategory((prev) => ({ ...prev, [hash]: id }));
-  const chooseAccount  = (operator: Operator, id: Id) => setChosenAccount((prev) => ({ ...prev, [operator]: id }));
+  const chooseAccount = (operator: Operator, id: Id) =>
+    setChosenAccount((prev) => ({ ...prev, [operator]: id }));
 
   // ── Import ─────────────────────────────────────────────────────────────────
 
-  const createAccount = (operator: Operator) => addAccount({
-    libelle:       OPERATORS[operator].label,
-    numero:        makeAutoAccountNumber(operator, Crypto.randomUUID()),
-    solde_initial: computeInitialBalance(selected.filter((tx) => tx.operator === operator)),
-  });
+  const createAccount = (operator: Operator) =>
+    addAccount({
+      libelle: OPERATORS[operator].label,
+      numero: makeAutoAccountNumber(operator, Crypto.randomUUID()),
+      solde_initial: computeInitialBalance(selected.filter((tx) => tx.operator === operator)),
+    });
 
   const runImport = async () => {
-    const total    = rows.length;
-    const hashes   = new Set(knownHashes);
+    const total = rows.length;
+    const hashes = new Set(knownHashes);
     const accountIds = new Map<Operator, Id>();
     let done = 0;
     let rejected = 0;
@@ -173,21 +204,24 @@ export const useSmsImport = () => {
 
     try {
       for (const { operator, account } of targets) {
-        accountIds.set(operator, account?.id ?? await createAccount(operator));
+        accountIds.set(operator, account?.id ?? (await createAccount(operator)));
       }
       for (const { tx, category } of rows) {
         try {
           const accountId = accountIds.get(tx.operator);
           if (!category || !accountId) throw new Error('Catégorie ou compte manquant'); // l'écran l'interdit
-          await addTransaction({
-            montant:      tx.montant,
-            date:         tx.date,
-            description:  tx.name,
-            type:         tx.type,
-            categorie_id: category.id,
-            compte_id:    accountId,
-            viaSms:       true,
-          }, { refreshBalances: false });
+          await addTransaction(
+            {
+              montant: tx.montant,
+              date: tx.date,
+              description: tx.name,
+              type: tx.type,
+              categorie_id: category.id,
+              compte_id: accountId,
+              viaSms: true,
+            },
+            { refreshBalances: false },
+          );
           hashes.add(tx.hash);
           done++;
           // Enregistré à chaque ligne : une fermeture brutale ne doit pas créer de doublons
@@ -215,8 +249,26 @@ export const useSmsImport = () => {
   };
 
   return {
-    step, setStep, error, historyError, progress, result,
-    found, importable, importedHashes, selected, selectedHashes, allSelected, rows, targets,
-    acceptAndRead, read, toggle, toggleAll, chooseCategory, chooseAccount, runImport,
+    step,
+    setStep,
+    error,
+    historyError,
+    progress,
+    result,
+    found,
+    importable,
+    importedHashes,
+    selected,
+    selectedHashes,
+    allSelected,
+    rows,
+    targets,
+    acceptAndRead,
+    read,
+    toggle,
+    toggleAll,
+    chooseCategory,
+    chooseAccount,
+    runImport,
   };
 };

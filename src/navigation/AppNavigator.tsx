@@ -6,8 +6,15 @@ import { AUTH_STATUS, type AuthStatus, useAuth } from '../context/AuthContext';
 import { SessionProviders } from '../context/SessionProviders';
 import { useTheme } from '../context/ThemeContext';
 import {
-  AddTransactionScreen, AlertsScreen, LoginScreen, ProfileSetupScreen,
-  RecommandationsScreen, ReportsScreen, SignupScreen, SmsImportScreen, StartupScreen,
+  AddTransactionScreen,
+  AlertsScreen,
+  LoginScreen,
+  ProfileSetupScreen,
+  RecommandationsScreen,
+  ReportsScreen,
+  SignupScreen,
+  SmsImportScreen,
+  StartupScreen,
   WelcomeScreen,
 } from '../screens';
 import { MainTabs } from './MainTabs';
@@ -22,11 +29,11 @@ const buildNavTheme = (isDark: boolean, colors: Colors) => {
     ...base,
     colors: {
       ...base.colors,
-      primary:      colors.primary,
-      background:   colors.background,
-      card:         colors.background,
-      text:         colors.textPrimary,
-      border:       'transparent',
+      primary: colors.primary,
+      background: colors.background,
+      card: colors.background,
+      text: colors.textPrimary,
+      border: 'transparent',
       notification: colors.primary,
     },
   };
@@ -35,19 +42,23 @@ const buildNavTheme = (isDark: boolean, colors: Colors) => {
 const SIGNED_OUT_SCREENS = (
   <>
     <Stack.Screen name="Welcome" component={WelcomeScreen} />
-    <Stack.Screen name="Signup"  component={SignupScreen} />
-    <Stack.Screen name="Login"   component={LoginScreen} />
+    <Stack.Screen name="Signup" component={SignupScreen} />
+    <Stack.Screen name="Login" component={LoginScreen} />
   </>
 );
 
 const SIGNED_IN_SCREENS = (
   <>
-    <Stack.Screen name="Main"            component={MainTabs} />
-    <Stack.Screen name="AddTransaction"  component={AddTransactionScreen} options={{ animation: 'slide_from_bottom' }} />
-    <Stack.Screen name="SmsImport"       component={SmsImportScreen} options={{ animation: 'slide_from_bottom' }} />
+    <Stack.Screen name="Main" component={MainTabs} />
+    <Stack.Screen
+      name="AddTransaction"
+      component={AddTransactionScreen}
+      options={{ animation: 'slide_from_bottom' }}
+    />
+    <Stack.Screen name="SmsImport" component={SmsImportScreen} options={{ animation: 'slide_from_bottom' }} />
     <Stack.Screen name="Recommandations" component={RecommandationsScreen} />
-    <Stack.Screen name="Reports"         component={ReportsScreen} />
-    <Stack.Screen name="Alerts"          component={AlertsScreen} />
+    <Stack.Screen name="Reports" component={ReportsScreen} />
+    <Stack.Screen name="Alerts" component={AlertsScreen} />
   </>
 );
 
@@ -56,12 +67,12 @@ const SIGNED_IN_SCREENS = (
 const SCREENS: Partial<Record<AuthStatus, ReactElement>> = {
   [AUTH_STATUS.SIGNED_OUT]: SIGNED_OUT_SCREENS,
   [AUTH_STATUS.ONBOARDING]: <Stack.Screen name="ProfileSetup" component={ProfileSetupScreen} />,
-  [AUTH_STATUS.SIGNED_IN]:  SIGNED_IN_SCREENS,
+  [AUTH_STATUS.SIGNED_IN]: SIGNED_IN_SCREENS,
 };
 
 export const AppNavigator = () => {
   const { isDark, colors } = useTheme();
-  const { status, user }   = useAuth();
+  const { status, user } = useAuth();
   const navTheme = useMemo(() => buildNavTheme(isDark, colors), [isDark, colors]);
 
   if (!SCREENS[status]) return <StartupScreen />;
@@ -80,7 +91,9 @@ export const AppNavigator = () => {
     </NavigationContainer>
   );
 
-  return status === AUTH_STATUS.SIGNED_IN && user
-    ? <SessionProviders key={user.id}>{navigator}</SessionProviders>
-    : navigator;
+  return status === AUTH_STATUS.SIGNED_IN && user ? (
+    <SessionProviders key={user.id}>{navigator}</SessionProviders>
+  ) : (
+    navigator
+  );
 };

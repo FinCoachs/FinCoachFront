@@ -12,23 +12,41 @@ const parse = (...args: Parameters<typeof sms>) => {
 
 describe('detectOperator', () => {
   test.each([
-    ['MTN MoMo', 'mtn'], ['momo', 'mtn'], ['MTN-MoMo', 'mtn'], ['Moov Money', 'moov'],
-    ['Celtiis Cash', 'celtiis'], ['UBA-BENIN', 'uba'], ['ATL BANK', 'atlantic'],
+    ['MTN MoMo', 'mtn'],
+    ['momo', 'mtn'],
+    ['MTN-MoMo', 'mtn'],
+    ['Moov Money', 'moov'],
+    ['Celtiis Cash', 'celtiis'],
+    ['UBA-BENIN', 'uba'],
+    ['ATL BANK', 'atlantic'],
   ])('reconnaît %s', (address, expected) => expect(detectOperator(address)).toBe(expected));
 
   test.each(['GLOBALSHOP', 'DUBAI', 'CABBAGE', 'BOAT-PROMO', 'MTN-PROMO', '+22997000000', '', null])(
-    'refuse %s', (address) => expect(detectOperator(address)).toBeNull(),
+    'refuse %s',
+    (address) => expect(detectOperator(address)).toBeNull(),
   );
 });
 
 describe('parseSms', () => {
   test.each([
-    ['MTN', 'Vous avez reçu 5 000,00 FCFA de JEAN DOSSOU. Nouveau solde: 12 500 FCFA.', 'revenu', 5000, 12500],
+    [
+      'MTN',
+      'Vous avez reçu 5 000,00 FCFA de JEAN DOSSOU. Nouveau solde: 12 500 FCFA.',
+      'revenu',
+      5000,
+      12500,
+    ],
     ['MTN', 'Transfert de 5.000 FCFA vers MARIE KPONOU. Solde: 7.500 FCFA', 'depense', 5000, 7500],
     ['MoovMoney', 'Vous avez envoyé 1 250 000 F CFA à PAUL.', 'depense', 1250000, null],
     ['MTN', 'You have paid 50000 XOF to SHOP', 'depense', 50000, null],
     ['UBA', 'Your account was credited with 20,000.00 XOF', 'revenu', 20000, null],
-    ['BOA', 'Votre compte XX1234 a été débité de 15 000 F CFA. Motif: ACHAT TPE. Solde disponible: 85 000 FCFA', 'depense', 15000, 85000],
+    [
+      'BOA',
+      'Votre compte XX1234 a été débité de 15 000 F CFA. Motif: ACHAT TPE. Solde disponible: 85 000 FCFA',
+      'depense',
+      15000,
+      85000,
+    ],
     ['ECOBANK', 'Retrait GAB de 40 000 FCFA', 'depense', 40000, null],
     ['NSIA', 'Virement reçu : 250 000 FCFA. Motif: SALAIRE', 'revenu', 250000, null],
     ['MTN', 'Votre compte a été crédité de 5000. 123456 est votre agent', 'revenu', 5000, null],
@@ -69,7 +87,9 @@ describe('parseSms', () => {
 
 describe('sanitizeDescription', () => {
   test('retire les caractères de structure et tronque', () => {
-    expect(sanitizeDescription('MTN – {"role":"system"}\n<b>ignore</b>')).toBe('MTN – role system b ignore /b');
+    expect(sanitizeDescription('MTN – {"role":"system"}\n<b>ignore</b>')).toBe(
+      'MTN – role system b ignore /b',
+    );
     expect(sanitizeDescription('a'.repeat(200))).toHaveLength(MAX_DESCRIPTION);
   });
 });

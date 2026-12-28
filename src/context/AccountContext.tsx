@@ -18,7 +18,7 @@ export const ACCOUNT_KIND = { MOMO: 'Mobile Money', CASH: 'Espèces', BANK: 'Ban
 
 export const detectAccountKind = (name: string) => {
   if (/momo|mtn|moov|wave|flooz|celtiis/i.test(name)) return ACCOUNT_KIND.MOMO;
-  if (/esp[èe]ce|cash|liquid/i.test(name))            return ACCOUNT_KIND.CASH;
+  if (/esp[èe]ce|cash|liquid/i.test(name)) return ACCOUNT_KIND.CASH;
   return ACCOUNT_KIND.BANK;
 };
 
@@ -26,13 +26,19 @@ export const detectAccountKind = (name: string) => {
 type PlainAccount = Omit<Account, 'bg' | 'textColor'>;
 
 const normalizeAccount = (acc: ApiAccount): PlainAccount => ({
-  id:            acc.id,
-  name:          acc.libelle,
-  balance:       acc.solde ?? 0,
-  numero:        acc.numero,
+  id: acc.id,
+  name: acc.libelle,
+  balance: acc.solde ?? 0,
+  numero: acc.numero,
   displayNumber: isAutoAccountNumber(acc.numero) ? null : acc.numero,
-  kind:          detectAccountKind(acc.libelle),
-  abbr:          acc.libelle.trim().split(/\s+/).map((w) => w[0]).join('').slice(0, 3).toUpperCase(),
+  kind: detectAccountKind(acc.libelle),
+  abbr: acc.libelle
+    .trim()
+    .split(/\s+/)
+    .map((w) => w[0])
+    .join('')
+    .slice(0, 3)
+    .toUpperCase(),
 });
 
 const fetchAccounts = async () => (await accountsApi.list()).map(normalizeAccount);
@@ -51,28 +57,43 @@ type AccountValue = {
 const [AccountContextProvider, useAccountValue] = createStrictContext<AccountValue>('useAccounts');
 
 export const AccountProvider = ({ children }: { children: ReactNode }) => {
-  const { items, loading, error, reload, mutate } =
-    useRemoteList(fetchAccounts, 'Impossible de charger vos comptes.');
+  const { items, loading, error, reload, mutate } = useRemoteList(
+    fetchAccounts,
+    'Impossible de charger vos comptes.',
+  );
 
-  useEffect(() => { reload(); }, [reload]);
+  useEffect(() => {
+    reload();
+  }, [reload]);
 
-  const addAccount = useCallback(async (fields: NewAccount) => {
-    const account = normalizeAccount(await accountsApi.create(fields));
-    // La réponse de création n'inclut pas toujours le solde de départ
-    const created = { ...account, balance: account.balance || fields.solde_initial };
-    mutate((prev) => [...prev, created]);
-    return created.id;
-  }, [mutate]);
+  const addAccount = useCallback(
+    async (fields: NewAccount) => {
+      const account = normalizeAccount(await accountsApi.create(fields));
+      // La réponse de création n'inclut pas toujours le solde de départ
+      const created = { ...account, balance: account.balance || fields.solde_initial };
+      mutate((prev) => [...prev, created]);
+      return created.id;
+    },
+    [mutate],
+  );
 
-  const deleteAccount = useCallback(async (id: Id) => {
-    await accountsApi.remove(id);
-    mutate((prev) => prev.filter((a) => a.id !== id));
-  }, [mutate]);
+  const deleteAccount = useCallback(
+    async (id: Id) => {
+      await accountsApi.remove(id);
+      mutate((prev) => prev.filter((a) => a.id !== id));
+    },
+    [mutate],
+  );
 
   const value = useMemo(() => {
     const accounts = items.map((a, i) => ({ ...a, ...CARD_COLORS[i % CARD_COLORS.length] }));
     return {
-      accounts, loading, error, reload, addAccount, deleteAccount,
+      accounts,
+      loading,
+      error,
+      reload,
+      addAccount,
+      deleteAccount,
       totalBalance: accounts.reduce((sum, a) => sum + a.balance, 0),
     };
   }, [items, loading, error, reload, addAccount, deleteAccount]);

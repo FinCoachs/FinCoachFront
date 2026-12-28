@@ -13,7 +13,7 @@ import { authApi } from '../services/resources';
 export const useGoogleSession = (getAccessToken: () => Promise<string | null>) => {
   const { signIn } = useAuth();
   const [loading, setLoading] = useState(false);
-  const [error,   setError]   = useState('');
+  const [error, setError] = useState('');
 
   const signInWithGoogle = useCallback(async () => {
     setLoading(true);

@@ -3,7 +3,12 @@ import { AppState } from 'react-native';
 import { navigationRef } from '../navigation/navigationRef';
 import { getErrorMessage } from '../services/api';
 import { logError } from '../services/logger';
-import { clearBadge, consumeLaunchNotification, listenToNotifications, registerForPush } from '../services/push';
+import {
+  clearBadge,
+  consumeLaunchNotification,
+  listenToNotifications,
+  registerForPush,
+} from '../services/push';
 import { type ApiAlert, alertsApi } from '../services/resources';
 import { createStrictContext } from './createStrictContext';
 
@@ -16,16 +21,17 @@ type NotificationValue = {
   markAllRead: () => Promise<void>;
 };
 
-const [NotificationContextProvider, useNotificationValue] = createStrictContext<NotificationValue>('useNotifications');
+const [NotificationContextProvider, useNotificationValue] =
+  createStrictContext<NotificationValue>('useNotifications');
 
 const openAlerts = () => {
   if (navigationRef.isReady()) navigationRef.navigate('Alerts');
 };
 
 export const NotificationProvider = ({ children }: { children: ReactNode }) => {
-  const [alerts,  setAlerts]  = useState<ApiAlert[]>([]);
+  const [alerts, setAlerts] = useState<ApiAlert[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error,   setError]   = useState('');
+  const [error, setError] = useState('');
 
   const loadAlerts = useCallback(async () => {
     try {
@@ -67,12 +73,19 @@ export const NotificationProvider = ({ children }: { children: ReactNode }) => {
     const appState = AppState.addEventListener('change', (state) => {
       if (state === 'active') loadAlerts();
     });
-    return () => { stopListening(); appState.remove(); };
+    return () => {
+      stopListening();
+      appState.remove();
+    };
   }, [loadAlerts]);
 
   const value = useMemo(
     () => ({
-      alerts, loading, error, loadAlerts, markAllRead,
+      alerts,
+      loading,
+      error,
+      loadAlerts,
+      markAllRead,
       unreadCount: alerts.filter((a) => !a.lue).length,
     }),
     [alerts, loading, error, loadAlerts, markAllRead],

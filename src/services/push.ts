@@ -11,9 +11,9 @@ if (IS_NATIVE) {
   Notifications.setNotificationHandler({
     handleNotification: async () => ({
       shouldShowBanner: true,
-      shouldShowList:   true,
-      shouldPlaySound:  true,
-      shouldSetBadge:   true,
+      shouldShowList: true,
+      shouldPlaySound: true,
+      shouldSetBadge: true,
     }),
   });
 }
@@ -25,7 +25,7 @@ export const registerForPush = async () => {
     // Android 13+ : le canal doit exister avant la demande de permission
     if (Platform.OS === 'android') {
       await Notifications.setNotificationChannelAsync('default', {
-        name:       'FinCoach',
+        name: 'FinCoach',
         importance: Notifications.AndroidImportance.HIGH,
       });
     }
@@ -64,11 +64,20 @@ export const clearBadge = async () => {
 };
 
 /** `onReceive` à la réception, `onOpen` quand l'utilisateur touche la notification. */
-export const listenToNotifications = ({ onReceive, onOpen }: { onReceive: () => void; onOpen: () => void }) => {
+export const listenToNotifications = ({
+  onReceive,
+  onOpen,
+}: {
+  onReceive: () => void;
+  onOpen: () => void;
+}) => {
   if (!IS_NATIVE) return () => {};
   const received = Notifications.addNotificationReceivedListener(onReceive);
-  const opened   = Notifications.addNotificationResponseReceivedListener(onOpen);
-  return () => { received.remove(); opened.remove(); };
+  const opened = Notifications.addNotificationResponseReceivedListener(onOpen);
+  return () => {
+    received.remove();
+    opened.remove();
+  };
 };
 
 /** Vrai si l'application a été ouverte par une notification ; ne répond vrai qu'une fois. */

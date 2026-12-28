@@ -16,10 +16,14 @@ export const usePulse = (halfDuration: number) => {
 
   useEffect(() => {
     if (!isFocused || reduceMotion) return undefined;
-    const step = (toValue: number) => Animated.timing(value, { toValue, duration: halfDuration, useNativeDriver: true });
+    const step = (toValue: number) =>
+      Animated.timing(value, { toValue, duration: halfDuration, useNativeDriver: true });
     const loop = Animated.loop(Animated.sequence([step(1), step(0)]));
     loop.start();
-    return () => { loop.stop(); value.setValue(0); };
+    return () => {
+      loop.stop();
+      value.setValue(0);
+    };
   }, [value, isFocused, reduceMotion, halfDuration]);
 
   return value;

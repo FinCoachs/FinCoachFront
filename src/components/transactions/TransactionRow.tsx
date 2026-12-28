@@ -19,7 +19,7 @@ export const TransactionRow = memo(({ tx, color, detail, onPress }: Props) => {
   const styles = getStyles(colors);
   const income = isIncome(tx);
   const amount = `${income ? '+' : '-'}${formatAmount(tx.montant)}`;
-  const info   = detail ?? [tx.categorie, tx.source].filter(Boolean).join(' · ');
+  const info = detail ?? [tx.categorie, tx.source].filter(Boolean).join(' · ');
 
   return (
     <TouchableOpacity
@@ -35,8 +35,12 @@ export const TransactionRow = memo(({ tx, color, detail, onPress }: Props) => {
         <View style={[styles.dot, { backgroundColor: color }]} />
       </View>
       <View style={styles.info}>
-        <Text style={styles.name} numberOfLines={1}>{tx.name}</Text>
-        <Text style={styles.detail} numberOfLines={1}>{info}</Text>
+        <Text style={styles.name} numberOfLines={1}>
+          {tx.name}
+        </Text>
+        <Text style={styles.detail} numberOfLines={1}>
+          {info}
+        </Text>
       </View>
       <View style={styles.right}>
         <Text style={[styles.amount, { color: income ? colors.income : colors.expense }]}>{amount}</Text>
@@ -47,14 +51,16 @@ export const TransactionRow = memo(({ tx, color, detail, onPress }: Props) => {
 });
 TransactionRow.displayName = 'TransactionRow';
 
-const getStyles = createThemedStyles((colors) => StyleSheet.create({
-  row:    { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 12 },
-  icon:   { width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
-  dot:    { width: 14, height: 14, borderRadius: 7 },
-  info:   { flex: 1, gap: 2 },
-  name:   { fontSize: 14, fontWeight: '600', color: colors.textPrimary },
-  detail: { fontSize: 12, color: colors.textSecondary },
-  right:  { alignItems: 'flex-end', gap: 2 },
-  amount: { fontSize: 14, fontWeight: '700' },
-  sms:    { fontSize: 11, color: colors.textSecondary },
-}));
+const getStyles = createThemedStyles((colors) =>
+  StyleSheet.create({
+    row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 12 },
+    icon: { width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+    dot: { width: 14, height: 14, borderRadius: 7 },
+    info: { flex: 1, gap: 2 },
+    name: { fontSize: 14, fontWeight: '600', color: colors.textPrimary },
+    detail: { fontSize: 12, color: colors.textSecondary },
+    right: { alignItems: 'flex-end', gap: 2 },
+    amount: { fontSize: 14, fontWeight: '700' },
+    sms: { fontSize: 11, color: colors.textSecondary },
+  }),
+);

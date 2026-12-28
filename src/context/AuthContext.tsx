@@ -3,17 +3,24 @@ import { getErrorStatus, setUnauthorizedHandler } from '../services/api';
 import { logError } from '../services/logger';
 import { unregisterFromPush } from '../services/push';
 import { type ApiSession, type ApiUser, authApi } from '../services/resources';
-import { STORAGE_KEYS, clearSessionStorage, purgeLegacySms, readJson, removeKeys, writeJson } from '../services/storage';
+import {
+  STORAGE_KEYS,
+  clearSessionStorage,
+  purgeLegacySms,
+  readJson,
+  removeKeys,
+  writeJson,
+} from '../services/storage';
 import { clearToken, getToken, setToken } from '../services/tokenStorage';
 import type { Id, User } from '../types';
 import { createStrictContext } from './createStrictContext';
 
 export const AUTH_STATUS = {
-  LOADING:     'loading',
+  LOADING: 'loading',
   UNREACHABLE: 'unreachable', // jeton présent, mais serveur injoignable
-  SIGNED_OUT:  'signedOut',
-  ONBOARDING:  'onboarding',  // compte créé, profil financier à compléter
-  SIGNED_IN:   'signedIn',
+  SIGNED_OUT: 'signedOut',
+  ONBOARDING: 'onboarding', // compte créé, profil financier à compléter
+  SIGNED_IN: 'signedIn',
 } as const;
 
 export type AuthStatus = (typeof AUTH_STATUS)[keyof typeof AUTH_STATUS];
@@ -38,9 +45,9 @@ type AuthValue = Session & {
 const [AuthContextProvider, useAuthValue] = createStrictContext<AuthValue>('useAuth');
 
 const toUser = (data: ApiUser): User => ({
-  id:         data.id,
-  email:      data.email || '',
-  fullName:   data.name  || '',
+  id: data.id,
+  email: data.email || '',
+  fullName: data.name || '',
   hasProfile: Boolean(data.profil),
 });
 
@@ -62,7 +69,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       return;
     }
     try {
-      const user    = toUser(await authApi.me());
+      const user = toUser(await authApi.me());
       const pending = (await readJson<Id | null>(STORAGE_KEYS.ONBOARDING, null)) === user.id;
       setSession({ status: pending ? AUTH_STATUS.ONBOARDING : AUTH_STATUS.SIGNED_IN, user, notice: '' });
     } catch (e) {
@@ -93,7 +100,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     if (onboarding) await writeJson(STORAGE_KEYS.ONBOARDING, nextUser.id);
     setSession({
       status: onboarding ? AUTH_STATUS.ONBOARDING : AUTH_STATUS.SIGNED_IN,
-      user:   nextUser,
+      user: nextUser,
       notice: '',
     });
   }, []);
@@ -125,7 +132,11 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       ...session,
       firstName,
       initial: firstName.charAt(0).toUpperCase() || '?',
-      restore, signIn, signOut, finishOnboarding, updateUser,
+      restore,
+      signIn,
+      signOut,
+      finishOnboarding,
+      updateUser,
     };
   }, [session, restore, signIn, signOut, finishOnboarding, updateUser]);
 

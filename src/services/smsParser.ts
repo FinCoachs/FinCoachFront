@@ -78,8 +78,8 @@ const BANK_DEBIT = [
 
 const BALANCE_RE = re(
   '(?:nouveau\\s+)?(?:solde|balance)\\s*' +
-  '(?:(?:MoMo|Moov|Celtiis|Mobile Money|disponible|actuel|courant|apr[eè]s\\s+op[ée]ration)\\s*)?' +
-  '(?:est\\s+de\\s+)?[:\\-]?\\s*AMT\\s*CFA',
+    '(?:(?:MoMo|Moov|Celtiis|Mobile Money|disponible|actuel|courant|apr[eè]s\\s+op[ée]ration)\\s*)?' +
+    '(?:est\\s+de\\s+)?[:\\-]?\\s*AMT\\s*CFA',
 );
 
 // Le mot-clé doit être un mot entier (« paid 50000 » n'est pas « ID 50000 »),
@@ -103,13 +103,13 @@ const OTP_RE =
 const isWithdrawal = (body: string) => /retrait|withdrawal|\b(?:GAB|ATM|DAB)\b/i.test(body);
 
 const describeOperation = (body: string, isBank: boolean, type: TxType) => {
-  if (isWithdrawal(body))                                 return 'Retrait';
-  if (isBank && /salaire|\bpaie\b|salary/i.test(body))    return 'Salaire';
-  if (/remboursement|refund/i.test(body))                 return 'Remboursement';
-  if (isBank && /virement/i.test(body))                   return 'Virement';
-  if (/paiement|achat|payment|purchase/i.test(body))      return 'Paiement';
-  if (/frais|\bfee|commission/i.test(body))               return 'Frais';
-  if (type === TX_TYPE.INCOME)                            return 'Réception';
+  if (isWithdrawal(body)) return 'Retrait';
+  if (isBank && /salaire|\bpaie\b|salary/i.test(body)) return 'Salaire';
+  if (/remboursement|refund/i.test(body)) return 'Remboursement';
+  if (isBank && /virement/i.test(body)) return 'Virement';
+  if (/paiement|achat|payment|purchase/i.test(body)) return 'Paiement';
+  if (/frais|\bfee|commission/i.test(body)) return 'Frais';
+  if (type === TX_TYPE.INCOME) return 'Réception';
   return isBank ? 'Paiement' : 'Transfert';
 };
 
@@ -146,27 +146,27 @@ export const parseSms = (sms: SmsMessage): ParsedSms | null => {
   let type: TxType = TX_TYPE.INCOME;
   let montant = matchAmount(body, isBank ? BANK_CREDIT : MOMO_CREDIT);
   if (!montant) {
-    type    = TX_TYPE.EXPENSE;
+    type = TX_TYPE.EXPENSE;
     montant = matchAmount(body, isBank ? BANK_DEBIT : MOMO_DEBIT);
   }
   if (!montant) return null;
 
   const balanceMatch = body.match(BALANCE_RE);
-  const ref          = body.match(REF_RE)?.[1]?.toUpperCase() ?? null;
-  const counterpart  = body.match(COUNTERPART_RE)?.[1]?.trim();
-  const reason       = isBank ? body.match(REASON_RE)?.[1]?.trim() : null;
-  const card         = isBank ? body.match(CARD_RE)?.[1] : null;
-  const detail       = counterpart || reason || describeOperation(body, isBank, type);
+  const ref = body.match(REF_RE)?.[1]?.toUpperCase() ?? null;
+  const counterpart = body.match(COUNTERPART_RE)?.[1]?.trim();
+  const reason = isBank ? body.match(REASON_RE)?.[1]?.trim() : null;
+  const card = isBank ? body.match(CARD_RE)?.[1] : null;
+  const detail = counterpart || reason || describeOperation(body, isBank, type);
 
   return {
     type,
     montant,
     operator,
-    source:       label,
-    name:         sanitizeDescription(`${label}${card ? ` ****${card}` : ''} – ${detail}`),
+    source: label,
+    name: sanitizeDescription(`${label}${card ? ` ****${card}` : ''} – ${detail}`),
     isWithdrawal: type === TX_TYPE.EXPENSE && isWithdrawal(body),
-    date:         new Date(sms.date),
-    balance:      balanceMatch ? parseAmount(balanceMatch[1]) : null,
+    date: new Date(sms.date),
+    balance: balanceMatch ? parseAmount(balanceMatch[1]) : null,
     // La référence identifie l'opération même si l'opérateur renvoie le SMS.
     dedupKey: ref
       ? [operator, 'ref', ref, type, montant].join('|')

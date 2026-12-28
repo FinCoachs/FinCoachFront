@@ -2,7 +2,14 @@ import { useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import {
-  AuthLayout, Button, FormError, GlassCard, GoogleButton, Input, LegalLinks, hasLegalPages,
+  AuthLayout,
+  Button,
+  FormError,
+  GlassCard,
+  GoogleButton,
+  Input,
+  LegalLinks,
+  hasLegalPages,
 } from '../components';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
@@ -19,10 +26,14 @@ export const SignupScreen = ({ navigation }: StackProps<'Signup'>) => {
   const styles = getStyles(colors);
   const { signIn } = useAuth();
   const { values, errors, bind, setField, check } = useForm({
-    fullName: '', email: '', password: '', confirmation: '', acceptTerms: false,
+    fullName: '',
+    email: '',
+    password: '',
+    confirmation: '',
+    acceptTerms: false,
   });
   const [loading, setLoading] = useState(false);
-  const [error,   setError]   = useState('');
+  const [error, setError] = useState('');
 
   // Le compte est créé dès cette étape : le mot de passe ne quitte jamais cet écran.
   const handleSignup = async () => {
@@ -31,9 +42,9 @@ export const SignupScreen = ({ navigation }: StackProps<'Signup'>) => {
     setError('');
     try {
       const session = await authApi.register({
-        name:                  values.fullName.trim(),
-        email:                 values.email.trim(),
-        password:              values.password,
+        name: values.fullName.trim(),
+        email: values.email.trim(),
+        password: values.password,
         password_confirmation: values.confirmation,
       });
       await signIn(session, { onboarding: true });
@@ -52,23 +63,39 @@ export const SignupScreen = ({ navigation }: StackProps<'Signup'>) => {
     >
       <GlassCard>
         <Input
-          label="Nom complet" placeholder="Ex : Jean Dupont" icon="person-outline"
-          autoCapitalize="words" autoComplete="name" textContentType="name"
+          label="Nom complet"
+          placeholder="Ex : Jean Dupont"
+          icon="person-outline"
+          autoCapitalize="words"
+          autoComplete="name"
+          textContentType="name"
           {...bind('fullName')}
         />
         <Input
-          label="E-mail" placeholder="jean.dupont@email.com" icon="mail-outline"
-          keyboardType="email-address" autoComplete="email" textContentType="emailAddress"
+          label="E-mail"
+          placeholder="jean.dupont@email.com"
+          icon="mail-outline"
+          keyboardType="email-address"
+          autoComplete="email"
+          textContentType="emailAddress"
           {...bind('email')}
         />
         <Input
-          label="Mot de passe" placeholder="8 caractères minimum" icon="lock-closed-outline"
-          secureTextEntry autoComplete="new-password" textContentType="newPassword"
+          label="Mot de passe"
+          placeholder="8 caractères minimum"
+          icon="lock-closed-outline"
+          secureTextEntry
+          autoComplete="new-password"
+          textContentType="newPassword"
           {...bind('password')}
         />
         <Input
-          label="Confirmer le mot de passe" placeholder="••••••••" icon="lock-closed-outline"
-          secureTextEntry autoComplete="new-password" textContentType="newPassword"
+          label="Confirmer le mot de passe"
+          placeholder="••••••••"
+          icon="lock-closed-outline"
+          secureTextEntry
+          autoComplete="new-password"
+          textContentType="newPassword"
           {...bind('confirmation')}
         />
 
@@ -76,7 +103,11 @@ export const SignupScreen = ({ navigation }: StackProps<'Signup'>) => {
           <View>
             <View style={styles.terms}>
               <TouchableOpacity
-                style={[styles.checkbox, values.acceptTerms && styles.checked, errors.acceptTerms && styles.invalid]}
+                style={[
+                  styles.checkbox,
+                  values.acceptTerms && styles.checked,
+                  errors.acceptTerms && styles.invalid,
+                ]}
                 onPress={() => setField('acceptTerms', !values.acceptTerms)}
                 hitSlop={12}
                 activeOpacity={0.8}
@@ -93,7 +124,13 @@ export const SignupScreen = ({ navigation }: StackProps<'Signup'>) => {
         )}
 
         <FormError>{error}</FormError>
-        <Button title="Continuer" icon="arrow-forward" iconPosition="right" onPress={handleSignup} loading={loading} />
+        <Button
+          title="Continuer"
+          icon="arrow-forward"
+          iconPosition="right"
+          onPress={handleSignup}
+          loading={loading}
+        />
         <GoogleButton />
       </GlassCard>
 
@@ -107,15 +144,22 @@ export const SignupScreen = ({ navigation }: StackProps<'Signup'>) => {
   );
 };
 
-const getStyles = createThemedStyles((colors) => StyleSheet.create({
-  terms: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  checkbox: {
-    width: 24, height: 24, borderRadius: 7, borderWidth: 2, borderColor: colors.textSecondary,
-    alignItems: 'center', justifyContent: 'center',
-  },
-  checked:   { backgroundColor: colors.primary, borderColor: colors.primary },
-  invalid:   { borderColor: colors.danger },
-  termsText: { flex: 1 },
-  footer:    { fontSize: 14, color: colors.textSecondary, textAlign: 'center' },
-  link:      { color: colors.primary, fontWeight: '700' },
-}));
+const getStyles = createThemedStyles((colors) =>
+  StyleSheet.create({
+    terms: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+    checkbox: {
+      width: 24,
+      height: 24,
+      borderRadius: 7,
+      borderWidth: 2,
+      borderColor: colors.textSecondary,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    checked: { backgroundColor: colors.primary, borderColor: colors.primary },
+    invalid: { borderColor: colors.danger },
+    termsText: { flex: 1 },
+    footer: { fontSize: 14, color: colors.textSecondary, textAlign: 'center' },
+    link: { color: colors.primary, fontWeight: '700' },
+  }),
+);

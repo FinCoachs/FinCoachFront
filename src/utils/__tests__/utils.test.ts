@@ -6,8 +6,17 @@ import { dayLabel, getPeriodRanges, parseApiDate, toApiDate } from '../date';
 import { createThemedStyles } from '../themedStyles';
 
 test.each([
-  ['5 000,00', 5000], ['5.000', 5000], ['5,000', 5000], ['5000', 5000], ['1 250 000', 1250000],
-  ['5,000.00', 5000], ['1.000.000,50', 1000000], ['750', 750], ['', 0], [undefined, 0], ['abc', 0],
+  ['5 000,00', 5000],
+  ['5.000', 5000],
+  ['5,000', 5000],
+  ['5000', 5000],
+  ['1 250 000', 1250000],
+  ['5,000.00', 5000],
+  ['1.000.000,50', 1000000],
+  ['750', 750],
+  ['', 0],
+  [undefined, 0],
+  ['abc', 0],
 ])('parseAmount(%s) = %i', (input, expected) => expect(parseAmount(input)).toBe(expected));
 
 test('parseAmountInput ne garde que des entiers', () => {
@@ -42,14 +51,24 @@ describe('dates', () => {
 
 describe('budgets', () => {
   const now = new Date(2026, 5, 15);
-  const tx  = (o: Partial<Transaction> = {}): Transaction => ({
-    id: 't1', name: 'Marché', source: 'MTN', compte_id: 'a1', viaSms: false,
-    type: 'depense', montant: 1000, categorie_id: 'a', categorie: 'Courses', date: new Date(2026, 5, 2), ...o,
+  const tx = (o: Partial<Transaction> = {}): Transaction => ({
+    id: 't1',
+    name: 'Marché',
+    source: 'MTN',
+    compte_id: 'a1',
+    viaSms: false,
+    type: 'depense',
+    montant: 1000,
+    categorie_id: 'a',
+    categorie: 'Courses',
+    date: new Date(2026, 5, 2),
+    ...o,
   });
 
   test('ne compte que les dépenses du mois, par identifiant', () => {
     const txs = [
-      tx(), tx({ montant: 500 }),
+      tx(),
+      tx({ montant: 500 }),
       tx({ date: new Date(2026, 4, 30) }),
       tx({ date: new Date(2025, 5, 2) }),
       tx({ type: 'revenu' }),
@@ -59,7 +78,9 @@ describe('budgets', () => {
       { id: 'a', libelle: 'Courses', plafond: 1000, color: '#111' },
       { id: 'c', libelle: 'Libre', plafond: 0, color: '#222' },
     ];
-    expect(computeMonthlyBudgets(cats, txs, now)).toEqual([expect.objectContaining({ id: 'a', spent: 1500, pct: 150 })]);
+    expect(computeMonthlyBudgets(cats, txs, now)).toEqual([
+      expect.objectContaining({ id: 'a', spent: 1500, pct: 150 }),
+    ]);
     expect(computeMonthTotals(txs, now)).toEqual({ income: 1000, expense: 2500 });
   });
 });

@@ -11,8 +11,8 @@ const ALERT_THRESHOLDS = [80, 100];
 /** Recharge les alertes quand un budget franchit un seuil (le serveur vient d'en créer une). */
 const BudgetWatcher = () => {
   const { transactions } = useTransactions();
-  const { categories }   = useCategories();
-  const { loadAlerts }   = useNotifications();
+  const { categories } = useCategories();
+  const { loadAlerts } = useNotifications();
   const previous = useRef(new Map<Id, number>());
 
   useEffect(() => {

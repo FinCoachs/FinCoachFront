@@ -16,14 +16,20 @@ export const filterByPeriod = (txs: Transaction[], { mode, month, year }: Period
   return filterByRange(txs, getPeriodRanges(mode, now).current);
 };
 
-const normalize = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const normalize = (s: string) =>
+  s
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
 
 export const filterTransactions = (txs: Transaction[], { type, categoryId, search }: ContentFilter) => {
   const query = normalize(search.trim());
-  return txs.filter((t) =>
-    (!type || t.type === type) &&
-    (!categoryId || t.categorie_id === categoryId) &&
-    (!query || normalize(t.name).includes(query)));
+  return txs.filter(
+    (t) =>
+      (!type || t.type === type) &&
+      (!categoryId || t.categorie_id === categoryId) &&
+      (!query || normalize(t.name).includes(query)),
+  );
 };
 
 /** Sections par jour pour une SectionList. `txs` est déjà trié du plus récent au plus ancien. */

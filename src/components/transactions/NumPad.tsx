@@ -5,7 +5,12 @@ import { BACKSPACE } from '../../utils/amount';
 import { createThemedStyles } from '../../utils/themedStyles';
 
 // Pas de virgule : le franc CFA n'a pas de centimes
-const ROWS = [['1', '2', '3'], ['4', '5', '6'], ['7', '8', '9'], ['00', '0', BACKSPACE]];
+const ROWS = [
+  ['1', '2', '3'],
+  ['4', '5', '6'],
+  ['7', '8', '9'],
+  ['00', '0', BACKSPACE],
+];
 
 export const NumPad = ({ onPress }: { onPress: (key: string) => void }) => {
   const { colors } = useTheme();
@@ -23,9 +28,11 @@ export const NumPad = ({ onPress }: { onPress: (key: string) => void }) => {
               accessibilityRole="button"
               accessibilityLabel={key === BACKSPACE ? 'Effacer le dernier chiffre' : key}
             >
-              {key === BACKSPACE
-                ? <Ionicons name="backspace-outline" size={24} color={colors.textPrimary} />
-                : <Text style={styles.keyText}>{key}</Text>}
+              {key === BACKSPACE ? (
+                <Ionicons name="backspace-outline" size={24} color={colors.textPrimary} />
+              ) : (
+                <Text style={styles.keyText}>{key}</Text>
+              )}
             </TouchableOpacity>
           ))}
         </View>
@@ -34,12 +41,20 @@ export const NumPad = ({ onPress }: { onPress: (key: string) => void }) => {
   );
 };
 
-const getStyles = createThemedStyles((colors) => StyleSheet.create({
-  pad: { gap: 8 },
-  row: { flexDirection: 'row', gap: 8 },
-  key: {
-    flex: 1, height: 50, borderRadius: 12, alignItems: 'center', justifyContent: 'center',
-    borderWidth: 1, borderColor: colors.borderLight, backgroundColor: colors.cardBg,
-  },
-  keyText: { fontSize: 22, fontWeight: '500', color: colors.textPrimary },
-}));
+const getStyles = createThemedStyles((colors) =>
+  StyleSheet.create({
+    pad: { gap: 8 },
+    row: { flexDirection: 'row', gap: 8 },
+    key: {
+      flex: 1,
+      height: 50,
+      borderRadius: 12,
+      alignItems: 'center',
+      justifyContent: 'center',
+      borderWidth: 1,
+      borderColor: colors.borderLight,
+      backgroundColor: colors.cardBg,
+    },
+    keyText: { fontSize: 22, fontWeight: '500', color: colors.textPrimary },
+  }),
+);

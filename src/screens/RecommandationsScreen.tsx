@@ -21,9 +21,15 @@ const fetchRecommendations = async (): Promise<Recommendation[]> =>
 
 // L'API choisit le jeu d'icônes ; un nom inconnu s'affiche comme un « ? »
 const RecommendationIcon = ({ icon, iconLib, color }: { icon: string; iconLib: string; color: string }) =>
-  iconLib === 'community'
-    ? <MaterialCommunityIcons name={icon as ComponentProps<typeof MaterialCommunityIcons>['name']} size={18} color={color} />
-    : <Ionicons name={icon as IconName} size={18} color={color} />;
+  iconLib === 'community' ? (
+    <MaterialCommunityIcons
+      name={icon as ComponentProps<typeof MaterialCommunityIcons>['name']}
+      size={18}
+      color={color}
+    />
+  ) : (
+    <Ionicons name={icon as IconName} size={18} color={color} />
+  );
 
 const RecommendationCard = ({ item }: { item: Recommendation }) => {
   const { colors, isDark } = useTheme();
@@ -45,19 +51,25 @@ const renderItem = ({ item }: ListRenderItemInfo<Recommendation>) => <Recommenda
 export const RecommandationsScreen = ({ navigation }: StackProps<'Recommandations'>) => {
   const { colors } = useTheme();
   const styles = getStyles(colors);
-  const { items, loading, error, reload } =
-    useRemoteList(fetchRecommendations, 'Impossible de charger les recommandations.');
+  const { items, loading, error, reload } = useRemoteList(
+    fetchRecommendations,
+    'Impossible de charger les recommandations.',
+  );
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState(ALL);
 
-  useEffect(() => { reload(); }, [reload]);
+  useEffect(() => {
+    reload();
+  }, [reload]);
   const refresh = useCallback(() => reload({ force: true }), [reload]);
 
   const visible = useMemo(() => {
     const query = search.trim().toLowerCase();
-    return items.filter((r) =>
-      (filter === ALL || r.categorie === filter) &&
-      (!query || `${r.label} ${r.texte}`.toLowerCase().includes(query)));
+    return items.filter(
+      (r) =>
+        (filter === ALL || r.categorie === filter) &&
+        (!query || `${r.label} ${r.texte}`.toLowerCase().includes(query)),
+    );
   }, [items, filter, search]);
 
   return (
@@ -75,38 +87,62 @@ export const RecommandationsScreen = ({ navigation }: StackProps<'Recommandation
           <View style={styles.header}>
             <ErrorBanner message={error} onRetry={refresh} loading={loading} />
             <Input
-              label="Rechercher une recommandation" showLabel={false} placeholder="Rechercher une recommandation…"
-              icon="search-outline" value={search} onChangeText={setSearch} maxLength={80}
+              label="Rechercher une recommandation"
+              showLabel={false}
+              placeholder="Rechercher une recommandation…"
+              icon="search-outline"
+              value={search}
+              onChangeText={setSearch}
+              maxLength={80}
             />
             <View style={styles.filters}>
-              {FILTERS.map((f) => <Chip key={f} label={f} selected={f === filter} onPress={() => setFilter(f)} />)}
+              {FILTERS.map((f) => (
+                <Chip key={f} label={f} selected={f === filter} onPress={() => setFilter(f)} />
+              ))}
             </View>
           </View>
         }
-        ListEmptyComponent={loading
-          ? <ActivityIndicator size="large" color={colors.primary} style={styles.loader} />
-          : error ? null : (
+        ListEmptyComponent={
+          loading ? (
+            <ActivityIndicator size="large" color={colors.primary} style={styles.loader} />
+          ) : error ? null : (
             <EmptyState
               icon="bulb-outline"
               title={items.length === 0 ? 'Aucune recommandation pour le moment' : 'Aucun résultat'}
             />
-          )}
+          )
+        }
       />
     </Screen>
   );
 };
 
-const getStyles = createThemedStyles((colors) => StyleSheet.create({
-  list:    { gap: SPACING.stackMd, padding: SPACING.marginX },
-  header:  { gap: SPACING.stackMd },
-  filters: { flexDirection: 'row', flexWrap: 'wrap', gap: SPACING.stackSm },
-  loader:  { marginVertical: SPACING.xxl },
-  card: {
-    gap: 8, padding: SPACING.stackMd, borderRadius: BORDER_RADIUS.lg, borderWidth: 1,
-    borderColor: colors.border, borderLeftWidth: 3, borderLeftColor: colors.secondary, backgroundColor: colors.cardBg,
-  },
-  cardHeader: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  cardLabel:  { flex: 1, fontSize: 12, fontWeight: '700', letterSpacing: 0.6, textTransform: 'uppercase', color: colors.secondary },
-  cardTime:   { fontSize: 12, color: colors.textSecondary },
-  cardText:   { fontSize: 14, lineHeight: 21, color: colors.textPrimary },
-}));
+const getStyles = createThemedStyles((colors) =>
+  StyleSheet.create({
+    list: { gap: SPACING.stackMd, padding: SPACING.marginX },
+    header: { gap: SPACING.stackMd },
+    filters: { flexDirection: 'row', flexWrap: 'wrap', gap: SPACING.stackSm },
+    loader: { marginVertical: SPACING.xxl },
+    card: {
+      gap: 8,
+      padding: SPACING.stackMd,
+      borderRadius: BORDER_RADIUS.lg,
+      borderWidth: 1,
+      borderColor: colors.border,
+      borderLeftWidth: 3,
+      borderLeftColor: colors.secondary,
+      backgroundColor: colors.cardBg,
+    },
+    cardHeader: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+    cardLabel: {
+      flex: 1,
+      fontSize: 12,
+      fontWeight: '700',
+      letterSpacing: 0.6,
+      textTransform: 'uppercase',
+      color: colors.secondary,
+    },
+    cardTime: { fontSize: 12, color: colors.textSecondary },
+    cardText: { fontSize: 14, lineHeight: 21, color: colors.textPrimary },
+  }),
+);

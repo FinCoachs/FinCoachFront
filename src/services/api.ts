@@ -11,7 +11,7 @@ declare module 'axios' {
 }
 
 // Le serveur peut mettre plusieurs dizaines de secondes à se réveiller.
-const TIMEOUT_MS     = 30_000;
+const TIMEOUT_MS = 30_000;
 const RETRY_DELAY_MS = 1_000;
 
 const api = axios.create({
@@ -23,7 +23,9 @@ const api = axios.create({
 let onUnauthorized: (() => void) | null = null;
 
 /** AuthContext s'enregistre ici pour fermer la session quand le jeton est refusé. */
-export const setUnauthorizedHandler = (handler: (() => void) | null) => { onUnauthorized = handler; };
+export const setUnauthorizedHandler = (handler: (() => void) | null) => {
+  onUnauthorized = handler;
+};
 
 /** À appeler sur tout 401. Ignoré si le jeton refusé n'est plus celui de la session. */
 export const reportUnauthorized = async (rejectedToken: string | null | undefined) => {
@@ -46,8 +48,7 @@ api.interceptors.response.use(
     if (response?.status === 401) await reportUnauthorized(config?.sentToken);
 
     // Une lecture sans réponse (réseau, délai dépassé) est retentée une fois.
-    const canRetry =
-      !response && config?.method === 'get' && !config.isRetry && !axios.isCancel(error);
+    const canRetry = !response && config?.method === 'get' && !config.isRetry && !axios.isCancel(error);
     if (canRetry) {
       await new Promise((resolve) => setTimeout(resolve, RETRY_DELAY_MS));
       return api({ ...config, isRetry: true });

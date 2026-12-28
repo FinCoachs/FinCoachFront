@@ -5,7 +5,7 @@ import { KNOWN_SENDERS } from '../constants/operators';
 import type { SmsTransaction } from '../types';
 import { type ParsedSms, parseSms } from './smsParser';
 
-const MAX_SMS    = 1000; // messages d'opérateurs reconnus, les plus récents d'abord
+const MAX_SMS = 1000; // messages d'opérateurs reconnus, les plus récents d'abord
 const MAX_AGE_MS = 365 * 24 * 60 * 60 * 1000;
 const BATCH_SIZE = 40;
 
@@ -40,12 +40,19 @@ export const readSmsTransactions = async () => {
   const byHash = new Map<string, SmsTransaction>();
 
   for (let i = 0; i < messages.length; i += BATCH_SIZE) {
-    const parsed = messages.slice(i, i + BATCH_SIZE).map(parseSms).filter((tx): tx is ParsedSms => tx !== null);
-    const hashed = await Promise.all(parsed.map(async ({ dedupKey, ...tx }) => ({
-      ...tx,
-      hash: await Crypto.digestStringAsync(Crypto.CryptoDigestAlgorithm.SHA256, dedupKey),
-    })));
-    hashed.forEach((tx) => { if (!byHash.has(tx.hash)) byHash.set(tx.hash, tx); });
+    const parsed = messages
+      .slice(i, i + BATCH_SIZE)
+      .map(parseSms)
+      .filter((tx): tx is ParsedSms => tx !== null);
+    const hashed = await Promise.all(
+      parsed.map(async ({ dedupKey, ...tx }) => ({
+        ...tx,
+        hash: await Crypto.digestStringAsync(Crypto.CryptoDigestAlgorithm.SHA256, dedupKey),
+      })),
+    );
+    hashed.forEach((tx) => {
+      if (!byHash.has(tx.hash)) byHash.set(tx.hash, tx);
+    });
     await nextTick();
   }
   return [...byHash.values()].sort((a, b) => b.date.getTime() - a.date.getTime());

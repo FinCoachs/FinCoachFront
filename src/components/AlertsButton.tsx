@@ -4,7 +4,7 @@ import { plural } from '../utils/format';
 import { IconButton } from './IconButton';
 
 export const AlertsButton = ({ navigation }: { navigation: { navigate: (screen: 'Alerts') => void } }) => {
-  const { colors }      = useTheme();
+  const { colors } = useTheme();
   const { unreadCount } = useNotifications();
   return (
     <IconButton

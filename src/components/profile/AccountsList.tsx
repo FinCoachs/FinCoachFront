@@ -19,10 +19,13 @@ export const AccountsList = () => {
   const { transactions, reload: reloadTransactions } = useTransactions();
 
   const [confirmId, setConfirmId] = useState<Id | null>(null);
-  const [deleting,  setDeleting]  = useState(false);
-  const [error,     setError]     = useState('');
+  const [deleting, setDeleting] = useState(false);
+  const [error, setError] = useState('');
 
-  const askDelete = (id: Id) => { setError(''); setConfirmId((current) => (current === id ? null : id)); };
+  const askDelete = (id: Id) => {
+    setError('');
+    setConfirmId((current) => (current === id ? null : id));
+  };
 
   const handleDelete = async (id: Id) => {
     setDeleting(true);
@@ -82,11 +85,19 @@ export const AccountsList = () => {
   ));
 };
 
-const getStyles = createThemedStyles((colors) => StyleSheet.create({
-  separator: { borderTopWidth: 1, borderTopColor: colors.divider },
-  row:  { flexDirection: 'row', alignItems: 'center', gap: SPACING.stackMd, paddingHorizontal: SPACING.md, paddingVertical: 12 },
-  dot:  { width: 10, height: 10, borderRadius: 5 },
-  info: { flex: 1, gap: 2 },
-  name: { fontSize: 15, fontWeight: '600', color: colors.textPrimary },
-  sub:  { fontSize: 12, color: colors.textSecondary },
-}));
+const getStyles = createThemedStyles((colors) =>
+  StyleSheet.create({
+    separator: { borderTopWidth: 1, borderTopColor: colors.divider },
+    row: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: SPACING.stackMd,
+      paddingHorizontal: SPACING.md,
+      paddingVertical: 12,
+    },
+    dot: { width: 10, height: 10, borderRadius: 5 },
+    info: { flex: 1, gap: 2 },
+    name: { fontSize: 15, fontWeight: '600', color: colors.textPrimary },
+    sub: { fontSize: 12, color: colors.textSecondary },
+  }),
+);

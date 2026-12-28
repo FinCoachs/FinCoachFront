@@ -7,7 +7,7 @@ export type ReportSlice = Slice & { pct: number };
 
 const totals = (txs: Transaction[]) => ({
   expense: sumAmounts(txs.filter(isExpense)),
-  income:  sumAmounts(txs.filter(isIncome)),
+  income: sumAmounts(txs.filter(isIncome)),
 });
 
 /** Variation en %, ou null quand la période précédente est vide : le pourcentage n'aurait pas de sens. */
@@ -21,7 +21,7 @@ export const buildReport = (
   period: Period,
   now = new Date(),
 ) => {
-  const ranges  = getPeriodRanges(period, now);
+  const ranges = getPeriodRanges(period, now);
   const current = filterByRange(transactions, ranges.current);
   const totalsNow = totals(current);
 
@@ -30,7 +30,7 @@ export const buildReport = (
   current.filter(isExpense).forEach((t) => {
     const category = t.categorie_id === null ? undefined : byId.get(t.categorie_id);
     const slice = slices.get(t.categorie_id) ?? {
-      id:    t.categorie_id ?? 'aucune',
+      id: t.categorie_id ?? 'aucune',
       label: category?.libelle ?? (t.categorie || 'Sans catégorie'),
       color: category?.color ?? null,
       value: 0,
@@ -40,7 +40,7 @@ export const buildReport = (
   });
 
   return {
-    current:  totalsNow,
+    current: totalsNow,
     previous: totals(filterByRange(transactions, ranges.previous)),
     slices: [...slices.values()]
       .sort((a, b) => b.value - a.value)

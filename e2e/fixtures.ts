@@ -22,7 +22,8 @@ export const test = base.extend<Fixtures>({
 export { expect };
 
 /** Les onglets déjà ouverts restent dans la page : on ne cherche que ce qui est visible. */
-export const text = (page: Page, value: string | RegExp) => page.getByText(value).filter({ visible: true }).first();
+export const text = (page: Page, value: string | RegExp) =>
+  page.getByText(value).filter({ visible: true }).first();
 export const button = (page: Page, name: string | RegExp) =>
   page.getByRole('button', { name }).filter({ visible: true }).first();
 export const openTab = (page: Page, name: string) => page.getByRole('tab', { name }).click();

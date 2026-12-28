@@ -16,19 +16,19 @@ const SMS_PREFIX = 'SMS · ';
 
 const normalizeTransaction = (tx: ApiTransaction): Transaction => {
   const description = tx.description || '';
-  const viaSms      = description.startsWith(SMS_PREFIX);
-  const category    = tx.categorie?.libelle ?? '';
+  const viaSms = description.startsWith(SMS_PREFIX);
+  const category = tx.categorie?.libelle ?? '';
   return {
-    id:           tx.id,
-    name:         (viaSms ? description.slice(SMS_PREFIX.length) : description) || category || 'Sans description',
+    id: tx.id,
+    name: (viaSms ? description.slice(SMS_PREFIX.length) : description) || category || 'Sans description',
     viaSms,
-    montant:      tx.montant,
-    type:         tx.type,
-    categorie:    category,
-    categorie_id: tx.categorie?.id   ?? null,
-    source:       tx.compte?.libelle ?? '',
-    compte_id:    tx.compte?.id      ?? null,
-    date:         parseApiDate(tx.date),
+    montant: tx.montant,
+    type: tx.type,
+    categorie: category,
+    categorie_id: tx.categorie?.id ?? null,
+    source: tx.compte?.libelle ?? '',
+    compte_id: tx.compte?.id ?? null,
+    date: parseApiDate(tx.date),
   };
 };
 
@@ -54,41 +54,57 @@ type TransactionsValue = {
   isHistoryTruncated: boolean;
 };
 
-const [TransactionsContextProvider, useTransactionsValue] = createStrictContext<TransactionsValue>('useTransactions');
+const [TransactionsContextProvider, useTransactionsValue] =
+  createStrictContext<TransactionsValue>('useTransactions');
 
 export const TransactionsProvider = ({ children }: { children: ReactNode }) => {
   const { reload: reloadAccounts } = useAccounts();
-  const { items, loading, error, reload, mutate } =
-    useRemoteList(fetchTransactions, 'Impossible de charger vos transactions.');
+  const { items, loading, error, reload, mutate } = useRemoteList(
+    fetchTransactions,
+    'Impossible de charger vos transactions.',
+  );
 
-  useEffect(() => { reload(); }, [reload]);
+  useEffect(() => {
+    reload();
+  }, [reload]);
 
   /** `refreshBalances: false` évite un rechargement des comptes à chaque ligne d'un import. */
-  const addTransaction = useCallback<TransactionsValue['addTransaction']>(async (
-    { montant, date, description, type, categorie_id, compte_id, viaSms = false },
-    { refreshBalances = true } = {},
-  ) => {
-    const created = await transactionsApi.create({
-      montant,
-      date: toApiDate(date),
-      description: viaSms ? `${SMS_PREFIX}${description}` : description || null,
-      type,
-      categorie_id,
-      compte_id,
-    });
-    mutate((prev) => [normalizeTransaction(created), ...prev].sort(byDateDesc));
-    if (refreshBalances) reloadAccounts({ force: true });
-  }, [mutate, reloadAccounts]);
+  const addTransaction = useCallback<TransactionsValue['addTransaction']>(
+    async (
+      { montant, date, description, type, categorie_id, compte_id, viaSms = false },
+      { refreshBalances = true } = {},
+    ) => {
+      const created = await transactionsApi.create({
+        montant,
+        date: toApiDate(date),
+        description: viaSms ? `${SMS_PREFIX}${description}` : description || null,
+        type,
+        categorie_id,
+        compte_id,
+      });
+      mutate((prev) => [normalizeTransaction(created), ...prev].sort(byDateDesc));
+      if (refreshBalances) reloadAccounts({ force: true });
+    },
+    [mutate, reloadAccounts],
+  );
 
-  const deleteTransaction = useCallback(async (id: Id) => {
-    await transactionsApi.remove(id);
-    mutate((prev) => prev.filter((t) => t.id !== id));
-    reloadAccounts({ force: true });
-  }, [mutate, reloadAccounts]);
+  const deleteTransaction = useCallback(
+    async (id: Id) => {
+      await transactionsApi.remove(id);
+      mutate((prev) => prev.filter((t) => t.id !== id));
+      reloadAccounts({ force: true });
+    },
+    [mutate, reloadAccounts],
+  );
 
   const value = useMemo(
     () => ({
-      transactions: items, loading, error, reload, addTransaction, deleteTransaction,
+      transactions: items,
+      loading,
+      error,
+      reload,
+      addTransaction,
+      deleteTransaction,
       isHistoryTruncated: items.length >= HISTORY_LIMIT,
     }),
     [items, loading, error, reload, addTransaction, deleteTransaction],

@@ -12,21 +12,22 @@ import { FormError } from '../Feedback';
 import { Input } from '../Input';
 
 // Contraintes de l'API sur les comptes
-const MIN_NAME   = 3;
+const MIN_NAME = 3;
 const MIN_NUMBER = 8;
 
 const AddAccountForm = ({ onDone }: { onDone: () => void }) => {
   const { addAccount } = useAccounts();
   const { values, bind, setField, check } = useForm({ name: '', numero: '', solde: '' });
   const [saving, setSaving] = useState(false);
-  const [error,  setError]  = useState('');
+  const [error, setError] = useState('');
 
   const handleSave = async () => {
-    const name   = values.name.trim();
+    const name = values.name.trim();
     const numero = values.numero.trim();
     const errors: FormErrors<typeof values> = {};
     if (name.length < MIN_NAME) errors.name = `Au moins ${MIN_NAME} caractères`;
-    if (numero && numero.length < MIN_NUMBER) errors.numero = `Au moins ${MIN_NUMBER} caractères, ou laissez vide`;
+    if (numero && numero.length < MIN_NUMBER)
+      errors.numero = `Au moins ${MIN_NUMBER} caractères, ou laissez vide`;
     if (!check(errors)) return;
 
     setSaving(true);
@@ -34,7 +35,7 @@ const AddAccountForm = ({ onDone }: { onDone: () => void }) => {
     try {
       await addAccount({
         libelle: name,
-        numero:  numero || makeAutoAccountNumber('compte', Crypto.randomUUID()),
+        numero: numero || makeAutoAccountNumber('compte', Crypto.randomUUID()),
         solde_initial: parseAmountInput(values.solde),
       });
       onDone();
@@ -48,16 +49,29 @@ const AddAccountForm = ({ onDone }: { onDone: () => void }) => {
   return (
     <>
       <Input
-        label="Nom du compte" placeholder="Ex : BOA Bénin, MTN MoMo, Caisse…" icon="create-outline"
-        autoCapitalize="words" maxLength={60} autoFocus {...bind('name')}
+        label="Nom du compte"
+        placeholder="Ex : BOA Bénin, MTN MoMo, Caisse…"
+        icon="create-outline"
+        autoCapitalize="words"
+        maxLength={60}
+        autoFocus
+        {...bind('name')}
       />
       <Input
-        label="Numéro (facultatif)" placeholder="8 caractères minimum" icon="card-outline"
-        autoCapitalize="characters" maxLength={34} {...bind('numero')}
+        label="Numéro (facultatif)"
+        placeholder="8 caractères minimum"
+        icon="card-outline"
+        autoCapitalize="characters"
+        maxLength={34}
+        {...bind('numero')}
       />
       <Input
-        label="Solde actuel (facultatif)" placeholder="0" icon="cash-outline" suffix="FCFA"
-        keyboardType="number-pad" maxLength={12}
+        label="Solde actuel (facultatif)"
+        placeholder="0"
+        icon="cash-outline"
+        suffix="FCFA"
+        keyboardType="number-pad"
+        maxLength={12}
         {...bind('solde')}
         onChangeText={(v) => setField('solde', v.replace(/\D/g, ''))}
       />

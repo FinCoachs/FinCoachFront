@@ -5,9 +5,9 @@ import { logError } from './logger';
 
 // Keystore Android / Keychain iOS. SecureStore n'existe pas sur le web, où le
 // jeton reste dans le stockage du navigateur.
-const KEY       = 'userToken';
+const KEY = 'userToken';
 const IS_SECURE = Platform.OS !== 'web';
-const OPTIONS   = { keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY };
+const OPTIONS = { keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY };
 
 let cached: string | null | undefined; // undefined : pas encore lu ; null : aucun jeton
 

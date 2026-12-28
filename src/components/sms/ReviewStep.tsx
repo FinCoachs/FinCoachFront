@@ -23,19 +23,34 @@ const AccountTargets = ({ targets, onChoose }: AccountTargetsProps) => {
   const { accounts } = useAccounts();
   return (
     <View style={styles.targets}>
-      <Text style={styles.sectionTitle} accessibilityRole="header">Comptes à mettre à jour</Text>
+      <Text style={styles.sectionTitle} accessibilityRole="header">
+        Comptes à mettre à jour
+      </Text>
       {targets.map(({ operator, account }) => (
         <View key={operator} style={styles.target}>
           <Text style={styles.label}>SMS {OPERATORS[operator].label}</Text>
           <View style={styles.options}>
             {accounts.map((a) => (
-              <Chip key={a.id} label={a.name} dotColor={a.bg} selected={a.id === account?.id} onPress={() => onChoose(operator, a.id)} />
+              <Chip
+                key={a.id}
+                label={a.name}
+                dotColor={a.bg}
+                selected={a.id === account?.id}
+                onPress={() => onChoose(operator, a.id)}
+              />
             ))}
-            <Chip label="Nouveau compte" icon="add" selected={!account} onPress={() => onChoose(operator, NEW_ACCOUNT)} />
+            <Chip
+              label="Nouveau compte"
+              icon="add"
+              selected={!account}
+              onPress={() => onChoose(operator, NEW_ACCOUNT)}
+            />
           </View>
         </View>
       ))}
-      <Text style={styles.sectionTitle} accessibilityRole="header">Catégories</Text>
+      <Text style={styles.sectionTitle} accessibilityRole="header">
+        Catégories
+      </Text>
     </View>
   );
 };
@@ -49,15 +64,31 @@ const CategoryPicker = ({ row, onChoose }: { row: ImportRow; onChoose: (id: Id) 
   if (creating) {
     return (
       <>
-        <CategoryForm withLimit={false} onSubmit={async (fields) => onChoose((await addCategory(fields)).id)} />
-        {categories.length > 0 && <Button title="Choisir une catégorie existante" size="sm" variant="secondary" onPress={() => setCreating(false)} />}
+        <CategoryForm
+          withLimit={false}
+          onSubmit={async (fields) => onChoose((await addCategory(fields)).id)}
+        />
+        {categories.length > 0 && (
+          <Button
+            title="Choisir une catégorie existante"
+            size="sm"
+            variant="secondary"
+            onPress={() => setCreating(false)}
+          />
+        )}
       </>
     );
   }
   return (
     <View style={styles.options}>
       {categories.map((c) => (
-        <Chip key={c.id} label={c.libelle} dotColor={c.color} selected={c.id === row.category?.id} onPress={() => onChoose(c.id)} />
+        <Chip
+          key={c.id}
+          label={c.libelle}
+          dotColor={c.color}
+          selected={c.id === row.category?.id}
+          onPress={() => onChoose(c.id)}
+        />
       ))}
       <Chip role="button" label="Nouvelle" icon="add" onPress={() => setCreating(true)} />
     </View>
@@ -95,35 +126,54 @@ export const ReviewStep = ({ importer }: { importer: SmsImporter }) => {
       />
       <View style={styles.footer}>
         {missing > 0 && (
-          <Text style={styles.missing}>{plural(missing, 'transaction')} sans catégorie : choisissez-en une pour continuer.</Text>
+          <Text style={styles.missing}>
+            {plural(missing, 'transaction')} sans catégorie : choisissez-en une pour continuer.
+          </Text>
         )}
-        <Button title={`Importer ${plural(rows.length, 'transaction')}`} icon="download-outline" onPress={runImport} disabled={missing > 0 || rows.length === 0} />
+        <Button
+          title={`Importer ${plural(rows.length, 'transaction')}`}
+          icon="download-outline"
+          onPress={runImport}
+          disabled={missing > 0 || rows.length === 0}
+        />
       </View>
 
       <BottomSheet visible={!!picking} title="Catégorie" onClose={() => setPickingHash(null)}>
         {picking && (
-          <CategoryPicker row={picking} onChoose={(id) => { chooseCategory(picking.tx.hash, id); setPickingHash(null); }} />
+          <CategoryPicker
+            row={picking}
+            onChoose={(id) => {
+              chooseCategory(picking.tx.hash, id);
+              setPickingHash(null);
+            }}
+          />
         )}
       </BottomSheet>
     </>
   );
 };
 
-const getStyles = createThemedStyles((colors) => StyleSheet.create({
-  list:         { paddingHorizontal: SPACING.marginX, paddingBottom: SPACING.lg },
-  targets:      { gap: 12, paddingTop: SPACING.md },
-  target:       { gap: 8 },
-  sectionTitle: { fontSize: 16, fontWeight: '700', color: colors.textPrimary },
-  label:        { fontSize: 13, color: colors.textSecondary },
-  options:      { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+const getStyles = createThemedStyles((colors) =>
+  StyleSheet.create({
+    list: { paddingHorizontal: SPACING.marginX, paddingBottom: SPACING.lg },
+    targets: { gap: 12, paddingTop: SPACING.md },
+    target: { gap: 8 },
+    sectionTitle: { fontSize: 16, fontWeight: '700', color: colors.textPrimary },
+    label: { fontSize: 13, color: colors.textSecondary },
+    options: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
 
-  row:             { gap: 10, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: colors.divider },
-  categoryChip:    { alignSelf: 'flex-start' },
-  categoryMissing: { borderColor: colors.danger },
+    row: { gap: 10, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: colors.divider },
+    categoryChip: { alignSelf: 'flex-start' },
+    categoryMissing: { borderColor: colors.danger },
 
-  footer: {
-    gap: 8, paddingHorizontal: SPACING.marginX, paddingVertical: 12,
-    borderTopWidth: 1, borderTopColor: colors.divider, backgroundColor: colors.background,
-  },
-  missing: { fontSize: 13, color: colors.danger, textAlign: 'center' },
-}));
+    footer: {
+      gap: 8,
+      paddingHorizontal: SPACING.marginX,
+      paddingVertical: 12,
+      borderTopWidth: 1,
+      borderTopColor: colors.divider,
+      backgroundColor: colors.background,
+    },
+    missing: { fontSize: 13, color: colors.danger, textAlign: 'center' },
+  }),
+);

@@ -16,7 +16,7 @@ export const LoginScreen = ({ navigation }: StackProps<'Login'>) => {
   const { signIn } = useAuth();
   const { values, bind, check } = useForm({ email: '', password: '' });
   const [loading, setLoading] = useState(false);
-  const [error,   setError]   = useState('');
+  const [error, setError] = useState('');
   const passwordRef = useRef<TextInput>(null);
 
   const handleLogin = async () => {
@@ -85,6 +85,6 @@ export const LoginScreen = ({ navigation }: StackProps<'Login'>) => {
 };
 
 const styles = StyleSheet.create({
-  form:   { gap: SPACING.stackMd },
+  form: { gap: SPACING.stackMd },
   footer: { fontSize: 14, textAlign: 'center' },
 });

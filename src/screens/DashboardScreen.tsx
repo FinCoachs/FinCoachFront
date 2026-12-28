@@ -1,7 +1,16 @@
 import { type ReactNode, useCallback, useMemo, useState } from 'react';
 import { RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
-import { AlertsButton, AppHeader, Button, EmptyState, ErrorBanner, IconButton, ProgressBar, Screen } from '../components';
+import {
+  AlertsButton,
+  AppHeader,
+  Button,
+  EmptyState,
+  ErrorBanner,
+  IconButton,
+  ProgressBar,
+  Screen,
+} from '../components';
 import { AddAccountSheet } from '../components/dashboard/AddAccountSheet';
 import { BalanceCard } from '../components/dashboard/BalanceCard';
 import { TransactionRow } from '../components/transactions/TransactionRow';
@@ -27,7 +36,9 @@ const Section = ({ title, children }: { title: string; children: ReactNode }) =>
   const styles = getStyles(colors);
   return (
     <View style={styles.section}>
-      <Text style={styles.sectionTitle} accessibilityRole="header">{title}</Text>
+      <Text style={styles.sectionTitle} accessibilityRole="header">
+        {title}
+      </Text>
       {children}
     </View>
   );
@@ -42,7 +53,9 @@ const AccountCard = ({ account }: { account: Account }) => {
         <Text style={[styles.accountAbbr, { color: account.textColor }]}>{account.abbr}</Text>
       </View>
       <View style={styles.flex}>
-        <Text style={styles.accountName} numberOfLines={1}>{account.name}</Text>
+        <Text style={styles.accountName} numberOfLines={1}>
+          {account.name}
+        </Text>
         <Text style={styles.caption}>{account.kind}</Text>
       </View>
       <Text style={styles.accountBalance}>
@@ -55,16 +68,20 @@ const AccountCard = ({ account }: { account: Account }) => {
 const BudgetCard = ({ budget }: { budget: Budget }) => {
   const { colors, isDark } = useTheme();
   const styles = getStyles(colors);
-  const color  = getBudgetColor(budget.pct, colors);
+  const color = getBudgetColor(budget.pct, colors);
   return (
     <View style={[styles.budget, getShadow(isDark).sm]}>
       <View style={styles.budgetTop}>
         <View style={[styles.budgetDot, { backgroundColor: budget.color }]} />
-        <Text style={styles.budgetName} numberOfLines={1}>{budget.libelle}</Text>
+        <Text style={styles.budgetName} numberOfLines={1}>
+          {budget.libelle}
+        </Text>
         <Text style={[styles.budgetPct, { color }]}>{budget.pct}%</Text>
       </View>
       <ProgressBar pct={budget.pct} color={color} label={`Budget ${budget.libelle}`} />
-      <Text style={styles.caption}>{formatAmount(budget.spent)} / {formatAmount(budget.plafond)} FCFA</Text>
+      <Text style={styles.caption}>
+        {formatAmount(budget.spent)} / {formatAmount(budget.plafond)} FCFA
+      </Text>
     </View>
   );
 };
@@ -72,26 +89,33 @@ const BudgetCard = ({ budget }: { budget: Budget }) => {
 export const DashboardScreen = ({ navigation }: TabProps<'Dashboard'>) => {
   const { colors, isDark, toggleTheme } = useTheme();
   const styles = getStyles(colors);
-  const { firstName }  = useAuth();
+  const { firstName } = useAuth();
   const transactionsCtx = useTransactions();
-  const categoriesCtx   = useCategories();
-  const accountsCtx     = useAccounts();
+  const categoriesCtx = useCategories();
+  const accountsCtx = useAccounts();
   const { transactions } = transactionsCtx;
-  const { categories }   = categoriesCtx;
+  const { categories } = categoriesCtx;
   const { accounts, totalBalance } = accountsCtx;
 
   const [addingAccount, setAddingAccount] = useState(false);
-  const [refreshing,    setRefreshing]    = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
 
   const reloadTransactions = transactionsCtx.reload;
-  const reloadCategories   = categoriesCtx.reload;
-  const reloadAccounts     = accountsCtx.reload;
-  const reloadAll = useCallback<Reload>(async (options) => {
-    await Promise.all([reloadTransactions(options), reloadCategories(options), reloadAccounts(options)]);
-  }, [reloadTransactions, reloadCategories, reloadAccounts]);
+  const reloadCategories = categoriesCtx.reload;
+  const reloadAccounts = accountsCtx.reload;
+  const reloadAll = useCallback<Reload>(
+    async (options) => {
+      await Promise.all([reloadTransactions(options), reloadCategories(options), reloadAccounts(options)]);
+    },
+    [reloadTransactions, reloadCategories, reloadAccounts],
+  );
 
   // Sans effet si les données ont moins de 30 s (voir useRemoteList)
-  useFocusEffect(useCallback(() => { reloadAll(); }, [reloadAll]));
+  useFocusEffect(
+    useCallback(() => {
+      reloadAll();
+    }, [reloadAll]),
+  );
 
   const handleRefresh = async () => {
     setRefreshing(true);
@@ -99,16 +123,22 @@ export const DashboardScreen = ({ navigation }: TabProps<'Dashboard'>) => {
     setRefreshing(false);
   };
 
-  const totals  = useMemo(() => computeMonthTotals(transactions), [transactions]);
+  const totals = useMemo(() => computeMonthTotals(transactions), [transactions]);
   const budgets = useMemo(
-    () => computeMonthlyBudgets(categories, transactions).sort((a, b) => b.pct - a.pct).slice(0, BUDGET_COUNT),
+    () =>
+      computeMonthlyBudgets(categories, transactions)
+        .sort((a, b) => b.pct - a.pct)
+        .slice(0, BUDGET_COUNT),
     [categories, transactions],
   );
-  const colorById = useMemo(() => new Map<Id | null, string>(categories.map((c) => [c.id, c.color])), [categories]);
+  const colorById = useMemo(
+    () => new Map<Id | null, string>(categories.map((c) => [c.id, c.color])),
+    [categories],
+  );
 
   const loadError = transactionsCtx.error || accountsCtx.error || categoriesCtx.error;
-  const loading   = transactionsCtx.loading || accountsCtx.loading;
-  const today     = new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+  const loading = transactionsCtx.loading || accountsCtx.loading;
+  const today = new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
 
   return (
     <Screen>
@@ -124,7 +154,9 @@ export const DashboardScreen = ({ navigation }: TabProps<'Dashboard'>) => {
 
       <ScrollView
         contentContainerStyle={styles.content}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={handleRefresh} tintColor={colors.primary} />}
+        refreshControl={
+          <RefreshControl refreshing={refreshing} onRefresh={handleRefresh} tintColor={colors.primary} />
+        }
       >
         <ErrorBanner message={loadError} onRetry={handleRefresh} loading={refreshing} />
 
@@ -137,7 +169,9 @@ export const DashboardScreen = ({ navigation }: TabProps<'Dashboard'>) => {
         />
 
         <Section title="Mes comptes">
-          {accounts.map((account) => <AccountCard key={account.id} account={account} />)}
+          {accounts.map((account) => (
+            <AccountCard key={account.id} account={account} />
+          ))}
           {accounts.length === 0 && !loadError && (
             <EmptyState
               icon="card-outline"
@@ -150,7 +184,9 @@ export const DashboardScreen = ({ navigation }: TabProps<'Dashboard'>) => {
 
         {budgets.length > 0 && (
           <Section title="Budgets du mois">
-            {budgets.map((budget) => <BudgetCard key={budget.id} budget={budget} />)}
+            {budgets.map((budget) => (
+              <BudgetCard key={budget.id} budget={budget} />
+            ))}
           </Section>
         )}
 
@@ -167,8 +203,10 @@ export const DashboardScreen = ({ navigation }: TabProps<'Dashboard'>) => {
                 </View>
               ))}
             </View>
-          ) : !loadError && (
-            <EmptyState icon="receipt-outline" title={loading ? 'Chargement…' : 'Aucune transaction'} />
+          ) : (
+            !loadError && (
+              <EmptyState icon="receipt-outline" title={loading ? 'Chargement…' : 'Aucune transaction'} />
+            )
           )}
         </Section>
       </ScrollView>
@@ -178,34 +216,49 @@ export const DashboardScreen = ({ navigation }: TabProps<'Dashboard'>) => {
   );
 };
 
-const getStyles = createThemedStyles((colors) => StyleSheet.create({
-  flex:    { flex: 1 },
-  content: { paddingHorizontal: SPACING.marginX, paddingVertical: SPACING.stackMd, gap: SPACING.stackLg },
-  caption: { fontSize: 12, fontWeight: '400', color: colors.textSecondary },
+const getStyles = createThemedStyles((colors) =>
+  StyleSheet.create({
+    flex: { flex: 1 },
+    content: { paddingHorizontal: SPACING.marginX, paddingVertical: SPACING.stackMd, gap: SPACING.stackLg },
+    caption: { fontSize: 12, fontWeight: '400', color: colors.textSecondary },
 
-  section:      { gap: 10 },
-  sectionTitle: { fontSize: 18, fontWeight: '700', color: colors.textPrimary },
+    section: { gap: 10 },
+    sectionTitle: { fontSize: 18, fontWeight: '700', color: colors.textPrimary },
 
-  account: {
-    flexDirection: 'row', alignItems: 'center', gap: 12, padding: SPACING.md,
-    borderRadius: BORDER_RADIUS.lg, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.cardBg,
-  },
-  accountBadge:   { width: 44, height: 44, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
-  accountAbbr:    { fontSize: 12, fontWeight: '800' },
-  accountName:    { fontSize: 15, fontWeight: '700', color: colors.textPrimary },
-  accountBalance: { fontSize: 16, fontWeight: '700', color: colors.textPrimary },
+    account: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 12,
+      padding: SPACING.md,
+      borderRadius: BORDER_RADIUS.lg,
+      borderWidth: 1,
+      borderColor: colors.border,
+      backgroundColor: colors.cardBg,
+    },
+    accountBadge: { width: 44, height: 44, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
+    accountAbbr: { fontSize: 12, fontWeight: '800' },
+    accountName: { fontSize: 15, fontWeight: '700', color: colors.textPrimary },
+    accountBalance: { fontSize: 16, fontWeight: '700', color: colors.textPrimary },
 
-  budget: {
-    gap: 8, padding: SPACING.md, borderRadius: BORDER_RADIUS.lg,
-    borderWidth: 1, borderColor: colors.border, backgroundColor: colors.cardBg,
-  },
-  budgetTop:  { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  budgetDot:  { width: 12, height: 12, borderRadius: 6 },
-  budgetName: { flex: 1, fontSize: 14, fontWeight: '700', color: colors.textPrimary },
-  budgetPct:  { fontSize: 13, fontWeight: '700' },
+    budget: {
+      gap: 8,
+      padding: SPACING.md,
+      borderRadius: BORDER_RADIUS.lg,
+      borderWidth: 1,
+      borderColor: colors.border,
+      backgroundColor: colors.cardBg,
+    },
+    budgetTop: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+    budgetDot: { width: 12, height: 12, borderRadius: 6 },
+    budgetName: { flex: 1, fontSize: 14, fontWeight: '700', color: colors.textPrimary },
+    budgetPct: { fontSize: 13, fontWeight: '700' },
 
-  list: {
-    borderRadius: BORDER_RADIUS.lg, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.cardBg,
-  },
-  separator: { borderTopWidth: 1, borderTopColor: colors.divider },
-}));
+    list: {
+      borderRadius: BORDER_RADIUS.lg,
+      borderWidth: 1,
+      borderColor: colors.border,
+      backgroundColor: colors.cardBg,
+    },
+    separator: { borderTopWidth: 1, borderTopColor: colors.divider },
+  }),
+);

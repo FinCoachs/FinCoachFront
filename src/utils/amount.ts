@@ -7,7 +7,7 @@ export const parseAmount = (str: string | null | undefined) => {
   const digits = str
     .replace(/\s/g, '')
     .replace(/[.,]\d{0,2}$/, '') // partie décimale : au plus 2 chiffres
-    .replace(/[.,]/g, '');       // séparateurs de milliers
+    .replace(/[.,]/g, ''); // séparateurs de milliers
   const n = parseInt(digits, 10);
   return Number.isNaN(n) ? 0 : n;
 };

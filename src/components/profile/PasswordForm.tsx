@@ -14,8 +14,8 @@ export const PasswordForm = () => {
   const { colors } = useTheme();
   const { values, bind, check, reset } = useForm({ current: '', password: '', confirmation: '' });
   const [saving, setSaving] = useState(false);
-  const [error,  setError]  = useState('');
-  const [saved,  setSaved]  = useState(false);
+  const [error, setError] = useState('');
+  const [saved, setSaved] = useState(false);
 
   const handleSave = async () => {
     const errors: FormErrors<typeof values> = validateNewPassword(values.password, values.confirmation);
@@ -27,8 +27,8 @@ export const PasswordForm = () => {
     setSaved(false);
     try {
       await authApi.updatePassword({
-        current_password:      values.current,
-        password:              values.password,
+        current_password: values.current,
+        password: values.password,
         password_confirmation: values.confirmation,
       });
       reset();
@@ -43,12 +43,31 @@ export const PasswordForm = () => {
 
   return (
     <>
-      <Input label="Mot de passe actuel" secureTextEntry autoComplete="current-password" {...bind('current')} />
-      <Input label="Nouveau mot de passe" placeholder="8 caractères minimum" secureTextEntry autoComplete="new-password" {...bind('password')} />
-      <Input label="Confirmer le nouveau" secureTextEntry autoComplete="new-password" {...bind('confirmation')} />
+      <Input
+        label="Mot de passe actuel"
+        secureTextEntry
+        autoComplete="current-password"
+        {...bind('current')}
+      />
+      <Input
+        label="Nouveau mot de passe"
+        placeholder="8 caractères minimum"
+        secureTextEntry
+        autoComplete="new-password"
+        {...bind('password')}
+      />
+      <Input
+        label="Confirmer le nouveau"
+        secureTextEntry
+        autoComplete="new-password"
+        {...bind('confirmation')}
+      />
       <FormError>{error}</FormError>
       {saved && (
-        <Text style={{ color: colors.success, fontSize: 13, textAlign: 'center' }} accessibilityLiveRegion="polite">
+        <Text
+          style={{ color: colors.success, fontSize: 13, textAlign: 'center' }}
+          accessibilityLiveRegion="polite"
+        >
           Mot de passe modifié.
         </Text>
       )}

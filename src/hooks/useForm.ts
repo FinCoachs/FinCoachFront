@@ -30,7 +30,10 @@ export const useForm = <T extends Record<string, string | boolean>>(initialValue
     return Object.keys(nextErrors).length === 0;
   };
 
-  const reset = () => { setValues(initialValues as Widen<T>); setErrors({}); };
+  const reset = () => {
+    setValues(initialValues as Widen<T>);
+    setErrors({});
+  };
 
   return { values, errors, setField, bind, check, reset };
 };

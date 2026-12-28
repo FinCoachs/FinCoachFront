@@ -18,14 +18,16 @@ export default defineConfig({
     timezoneId: 'Africa/Porto-Novo',
     trace: 'retain-on-failure',
   },
-  projects: [{
-    name: 'mobile',
-    use: {
-      ...devices['Pixel 7'],
-      // En local, le Chrome déjà installé évite de télécharger un navigateur
-      channel: isCI ? undefined : 'chrome',
+  projects: [
+    {
+      name: 'mobile',
+      use: {
+        ...devices['Pixel 7'],
+        // En local, le Chrome déjà installé évite de télécharger un navigateur
+        channel: isCI ? undefined : 'chrome',
+      },
     },
-  }],
+  ],
   webServer: {
     // --clear : l'adresse de l'API est figée dans le cache de Metro
     command: `npx expo export --platform web --output-dir dist --clear && npx expo serve --port ${PORT}`,

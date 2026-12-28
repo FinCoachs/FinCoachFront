@@ -34,11 +34,11 @@ export const dayLabel = (
 
 export const relativeTime = (value: string | null | undefined, now = new Date()) => {
   if (!value) return '';
-  const date  = new Date(value);
+  const date = new Date(value);
   const hours = (now.getTime() - date.getTime()) / 3_600_000;
   if (Number.isNaN(hours)) return '';
-  if (hours < 1)      return "À l'instant";
-  if (hours < 24)     return `Il y a ${Math.floor(hours)} h`;
+  if (hours < 1) return "À l'instant";
+  if (hours < 24) return `Il y a ${Math.floor(hours)} h`;
   if (hours < 24 * 7) return `Il y a ${Math.floor(hours / 24)} j`;
   return date.toLocaleDateString('fr-FR', { day: '2-digit', month: 'short' });
 };
@@ -53,14 +53,14 @@ export const getPeriodRanges = (period: Period, now = new Date()): { current: Ra
 
   if (period === 'Semaine') {
     return {
-      current:  { start: new Date(y, m, d - 6),  end: endOfDay(y, m, d) },
+      current: { start: new Date(y, m, d - 6), end: endOfDay(y, m, d) },
       previous: { start: new Date(y, m, d - 13), end: endOfDay(y, m, d - 7) },
     };
   }
   const months = period === 'Mois' ? 1 : 3;
-  const first  = m - (months - 1);
+  const first = m - (months - 1);
   return {
-    current:  { start: new Date(y, first, 1),          end: endOfDay(y, m, d) },
+    current: { start: new Date(y, first, 1), end: endOfDay(y, m, d) },
     previous: { start: new Date(y, first - months, 1), end: endOfDay(y, first, 0) },
   };
 };
@@ -73,9 +73,6 @@ export const monthGrid = (date: Date): (Date | null)[] => {
   const y = date.getFullYear();
   const m = date.getMonth();
   const offset = (new Date(y, m, 1).getDay() + 6) % 7;
-  const days   = new Date(y, m + 1, 0).getDate();
-  return [
-    ...Array(offset).fill(null),
-    ...Array.from({ length: days }, (_, i) => new Date(y, m, i + 1)),
-  ];
+  const days = new Date(y, m + 1, 0).getDate();
+  return [...Array(offset).fill(null), ...Array.from({ length: days }, (_, i) => new Date(y, m, i + 1))];
 };

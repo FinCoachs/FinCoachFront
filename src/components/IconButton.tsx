@@ -22,7 +22,15 @@ type Props = {
 
 /** Bouton réduit à une icône. */
 export const IconButton = ({
-  icon, label, onPress, size = 18, color, badge = 0, disabled = false, plain = false, style,
+  icon,
+  label,
+  onPress,
+  size = 18,
+  color,
+  badge = 0,
+  disabled = false,
+  plain = false,
+  style,
 }: Props) => {
   const { colors } = useTheme();
   const styles = getStyles(colors);
@@ -47,13 +55,23 @@ export const IconButton = ({
   );
 };
 
-const getStyles = createThemedStyles((colors) => StyleSheet.create({
-  button:   { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
-  filled:   { backgroundColor: colors.inputBg, borderWidth: 1, borderColor: colors.borderLight },
-  disabled: { opacity: 0.45 },
-  badge: {
-    position: 'absolute', top: -4, right: -4, minWidth: 17, height: 17, borderRadius: 9,
-    paddingHorizontal: 4, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.danger,
-  },
-  badgeText: { color: colors.onDanger, fontSize: 9, fontWeight: '800' },
-}));
+const getStyles = createThemedStyles((colors) =>
+  StyleSheet.create({
+    button: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
+    filled: { backgroundColor: colors.inputBg, borderWidth: 1, borderColor: colors.borderLight },
+    disabled: { opacity: 0.45 },
+    badge: {
+      position: 'absolute',
+      top: -4,
+      right: -4,
+      minWidth: 17,
+      height: 17,
+      borderRadius: 9,
+      paddingHorizontal: 4,
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: colors.danger,
+    },
+    badgeText: { color: colors.onDanger, fontSize: 9, fontWeight: '800' },
+  }),
+);

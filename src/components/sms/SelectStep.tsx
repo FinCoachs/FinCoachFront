@@ -38,17 +38,31 @@ SelectableRow.displayName = 'SelectableRow';
 export const SelectStep = ({ importer, onContinue }: { importer: SmsImporter; onContinue: () => void }) => {
   const { colors } = useTheme();
   const styles = getStyles(colors);
-  const { found, importable, importedHashes, selected, selectedHashes, allSelected, historyError, read, toggle, toggleAll } = importer;
+  const {
+    found,
+    importable,
+    importedHashes,
+    selected,
+    selectedHashes,
+    allSelected,
+    historyError,
+    read,
+    toggle,
+    toggleAll,
+  } = importer;
   const importedCount = found.length - importable.length;
 
-  const renderItem = useCallback(({ item }: ListRenderItemInfo<SmsTx>) => (
-    <SelectableRow
-      tx={item}
-      selected={selectedHashes.has(item.hash)}
-      imported={importedHashes.has(item.hash)}
-      onToggle={toggle}
-    />
-  ), [selectedHashes, importedHashes, toggle]);
+  const renderItem = useCallback(
+    ({ item }: ListRenderItemInfo<SmsTx>) => (
+      <SelectableRow
+        tx={item}
+        selected={selectedHashes.has(item.hash)}
+        imported={importedHashes.has(item.hash)}
+        onToggle={toggle}
+      />
+    ),
+    [selectedHashes, importedHashes, toggle],
+  );
 
   return (
     <>
@@ -60,17 +74,26 @@ export const SelectStep = ({ importer, onContinue }: { importer: SmsImporter; on
         ListHeaderComponent={
           <View style={styles.header}>
             <ErrorBanner
-              message={historyError && "Impossible de vérifier les doublons : votre historique n'a pas pu être chargé."}
+              message={
+                historyError &&
+                "Impossible de vérifier les doublons : votre historique n'a pas pu être chargé."
+              }
               onRetry={read}
             />
             {found.length > 0 && (
               <View style={styles.counts}>
                 <Text style={styles.count}>
                   {selected.length} / {plural(importable.length, 'transaction')}
-                  {importedCount > 0 && ` · ${importedCount} déjà ${importedCount > 1 ? 'importées' : 'importée'}`}
+                  {importedCount > 0 &&
+                    ` · ${importedCount} déjà ${importedCount > 1 ? 'importées' : 'importée'}`}
                 </Text>
                 {importable.length > 0 && (
-                  <Button title={allSelected ? 'Tout désélectionner' : 'Tout sélectionner'} size="sm" variant="secondary" onPress={toggleAll} />
+                  <Button
+                    title={allSelected ? 'Tout désélectionner' : 'Tout sélectionner'}
+                    size="sm"
+                    variant="secondary"
+                    onPress={toggleAll}
+                  />
                 )}
               </View>
             )}
@@ -86,27 +109,48 @@ export const SelectStep = ({ importer, onContinue }: { importer: SmsImporter; on
       />
       {selected.length > 0 && (
         <View style={styles.footer}>
-          <Button title={`Continuer · ${plural(selected.length, 'transaction')}`} onPress={onContinue} disabled={!!historyError} />
+          <Button
+            title={`Continuer · ${plural(selected.length, 'transaction')}`}
+            onPress={onContinue}
+            disabled={!!historyError}
+          />
         </View>
       )}
     </>
   );
 };
 
-const getStyles = createThemedStyles((colors) => StyleSheet.create({
-  list:     { paddingHorizontal: SPACING.marginX, paddingBottom: SPACING.lg },
-  header:   { gap: 10, paddingVertical: 12 },
-  counts:   { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
-  count:    { flex: 1, fontSize: 13, color: colors.textSecondary },
-  row:      { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: colors.divider },
-  imported: { opacity: 0.55 },
-  checkbox: {
-    width: 24, height: 24, borderRadius: 7, borderWidth: 2, borderColor: colors.textSecondary,
-    alignItems: 'center', justifyContent: 'center',
-  },
-  checked: { backgroundColor: colors.primary, borderColor: colors.primary },
-  footer: {
-    paddingHorizontal: SPACING.marginX, paddingVertical: 12,
-    borderTopWidth: 1, borderTopColor: colors.divider, backgroundColor: colors.background,
-  },
-}));
+const getStyles = createThemedStyles((colors) =>
+  StyleSheet.create({
+    list: { paddingHorizontal: SPACING.marginX, paddingBottom: SPACING.lg },
+    header: { gap: 10, paddingVertical: 12 },
+    counts: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
+    count: { flex: 1, fontSize: 13, color: colors.textSecondary },
+    row: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 12,
+      paddingVertical: 12,
+      borderBottomWidth: 1,
+      borderBottomColor: colors.divider,
+    },
+    imported: { opacity: 0.55 },
+    checkbox: {
+      width: 24,
+      height: 24,
+      borderRadius: 7,
+      borderWidth: 2,
+      borderColor: colors.textSecondary,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    checked: { backgroundColor: colors.primary, borderColor: colors.primary },
+    footer: {
+      paddingHorizontal: SPACING.marginX,
+      paddingVertical: 12,
+      borderTopWidth: 1,
+      borderTopColor: colors.divider,
+      backgroundColor: colors.background,
+    },
+  }),
+);

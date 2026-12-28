@@ -12,7 +12,10 @@ export const ColorPicker = ({ value, onChange }: { value: string; onChange: (col
         return (
           <TouchableOpacity
             key={color}
-            style={[styles.swatch, { backgroundColor: color, borderColor: selected ? colors.textPrimary : 'transparent' }]}
+            style={[
+              styles.swatch,
+              { backgroundColor: color, borderColor: selected ? colors.textPrimary : 'transparent' },
+            ]}
             onPress={() => onChange(color)}
             activeOpacity={0.8}
             accessibilityRole="radio"
@@ -28,6 +31,13 @@ export const ColorPicker = ({ value, onChange }: { value: string; onChange: (col
 };
 
 const styles = StyleSheet.create({
-  row:    { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
-  swatch: { width: 42, height: 42, borderRadius: 12, borderWidth: 3, alignItems: 'center', justifyContent: 'center' },
+  row: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
+  swatch: {
+    width: 42,
+    height: 42,
+    borderRadius: 12,
+    borderWidth: 3,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
 });

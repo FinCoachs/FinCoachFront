@@ -17,8 +17,8 @@ import { createThemedStyles } from '../utils/themedStyles';
 
 const PERIODS: { id: Period; label: string; compare: string }[] = [
   { id: 'Semaine', label: '7 derniers jours', compare: 'Comparé aux 7 jours précédents' },
-  { id: 'Mois',    label: 'Ce mois-ci',       compare: 'Comparé au mois précédent entier' },
-  { id: '3 mois',  label: '3 derniers mois',  compare: 'Comparé aux 3 mois précédents' },
+  { id: 'Mois', label: 'Ce mois-ci', compare: 'Comparé au mois précédent entier' },
+  { id: '3 mois', label: '3 derniers mois', compare: 'Comparé aux 3 mois précédents' },
 ];
 
 const DONUT = { center: 80, outer: 78, inner: 52 };
@@ -30,15 +30,26 @@ const Donut = ({ slices, total }: { slices: ReportSlice[]; total: number }) => {
   const toDegrees = (value: number) => (value / total) * 360;
   const [top] = slices;
   return (
-    <View style={styles.donut} accessible accessibilityRole="image" accessibilityLabel={`${top.label} représente ${top.pct} % des dépenses`}>
+    <View
+      style={styles.donut}
+      accessible
+      accessibilityRole="image"
+      accessibilityLabel={`${top.label} représente ${top.pct} % des dépenses`}
+    >
       <Svg width={DONUT.center * 2} height={DONUT.center * 2}>
         {slices.map((s, i) => (
-          <Path key={s.id} d={donutSegment(toDegrees(starts[i]), toDegrees(starts[i] + s.value), DONUT)} fill={s.color ?? colors.primary} />
+          <Path
+            key={s.id}
+            d={donutSegment(toDegrees(starts[i]), toDegrees(starts[i] + s.value), DONUT)}
+            fill={s.color ?? colors.primary}
+          />
         ))}
       </Svg>
       <View style={styles.donutCenter}>
         <Text style={styles.donutPct}>{top.pct}%</Text>
-        <Text style={styles.caption} numberOfLines={1}>{top.label}</Text>
+        <Text style={styles.caption} numberOfLines={1}>
+          {top.label}
+        </Text>
       </View>
     </View>
   );
@@ -57,24 +68,28 @@ const CompareCard = ({ label, icon, current, previous, color, increaseIsGood }: 
   const { colors } = useTheme();
   const styles = getStyles(colors);
   const change = percentChange(current, previous);
-  const isGood = !change || (change > 0) === increaseIsGood;
-  const tint   = isGood ? colors.income : colors.expense;
+  const isGood = !change || change > 0 === increaseIsGood;
+  const tint = isGood ? colors.income : colors.expense;
   return (
     <View style={styles.compare} accessible>
       <View style={styles.compareTop}>
         <Ionicons name={icon} size={18} color={color} />
         <Text style={styles.caption}>{label}</Text>
       </View>
-      <Text style={[styles.compareAmount, { color }]} numberOfLines={1} adjustsFontSizeToFit>{formatAmount(current)}</Text>
+      <Text style={[styles.compareAmount, { color }]} numberOfLines={1} adjustsFontSizeToFit>
+        {formatAmount(current)}
+      </Text>
       <Text style={styles.caption}>FCFA</Text>
-      {change === null
-        ? <Text style={styles.caption}>Pas de comparaison</Text>
-        : (
-          <View style={styles.change}>
-            {change !== 0 && <Ionicons name={change > 0 ? 'arrow-up' : 'arrow-down'} size={13} color={tint} />}
-            <Text style={[styles.changeText, { color: tint }]}>{change === 0 ? 'Stable' : `${Math.abs(change)}%`}</Text>
-          </View>
-        )}
+      {change === null ? (
+        <Text style={styles.caption}>Pas de comparaison</Text>
+      ) : (
+        <View style={styles.change}>
+          {change !== 0 && <Ionicons name={change > 0 ? 'arrow-up' : 'arrow-down'} size={13} color={tint} />}
+          <Text style={[styles.changeText, { color: tint }]}>
+            {change === 0 ? 'Stable' : `${Math.abs(change)}%`}
+          </Text>
+        </View>
+      )}
     </View>
   );
 };
@@ -98,30 +113,55 @@ export const ReportsScreen = ({ navigation }: StackProps<'Reports'>) => {
 
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.periods} accessibilityRole="radiogroup">
-          {PERIODS.map((p) => <Chip key={p.id} label={p.id} selected={p.id === period.id} onPress={() => setPeriod(p)} />)}
+          {PERIODS.map((p) => (
+            <Chip key={p.id} label={p.id} selected={p.id === period.id} onPress={() => setPeriod(p)} />
+          ))}
         </View>
 
         <ErrorBanner message={error} onRetry={() => reload({ force: true })} loading={loading} />
         {isHistoryTruncated && (
-          <Text style={styles.notice}>Votre historique est trop long pour être chargé en entier : les périodes anciennes peuvent être incomplètes.</Text>
+          <Text style={styles.notice}>
+            Votre historique est trop long pour être chargé en entier : les périodes anciennes peuvent être
+            incomplètes.
+          </Text>
         )}
 
         <View style={styles.compareRow}>
-          <CompareCard label="Dépenses" icon="arrow-up-circle-outline"   current={current.expense} previous={previous.expense} color={colors.expense} increaseIsGood={false} />
-          <CompareCard label="Revenus"  icon="arrow-down-circle-outline" current={current.income}  previous={previous.income}  color={colors.income}  increaseIsGood />
+          <CompareCard
+            label="Dépenses"
+            icon="arrow-up-circle-outline"
+            current={current.expense}
+            previous={previous.expense}
+            color={colors.expense}
+            increaseIsGood={false}
+          />
+          <CompareCard
+            label="Revenus"
+            icon="arrow-down-circle-outline"
+            current={current.income}
+            previous={previous.income}
+            color={colors.income}
+            increaseIsGood
+          />
         </View>
         <Text style={[styles.caption, styles.centered]}>{period.compare}</Text>
 
         {slices.length > 0 && (
           <View style={styles.card}>
-            <Text style={styles.title} accessibilityRole="header">Répartition des dépenses</Text>
+            <Text style={styles.title} accessibilityRole="header">
+              Répartition des dépenses
+            </Text>
             <Donut slices={slices} total={current.expense} />
             {slices.map((s) => (
               <View key={s.id} style={styles.category} accessible>
                 <View style={styles.categoryTop}>
                   <View style={[styles.dot, { backgroundColor: s.color ?? colors.primary }]} />
-                  <Text style={styles.categoryName} numberOfLines={1}>{s.label}</Text>
-                  <Text style={styles.caption}>{formatAmount(s.value)} FCFA · {s.pct}%</Text>
+                  <Text style={styles.categoryName} numberOfLines={1}>
+                    {s.label}
+                  </Text>
+                  <Text style={styles.caption}>
+                    {formatAmount(s.value)} FCFA · {s.pct}%
+                  </Text>
                 </View>
                 <ProgressBar pct={s.pct} color={s.color ?? colors.primary} label={s.label} />
               </View>
@@ -141,35 +181,51 @@ export const ReportsScreen = ({ navigation }: StackProps<'Reports'>) => {
   );
 };
 
-const getStyles = createThemedStyles((colors) => StyleSheet.create({
-  content:  { padding: SPACING.marginX, gap: SPACING.stackMd },
-  periods:  { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  notice:   { fontSize: 13, lineHeight: 18, color: colors.warning },
-  caption:  { fontSize: 12, color: colors.textSecondary },
-  centered: { textAlign: 'center' },
+const getStyles = createThemedStyles((colors) =>
+  StyleSheet.create({
+    content: { padding: SPACING.marginX, gap: SPACING.stackMd },
+    periods: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+    notice: { fontSize: 13, lineHeight: 18, color: colors.warning },
+    caption: { fontSize: 12, color: colors.textSecondary },
+    centered: { textAlign: 'center' },
 
-  card: {
-    gap: SPACING.stackMd, padding: SPACING.stackLg, borderRadius: BORDER_RADIUS.xl, borderWidth: 1,
-    borderColor: colors.border, backgroundColor: colors.cardBg,
-  },
-  title: { fontSize: 16, fontWeight: '700', color: colors.textPrimary },
+    card: {
+      gap: SPACING.stackMd,
+      padding: SPACING.stackLg,
+      borderRadius: BORDER_RADIUS.xl,
+      borderWidth: 1,
+      borderColor: colors.border,
+      backgroundColor: colors.cardBg,
+    },
+    title: { fontSize: 16, fontWeight: '700', color: colors.textPrimary },
 
-  donut:       { alignSelf: 'center' },
-  donutCenter: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 34 },
-  donutPct:    { fontSize: 22, fontWeight: '800', color: colors.textPrimary },
+    donut: { alignSelf: 'center' },
+    donutCenter: {
+      ...StyleSheet.absoluteFill,
+      alignItems: 'center',
+      justifyContent: 'center',
+      paddingHorizontal: 34,
+    },
+    donutPct: { fontSize: 22, fontWeight: '800', color: colors.textPrimary },
 
-  category:     { gap: 6 },
-  categoryTop:  { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  categoryName: { flex: 1, fontSize: 14, fontWeight: '600', color: colors.textPrimary },
-  dot:          { width: 10, height: 10, borderRadius: 5 },
+    category: { gap: 6 },
+    categoryTop: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+    categoryName: { flex: 1, fontSize: 14, fontWeight: '600', color: colors.textPrimary },
+    dot: { width: 10, height: 10, borderRadius: 5 },
 
-  compareRow: { flexDirection: 'row', gap: 12 },
-  compare: {
-    flex: 1, gap: 4, padding: SPACING.stackMd, borderRadius: BORDER_RADIUS.lg, borderWidth: 1,
-    borderColor: colors.border, backgroundColor: colors.cardBg,
-  },
-  compareTop:    { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  compareAmount: { fontSize: 22, fontWeight: '800', letterSpacing: -0.5 },
-  change:        { flexDirection: 'row', alignItems: 'center', gap: 3 },
-  changeText:    { fontSize: 13, fontWeight: '700' },
-}));
+    compareRow: { flexDirection: 'row', gap: 12 },
+    compare: {
+      flex: 1,
+      gap: 4,
+      padding: SPACING.stackMd,
+      borderRadius: BORDER_RADIUS.lg,
+      borderWidth: 1,
+      borderColor: colors.border,
+      backgroundColor: colors.cardBg,
+    },
+    compareTop: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+    compareAmount: { fontSize: 22, fontWeight: '800', letterSpacing: -0.5 },
+    change: { flexDirection: 'row', alignItems: 'center', gap: 3 },
+    changeText: { fontSize: 13, fontWeight: '700' },
+  }),
+);

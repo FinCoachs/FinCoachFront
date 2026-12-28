@@ -8,7 +8,14 @@ import { SENTRY_DSN } from '../config';
  * l'utilisateur ne doit partir, même si une bibliothèque l'ajoutait.
  */
 export const sanitizeEvent = (event: Sentry.ErrorEvent): Sentry.ErrorEvent => {
-  const { user: _user, request: _request, breadcrumbs: _breadcrumbs, extra: _extra, server_name: _name, ...rest } = event;
+  const {
+    user: _user,
+    request: _request,
+    breadcrumbs: _breadcrumbs,
+    extra: _extra,
+    server_name: _name,
+    ...rest
+  } = event;
   return rest;
 };
 

@@ -7,7 +7,7 @@ export type TxType = (typeof TX_TYPE)[keyof typeof TX_TYPE];
 type Movement = { type: TxType; montant: number };
 
 export const isExpense = (tx: Pick<Movement, 'type'>) => tx.type === TX_TYPE.EXPENSE;
-export const isIncome  = (tx: Pick<Movement, 'type'>) => tx.type === TX_TYPE.INCOME;
+export const isIncome = (tx: Pick<Movement, 'type'>) => tx.type === TX_TYPE.INCOME;
 
 export const signedAmount = (tx: Movement) => (isIncome(tx) ? tx.montant : -tx.montant);
 

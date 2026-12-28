@@ -8,7 +8,11 @@ test('plantage : signalé, sans aucune donnée de l’utilisateur', async ({ pag
   await openTab(page, 'Transactions');
   await expect(text(page, 'Zem du mois')).toBeVisible();
 
-  await page.evaluate(() => { setTimeout(() => { throw new Error('plantage simulé'); }); });
+  await page.evaluate(() => {
+    setTimeout(() => {
+      throw new Error('plantage simulé');
+    });
+  });
   await expect.poll(() => api.crashReports.join('\n')).toContain('plantage simulé');
 
   const sent = api.crashReports.join('\n');

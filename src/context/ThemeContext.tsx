@@ -14,7 +14,9 @@ export const ThemeProvider = ({ children }: { children: ReactNode }) => {
   const [choice, setChoice] = useState<ThemeName | null>(null); // null : suit le réglage du téléphone
 
   useEffect(() => {
-    readJson<ThemeName | null>(STORAGE_KEYS.THEME, null).then((saved) => setChoice((current) => current ?? saved));
+    readJson<ThemeName | null>(STORAGE_KEYS.THEME, null).then((saved) =>
+      setChoice((current) => current ?? saved),
+    );
   }, []);
 
   const isDark = (choice ?? systemScheme) === 'dark';

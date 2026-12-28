@@ -23,8 +23,12 @@ test('un rapport ne contient ni utilisateur, ni requête, ni fil d’Ariane', ()
 
 describe('logError en production', () => {
   const globals = globalThis as unknown as { __DEV__: boolean };
-  beforeAll(() => { globals.__DEV__ = false; });
-  afterAll(() => { globals.__DEV__ = true; });
+  beforeAll(() => {
+    globals.__DEV__ = false;
+  });
+  afterAll(() => {
+    globals.__DEV__ = true;
+  });
   beforeEach(() => jest.mocked(Sentry.captureException).mockClear());
 
   it('signale un défaut de l’application', () => {

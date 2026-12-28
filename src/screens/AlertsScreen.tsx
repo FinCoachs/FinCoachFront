@@ -23,7 +23,8 @@ const AlertRow = ({ alert }: { alert: ApiAlert }) => {
       <View style={styles.info}>
         <Text style={styles.message}>{alert.message}</Text>
         <Text style={styles.date}>
-          {!alert.lue && 'Non lue · '}{relativeTime(alert.created_at ?? alert.date)}
+          {!alert.lue && 'Non lue · '}
+          {relativeTime(alert.created_at ?? alert.date)}
         </Text>
       </View>
     </View>
@@ -37,40 +38,55 @@ export const AlertsScreen = ({ navigation }: StackProps<'Alerts'>) => {
   const styles = getStyles(colors);
   const { alerts, loading, error, unreadCount, loadAlerts, markAllRead } = useNotifications();
 
-  useEffect(() => { loadAlerts(); }, [loadAlerts]);
+  useEffect(() => {
+    loadAlerts();
+  }, [loadAlerts]);
 
   return (
     <Screen edges={['top', 'bottom']}>
       <AppHeader title="Alertes" onBack={() => navigation.goBack()}>
-        {unreadCount > 0 && <Button title="Tout marquer lu" size="sm" variant="secondary" onPress={markAllRead} />}
+        {unreadCount > 0 && (
+          <Button title="Tout marquer lu" size="sm" variant="secondary" onPress={markAllRead} />
+        )}
       </AppHeader>
       <FlatList
         data={alerts}
         keyExtractor={(item) => item.id}
         renderItem={renderItem}
         contentContainerStyle={styles.list}
-        refreshControl={<RefreshControl refreshing={loading} onRefresh={loadAlerts} tintColor={colors.primary} />}
+        refreshControl={
+          <RefreshControl refreshing={loading} onRefresh={loadAlerts} tintColor={colors.primary} />
+        }
         ListHeaderComponent={<ErrorBanner message={error} onRetry={loadAlerts} loading={loading} />}
-        ListEmptyComponent={loading || error ? null : (
-          <EmptyState
-            icon="notifications-off-outline"
-            title="Aucune alerte"
-            hint="Vous serez prévenu quand un budget approche de son plafond."
-          />
-        )}
+        ListEmptyComponent={
+          loading || error ? null : (
+            <EmptyState
+              icon="notifications-off-outline"
+              title="Aucune alerte"
+              hint="Vous serez prévenu quand un budget approche de son plafond."
+            />
+          )
+        }
       />
     </Screen>
   );
 };
 
-const getStyles = createThemedStyles((colors) => StyleSheet.create({
-  list: { padding: SPACING.marginX, gap: 10 },
-  row: {
-    flexDirection: 'row', gap: 12, padding: SPACING.md, borderRadius: BORDER_RADIUS.md,
-    borderWidth: 1, borderColor: colors.border, backgroundColor: colors.cardBg,
-  },
-  unread:  { borderColor: `${colors.warning}60`, backgroundColor: `${colors.warning}12` },
-  info:    { flex: 1, gap: 4 },
-  message: { fontSize: 14, lineHeight: 20, color: colors.textPrimary },
-  date:    { fontSize: 12, color: colors.textSecondary },
-}));
+const getStyles = createThemedStyles((colors) =>
+  StyleSheet.create({
+    list: { padding: SPACING.marginX, gap: 10 },
+    row: {
+      flexDirection: 'row',
+      gap: 12,
+      padding: SPACING.md,
+      borderRadius: BORDER_RADIUS.md,
+      borderWidth: 1,
+      borderColor: colors.border,
+      backgroundColor: colors.cardBg,
+    },
+    unread: { borderColor: `${colors.warning}60`, backgroundColor: `${colors.warning}12` },
+    info: { flex: 1, gap: 4 },
+    message: { fontSize: 14, lineHeight: 20, color: colors.textPrimary },
+    date: { fontSize: 12, color: colors.textSecondary },
+  }),
+);

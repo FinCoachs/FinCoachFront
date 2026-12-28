@@ -9,12 +9,17 @@ export const ProgressBar = ({ pct, color, height = 6, label }: Props) => {
   const width = Math.min(Math.max(pct, 0), 100);
   return (
     <View
-      style={[styles.track, { height, borderRadius: height / 2, backgroundColor: colors.surfaceContainerHigh }]}
+      style={[
+        styles.track,
+        { height, borderRadius: height / 2, backgroundColor: colors.surfaceContainerHigh },
+      ]}
       accessibilityRole="progressbar"
       accessibilityLabel={label}
       accessibilityValue={{ text: `${pct} %` }}
     >
-      <View style={{ width: `${width}%`, height: '100%', borderRadius: height / 2, backgroundColor: color }} />
+      <View
+        style={{ width: `${width}%`, height: '100%', borderRadius: height / 2, backgroundColor: color }}
+      />
     </View>
   );
 };

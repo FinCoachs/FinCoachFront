@@ -18,11 +18,11 @@ export const dailyRunningNet = (transactions: Transaction[], days: number, now =
 
 /** Tracés SVG { line, area } d'une courbe lissée. Une série constante donne une ligne droite. */
 export const buildTrendPath = (values: number[], width: number, height: number) => {
-  const min   = Math.min(0, ...values);
-  const max   = Math.max(0, ...values);
+  const min = Math.min(0, ...values);
+  const max = Math.max(0, ...values);
   const range = max - min || 1;
-  const pad   = height * 0.12;
-  const f     = (n: number) => n.toFixed(1);
+  const pad = height * 0.12;
+  const f = (n: number) => n.toFixed(1);
   const points = values.map((v, i) => ({
     x: (i / (values.length - 1)) * width,
     y: height - pad - ((v - min) / range) * (height - 2 * pad),
@@ -31,7 +31,7 @@ export const buildTrendPath = (values: number[], width: number, height: number) 
   const line = points.reduce((path, p, i) => {
     if (i === 0) return `M${f(p.x)} ${f(p.y)}`;
     const prev = points[i - 1];
-    const dx   = (p.x - prev.x) * 0.4;
+    const dx = (p.x - prev.x) * 0.4;
     return `${path} C${f(prev.x + dx)} ${f(prev.y)},${f(p.x - dx)} ${f(p.y)},${f(p.x)} ${f(p.y)}`;
   }, '');
   return { line, area: `${line} V${height} H0 Z` };
@@ -48,7 +48,7 @@ export const donutSegment = (
   end: number,
   { center, outer, inner }: { center: number; outer: number; inner: number },
 ) => {
-  const stop  = Math.min(end, start + 359.9); // un arc de 360° serait vide
+  const stop = Math.min(end, start + 359.9); // un arc de 360° serait vide
   const large = stop - start > 180 ? 1 : 0;
   return [
     `M ${polar(center, outer, start)}`,

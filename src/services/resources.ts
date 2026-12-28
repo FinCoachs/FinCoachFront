@@ -59,43 +59,49 @@ const data = <T>(promise: Promise<AxiosResponse<T>>) => promise.then((res) => re
 const unwrap = <T>(promise: Promise<AxiosResponse<Envelope<T>>>) => promise.then((res) => res.data.data);
 
 export const authApi = {
-  login:          (email: string, password: string) => data(api.post<ApiSession>('/login', { email, password })),
-  register:       (fields: RegisterFields)          => data(api.post<ApiSession>('/register', fields)),
-  google:         (accessToken: string)             => unwrap(api.post<Envelope<ApiSession>>('/auth/google', { token: accessToken })),
-  logout:         ()                                => api.post('/logout', null, { timeout: 8_000 }),
-  me:             ()                                => unwrap(api.get<Envelope<ApiUser>>('/user')),
-  updateInfo:     (fields: { name: string; email: string }) => unwrap(api.patch<Envelope<ApiUser>>('/user', fields)),
-  updatePassword: (fields: PasswordFields)          => data(api.patch('/user/password', fields)),
+  login: (email: string, password: string) => data(api.post<ApiSession>('/login', { email, password })),
+  register: (fields: RegisterFields) => data(api.post<ApiSession>('/register', fields)),
+  google: (accessToken: string) =>
+    unwrap(api.post<Envelope<ApiSession>>('/auth/google', { token: accessToken })),
+  logout: () => api.post('/logout', null, { timeout: 8_000 }),
+  me: () => unwrap(api.get<Envelope<ApiUser>>('/user')),
+  updateInfo: (fields: { name: string; email: string }) =>
+    unwrap(api.patch<Envelope<ApiUser>>('/user', fields)),
+  updatePassword: (fields: PasswordFields) => data(api.patch('/user/password', fields)),
   // Le backend attend une chaîne, pas un objet
-  updateProfile:  (profile: FinancialProfile)       => data(api.patch('/user/profil', { profil: JSON.stringify(profile) })),
-  savePushToken:  (token: string)                   => data(api.post('/user/push-token', { token })),
+  updateProfile: (profile: FinancialProfile) =>
+    data(api.patch('/user/profil', { profil: JSON.stringify(profile) })),
+  savePushToken: (token: string) => data(api.post('/user/push-token', { token })),
 };
 
 export const accountsApi = {
-  list:   ()                   => unwrap(api.get<Envelope<ApiAccount[]>>('/comptes/')),
+  list: () => unwrap(api.get<Envelope<ApiAccount[]>>('/comptes/')),
   create: (fields: NewAccount) => unwrap(api.post<Envelope<ApiAccount>>('/comptes/', fields)),
-  remove: (id: Id)             => data(api.delete(`/comptes/${id}`)),
+  remove: (id: Id) => data(api.delete(`/comptes/${id}`)),
 };
 
 export const categoriesApi = {
   // Le backend répond 404 quand l'utilisateur n'a encore aucune catégorie
   list: () =>
-    data(api.get<Partial<Envelope<ApiCategory[]>>>('/budgets/categories', {
-      validateStatus: (s) => s === 200 || s === 404,
-    })).then((r) => r.data ?? []),
-  create: (fields: CategoryPayload)         => unwrap(api.post<Envelope<ApiCategory>>('/budgets/', fields)),
+    data(
+      api.get<Partial<Envelope<ApiCategory[]>>>('/budgets/categories', {
+        validateStatus: (s) => s === 200 || s === 404,
+      }),
+    ).then((r) => r.data ?? []),
+  create: (fields: CategoryPayload) => unwrap(api.post<Envelope<ApiCategory>>('/budgets/', fields)),
   update: (id: Id, fields: CategoryPayload) => data(api.put(`/budgets/${id}`, fields)),
-  remove: (id: Id)                          => data(api.delete(`/budgets/${id}`)),
+  remove: (id: Id) => data(api.delete(`/budgets/${id}`)),
 };
 
 export const transactionsApi = {
-  list:   (limit: number)          => unwrap(api.get<Envelope<ApiTransaction[]>>('/transactions/', { params: { limit } })),
+  list: (limit: number) =>
+    unwrap(api.get<Envelope<ApiTransaction[]>>('/transactions/', { params: { limit } })),
   create: (fields: NewTransaction) => unwrap(api.post<Envelope<ApiTransaction>>('/transactions/', fields)),
-  remove: (id: Id)                 => data(api.delete(`/transactions/${id}`)),
+  remove: (id: Id) => data(api.delete(`/transactions/${id}`)),
 };
 
 export const alertsApi = {
-  list:        () => unwrap(api.get<Envelope<ApiAlert[]>>('/alertes')),
+  list: () => unwrap(api.get<Envelope<ApiAlert[]>>('/alertes')),
   markAllRead: () => data(api.post('/alertes/lire')),
 };
 
@@ -104,8 +110,9 @@ export const recommendationsApi = {
 };
 
 export const chatApi = {
-  conversations: ()       => unwrap(api.get<Envelope<ApiConversation[]>>('/chat/conversations')),
-  messages:      (id: Id) => unwrap(api.get<Envelope<ApiMessage[]>>(`/chat/conversations/${id}/messages`)),
-  latestId:      ()       => data(api.get<{ conversation_id: Id | null }>('/chat/conversation/latest')).then((r) => r.conversation_id),
-  remove:        (id: Id) => data(api.delete(`/chat/conversations/${id}`)),
+  conversations: () => unwrap(api.get<Envelope<ApiConversation[]>>('/chat/conversations')),
+  messages: (id: Id) => unwrap(api.get<Envelope<ApiMessage[]>>(`/chat/conversations/${id}/messages`)),
+  latestId: () =>
+    data(api.get<{ conversation_id: Id | null }>('/chat/conversation/latest')).then((r) => r.conversation_id),
+  remove: (id: Id) => data(api.delete(`/chat/conversations/${id}`)),
 };

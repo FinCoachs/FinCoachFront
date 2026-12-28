@@ -29,8 +29,8 @@ const TransactionDetails = ({ tx, onClose }: { tx: Transaction; onClose: () => v
   const styles = getStyles(colors);
   const { deleteTransaction } = useTransactions();
   const [confirming, setConfirming] = useState(false);
-  const [deleting,   setDeleting]   = useState(false);
-  const [error,      setError]      = useState('');
+  const [deleting, setDeleting] = useState(false);
+  const [error, setError] = useState('');
   const income = isIncome(tx);
 
   const handleDelete = async () => {
@@ -49,11 +49,20 @@ const TransactionDetails = ({ tx, onClose }: { tx: Transaction; onClose: () => v
   return (
     <>
       <Text style={[styles.amount, { color: income ? colors.income : colors.expense }]}>
-        {income ? '+' : '-'}{formatAmount(tx.montant)} FCFA
+        {income ? '+' : '-'}
+        {formatAmount(tx.montant)} FCFA
       </Text>
       <View>
         <Line label="Description" value={tx.name} />
-        <Line label="Date" value={tx.date.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })} />
+        <Line
+          label="Date"
+          value={tx.date.toLocaleDateString('fr-FR', {
+            weekday: 'long',
+            day: 'numeric',
+            month: 'long',
+            year: 'numeric',
+          })}
+        />
         <Line label="Catégorie" value={tx.categorie} />
         <Line label="Compte" value={tx.source} />
         <Line label="Origine" value={tx.viaSms ? 'Lue dans un SMS, non vérifiée' : 'Saisie manuelle'} />
@@ -68,7 +77,12 @@ const TransactionDetails = ({ tx, onClose }: { tx: Transaction; onClose: () => v
           error={error}
         />
       ) : (
-        <Button title="Supprimer la transaction" icon="trash-outline" variant="secondary" onPress={() => setConfirming(true)} />
+        <Button
+          title="Supprimer la transaction"
+          icon="trash-outline"
+          variant="secondary"
+          onPress={() => setConfirming(true)}
+        />
       )}
     </>
   );
@@ -81,12 +95,18 @@ export const TransactionSheet = ({ tx, onClose }: { tx: Transaction | null; onCl
   </BottomSheet>
 );
 
-const getStyles = createThemedStyles((colors) => StyleSheet.create({
-  amount: { fontSize: 30, fontWeight: '800', letterSpacing: -0.5, textAlign: 'center' },
-  line: {
-    flexDirection: 'row', justifyContent: 'space-between', gap: 16,
-    paddingVertical: 11, borderBottomWidth: 1, borderBottomColor: colors.divider,
-  },
-  label: { fontSize: 14, color: colors.textSecondary },
-  value: { flex: 1, fontSize: 14, fontWeight: '600', color: colors.textPrimary, textAlign: 'right' },
-}));
+const getStyles = createThemedStyles((colors) =>
+  StyleSheet.create({
+    amount: { fontSize: 30, fontWeight: '800', letterSpacing: -0.5, textAlign: 'center' },
+    line: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      gap: 16,
+      paddingVertical: 11,
+      borderBottomWidth: 1,
+      borderBottomColor: colors.divider,
+    },
+    label: { fontSize: 14, color: colors.textSecondary },
+    value: { flex: 1, fontSize: 14, fontWeight: '600', color: colors.textPrimary, textAlign: 'right' },
+  }),
+);

@@ -30,7 +30,9 @@ export const AuthLayout = ({ title, subtitle, onBack, children }: Props) => {
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
           <View style={styles.heading}>
             <Logo />
-            <Text style={styles.title} accessibilityRole="header">{title}</Text>
+            <Text style={styles.title} accessibilityRole="header">
+              {title}
+            </Text>
             <Text style={styles.subtitle}>{subtitle}</Text>
           </View>
           {children}
@@ -40,16 +42,28 @@ export const AuthLayout = ({ title, subtitle, onBack, children }: Props) => {
   );
 };
 
-const getStyles = createThemedStyles((colors) => StyleSheet.create({
-  flex: { flex: 1 },
-  glow: {
-    position: 'absolute', top: 0, right: 0, width: 280, height: 280,
-    backgroundColor: `${colors.primary}10`, borderRadius: BORDER_RADIUS.full,
-  },
-  back:     { marginLeft: SPACING.marginX, marginTop: SPACING.sm },
-  content:  { flexGrow: 1, paddingHorizontal: SPACING.marginX, paddingBottom: SPACING.xl, gap: SPACING.stackLg },
-  heading:  { alignItems: 'center', gap: 6, marginTop: SPACING.sm },
-  logo:     { fontSize: 32, fontWeight: '700', color: colors.textPrimary, marginBottom: SPACING.stackSm },
-  title:    { fontSize: 22, fontWeight: '700', color: colors.textPrimary, textAlign: 'center' },
-  subtitle: { fontSize: 14, lineHeight: 20, color: colors.textSecondary, textAlign: 'center' },
-}));
+const getStyles = createThemedStyles((colors) =>
+  StyleSheet.create({
+    flex: { flex: 1 },
+    glow: {
+      position: 'absolute',
+      top: 0,
+      right: 0,
+      width: 280,
+      height: 280,
+      backgroundColor: `${colors.primary}10`,
+      borderRadius: BORDER_RADIUS.full,
+    },
+    back: { marginLeft: SPACING.marginX, marginTop: SPACING.sm },
+    content: {
+      flexGrow: 1,
+      paddingHorizontal: SPACING.marginX,
+      paddingBottom: SPACING.xl,
+      gap: SPACING.stackLg,
+    },
+    heading: { alignItems: 'center', gap: 6, marginTop: SPACING.sm },
+    logo: { fontSize: 32, fontWeight: '700', color: colors.textPrimary, marginBottom: SPACING.stackSm },
+    title: { fontSize: 22, fontWeight: '700', color: colors.textPrimary, textAlign: 'center' },
+    subtitle: { fontSize: 14, lineHeight: 20, color: colors.textSecondary, textAlign: 'center' },
+  }),
+);

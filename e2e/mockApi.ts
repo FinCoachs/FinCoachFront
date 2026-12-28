@@ -1,6 +1,12 @@
 import type { Page, Route } from '@playwright/test';
 import type {
-  ApiAccount, ApiAlert, ApiCategory, ApiConversation, ApiRecommendation, ApiTransaction, ApiUser,
+  ApiAccount,
+  ApiAlert,
+  ApiCategory,
+  ApiConversation,
+  ApiRecommendation,
+  ApiTransaction,
+  ApiUser,
 } from '../src/services/resources';
 
 export const PASSWORD = 'motdepasse';
@@ -8,15 +14,42 @@ export const PASSWORD = 'motdepasse';
 export const NOW = new Date('2026-06-15T10:00:00+01:00');
 const TOKEN = 'jeton-de-test';
 
-const account = (id: string, libelle: string, solde: number): ApiAccount => ({ id, libelle, solde, numero: `NUM-${id}-0001` });
-const category = (id: string, libelle: string, plafond: number | null): ApiCategory => ({ id, libelle, plafond });
+const account = (id: string, libelle: string, solde: number): ApiAccount => ({
+  id,
+  libelle,
+  solde,
+  numero: `NUM-${id}-0001`,
+});
+const category = (id: string, libelle: string, plafond: number | null): ApiCategory => ({
+  id,
+  libelle,
+  plafond,
+});
 
 const createState = () => {
   const accounts = [account('a-mtn', 'MTN MoMo', 85_000), account('a-boa', 'BOA Bénin', 240_000)];
-  const categories = [category('c-food', 'Alimentation', 50_000), category('c-bus', 'Transport', 20_000), category('c-pay', 'Salaire', null)];
+  const categories = [
+    category('c-food', 'Alimentation', 50_000),
+    category('c-bus', 'Transport', 20_000),
+    category('c-pay', 'Salaire', null),
+  ];
   const tx = (
-    id: string, date: string, type: ApiTransaction['type'], montant: number, description: string, categorie: number, compte: number,
-  ): ApiTransaction => ({ id, date, type, montant, description, categorie: categories[categorie], compte: accounts[compte] });
+    id: string,
+    date: string,
+    type: ApiTransaction['type'],
+    montant: number,
+    description: string,
+    categorie: number,
+    compte: number,
+  ): ApiTransaction => ({
+    id,
+    date,
+    type,
+    montant,
+    description,
+    categorie: categories[categorie],
+    compte: accounts[compte],
+  });
 
   return {
     user: { id: 'u-1', name: 'Awa Test', email: 'awa@test.dev', profil: '{}' } as ApiUser,
@@ -28,12 +61,30 @@ const createState = () => {
       tx('t-3', '2026-06-02', 'revenu', 150_000, 'Virement employeur', 2, 1),
       tx('t-4', '2026-05-06', 'depense', 8_000, 'Vieille course', 0, 0),
     ],
-    alerts: [{ id: 'n-1', message: 'Budget Transport presque atteint', lue: false, date: '2026-06-15' }] as ApiAlert[],
+    alerts: [
+      { id: 'n-1', message: 'Budget Transport presque atteint', lue: false, date: '2026-06-15' },
+    ] as ApiAlert[],
     recommendations: [
-      { categorie: 'Alertes', label: 'Budget', icon: 'alert-circle-outline', iconLib: 'ionicons', texte: 'Votre budget transport est presque atteint.', temps: "Aujourd'hui" },
-      { categorie: 'Épargne', label: 'Épargne', icon: 'piggy-bank-outline', iconLib: 'community', texte: 'Mettez 10 000 FCFA de côté.', temps: 'Cette semaine' },
+      {
+        categorie: 'Alertes',
+        label: 'Budget',
+        icon: 'alert-circle-outline',
+        iconLib: 'ionicons',
+        texte: 'Votre budget transport est presque atteint.',
+        temps: "Aujourd'hui",
+      },
+      {
+        categorie: 'Épargne',
+        label: 'Épargne',
+        icon: 'piggy-bank-outline',
+        iconLib: 'community',
+        texte: 'Mettez 10 000 FCFA de côté.',
+        temps: 'Cette semaine',
+      },
     ] as ApiRecommendation[],
-    conversations: [{ id: 'v-1', title: 'Épargner pour un projet', updated_at: '2026-06-14T09:00:00Z' }] as ApiConversation[],
+    conversations: [
+      { id: 'v-1', title: 'Épargner pour un projet', updated_at: '2026-06-14T09:00:00Z' },
+    ] as ApiConversation[],
     /** Contenu brut des rapports de plantage envoyés. */
     crashReports: [] as string[],
     /** Pannes à simuler. */
@@ -58,7 +109,8 @@ export const mockApi = async (page: Page) => {
   const handle = async (route: Route) => {
     const request = route.request();
     const path = new URL(request.url()).pathname.replace(/^\/api|\/$/g, '');
-    if (path === '/1/envelope') { // Sentry
+    if (path === '/1/envelope') {
+      // Sentry
       state.crashReports.push(request.postData() ?? '');
       return route.fulfill({ json: {} });
     }
@@ -82,7 +134,8 @@ export const mockApi = async (page: Page) => {
       return json({ message: 'Unauthenticated.' }, 401);
     }
 
-    const [, resource, id] = path.match(/^\/(comptes|budgets|transactions|chat\/conversations)\/([^/]+)$/) ?? [];
+    const [, resource, id] =
+      path.match(/^\/(comptes|budgets|transactions|chat\/conversations)\/([^/]+)$/) ?? [];
     if (request.method() === 'DELETE' && id) {
       const without = <T extends { id: string }>(list: T[]) => list.filter((item) => item.id !== id);
       if (resource === 'comptes') state.accounts = without(state.accounts);
@@ -100,22 +153,41 @@ export const mockApi = async (page: Page) => {
     }
 
     switch (key) {
-      case 'GET /user':              return ok(state.user);
-      case 'PATCH /user/profil':     return json({ success: true });
-      case 'POST /logout':           return json({});
-      case 'GET /comptes':           return ok(state.accounts);
-      case 'GET /budgets/categories': return ok(state.categories);
-      case 'GET /transactions':      return ok(state.transactions);
-      case 'GET /alertes':           return ok(state.alerts);
-      case 'GET /recommandations':   return ok(state.recommendations);
-      case 'GET /chat/conversations': return ok(state.conversations);
+      case 'GET /user':
+        return ok(state.user);
+      case 'PATCH /user/profil':
+        return json({ success: true });
+      case 'POST /logout':
+        return json({});
+      case 'GET /comptes':
+        return ok(state.accounts);
+      case 'GET /budgets/categories':
+        return ok(state.categories);
+      case 'GET /transactions':
+        return ok(state.transactions);
+      case 'GET /alertes':
+        return ok(state.alerts);
+      case 'GET /recommandations':
+        return ok(state.recommendations);
+      case 'GET /chat/conversations':
+        return ok(state.conversations);
       case 'GET /chat/conversations/v-1/messages':
-        return ok([{ role: 'user', content: 'Bonjour' }, { role: 'assistant', content: 'Bonjour Awa, que puis-je faire ?' }]);
+        return ok([
+          { role: 'user', content: 'Bonjour' },
+          { role: 'assistant', content: 'Bonjour Awa, que puis-je faire ?' },
+        ]);
       case 'POST /alertes/lire':
-        state.alerts.forEach((a) => { a.lue = true; });
+        state.alerts.forEach((a) => {
+          a.lue = true;
+        });
         return json({});
       case 'POST /comptes': {
-        const created = { id: newId(), libelle: body.libelle, numero: body.numero, solde: body.solde_initial };
+        const created = {
+          id: newId(),
+          libelle: body.libelle,
+          numero: body.numero,
+          solde: body.solde_initial,
+        };
         state.accounts.push(created);
         return ok(created);
       }
@@ -126,7 +198,11 @@ export const mockApi = async (page: Page) => {
       }
       case 'POST /transactions': {
         const created: ApiTransaction = {
-          id: newId(), date: body.date, type: body.type, montant: body.montant, description: body.description,
+          id: newId(),
+          date: body.date,
+          type: body.type,
+          montant: body.montant,
+          description: body.description,
           categorie: state.categories.find((c) => c.id === body.categorie_id),
           compte: state.accounts.find((a) => a.id === body.compte_id),
         };
@@ -148,7 +224,10 @@ export const mockApi = async (page: Page) => {
     }
   };
 
-  await page.route((url) => url.hostname !== 'localhost', (route) => route.abort());
+  await page.route(
+    (url) => url.hostname !== 'localhost',
+    (route) => route.abort(),
+  );
   await page.route('**/api/**', handle);
   return state;
 };

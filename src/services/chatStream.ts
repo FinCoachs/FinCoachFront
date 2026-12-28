@@ -63,18 +63,23 @@ export const streamChatMessage = ({ message, conversationId, onText }: ChatReque
       xhr.setRequestHeader('Content-Type', 'application/json');
       xhr.setRequestHeader('Accept', 'text/event-stream');
 
-      xhr.onprogress = () => { if (xhr.status === 200) readNew(); };
+      xhr.onprogress = () => {
+        if (xhr.status === 200) readNew();
+      };
       xhr.onload = () => {
         if (xhr.status === 401) reportUnauthorized(token);
-        if (xhr.status !== 200) { fail('http', xhr.status); return; }
+        if (xhr.status !== 200) {
+          fail('http', xhr.status);
+          return;
+        }
         readNew();
         apply(reader.flush());
         if (state.failed || !state.text) fail('empty', xhr.status);
         else resolve({ text: state.text, conversationId: state.conversationId });
       };
-      xhr.onerror   = () => fail('network');
+      xhr.onerror = () => fail('network');
       xhr.ontimeout = () => fail('timeout');
-      xhr.onabort   = () => resolve(null);
+      xhr.onabort = () => resolve(null);
 
       xhr.send(JSON.stringify({ message, conversation_id: conversationId || undefined }));
     });
@@ -82,6 +87,9 @@ export const streamChatMessage = ({ message, conversationId, onText }: ChatReque
 
   return {
     promise: run(),
-    abort: () => { aborted = true; xhr.abort(); },
+    abort: () => {
+      aborted = true;
+      xhr.abort();
+    },
   };
 };

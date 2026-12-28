@@ -57,6 +57,20 @@ eas build --profile preview --platform android      # APK de test
 eas build --profile production --platform android   # AAB pour le Play Store
 ```
 
+### Mises à jour à distance
+
+Une correction qui ne touche que le code TypeScript ou les images peut être envoyée sans passer par le Play Store. L'application la télécharge au lancement et l'applique au lancement suivant.
+
+```bash
+eas update --channel preview --environment preview --message "…"         # d'abord sur les APK de test
+eas update --channel production --environment production --message "…"   # puis pour tout le monde
+npx sentry-expo-upload-sourcemaps dist                                   # si Sentry est configuré
+```
+
+**Tout changement natif demande un nouveau build et une nouvelle `version` dans `app.json`** : dépendance native ajoutée ou mise à jour, `modules/`, SDK Expo, permission, icône. Une mise à jour n'atteint que les builds de la même `version` ; sans ce changement, elle arriverait sur une application incapable de l'exécuter.
+
+La règle automatique `fingerprint` ne convient pas ici : `app.config.js` dépend de variables propres aux builds EAS, donc l'empreinte calculée en local ne correspondrait jamais.
+
 ## Organisation
 
 | Dossier | Contenu |

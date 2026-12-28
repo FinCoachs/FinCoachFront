@@ -1,4 +1,5 @@
 import * as Sentry from '@sentry/react-native';
+import * as Updates from 'expo-updates';
 import { SENTRY_DSN } from '../config';
 
 /**
@@ -16,6 +17,7 @@ export const initCrashReporter = () => {
   if (__DEV__ || !SENTRY_DSN) return;
   Sentry.init({
     dsn: SENTRY_DSN,
+    environment: Updates.channel || 'production', // sépare les builds de test
     sendDefaultPii: false,
     attachScreenshot: false,
     attachViewHierarchy: false,

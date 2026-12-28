@@ -4,6 +4,12 @@
     "slug": "FinCoach",
     "scheme": "fincoach",
     "version": "1.0.0",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/4ac1e3df-0fff-45d9-88f7-6aab86f924aa"
+    },
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",

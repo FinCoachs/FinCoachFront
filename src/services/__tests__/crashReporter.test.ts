@@ -5,6 +5,7 @@ import { ExpectedError } from '../errors';
 import { logError } from '../logger';
 
 jest.mock('@sentry/react-native', () => ({ captureException: jest.fn(), init: jest.fn() }));
+jest.mock('expo-updates', () => ({ channel: null }));
 
 test('un rapport ne contient ni utilisateur, ni requête, ni fil d’Ariane', () => {
   const event = sanitizeEvent({

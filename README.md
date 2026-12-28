@@ -6,7 +6,7 @@ Suivi de comptes bancaires et Mobile Money, budgets, import des transactions dep
 
 ```bash
 nvm use            # version de Node définie dans .nvmrc
-npm install        # applique aussi les correctifs de patches/
+npm install
 npm run web        # dans le navigateur
 npm run android    # build de développement sur un appareil ou un émulateur
 ```

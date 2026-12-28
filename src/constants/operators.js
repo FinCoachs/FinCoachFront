@@ -27,6 +27,7 @@ export const OPERATORS = {
   batl:     { bank: true, label: 'Banque Atlantique', abbr: 'BAT', color: '#17202A', senders: ['BATL', 'BANQUEATLANTIQUE', 'BATLANTIQUE'] },
 };
 
+// Même règle dans modules/sms-reader (SmsReaderModule.kt)
 const normalizeSender = (s) => (s || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
 
 const SENDER_TO_OPERATOR = new Map(
@@ -34,6 +35,9 @@ const SENDER_TO_OPERATOR = new Map(
     senders.map((s) => [normalizeSender(s), op]),
   ),
 );
+
+/** Expéditeurs reconnus, normalisés : seuls leurs messages sont demandés au téléphone. */
+export const KNOWN_SENDERS = [...SENDER_TO_OPERATOR.keys()];
 
 /** Opérateur correspondant à l'expéditeur d'un SMS, ou null s'il est inconnu. */
 export const detectOperator = (address) =>

@@ -1,6 +1,6 @@
 # FinCoach — application mobile
 
-Suivi de comptes bancaires et Mobile Money, budgets, import des transactions depuis les SMS (Android) et coach financier IA. Application Expo SDK 57 / React Native, en JavaScript. Le backend Laravel est dans un dépôt séparé (FinCoachBack).
+Suivi de comptes bancaires et Mobile Money, budgets, import des transactions depuis les SMS (Android) et coach financier IA. Application Expo SDK 57 / React Native, en TypeScript strict. Le backend Laravel est dans un dépôt séparé (FinCoachBack).
 
 ## Démarrer
 
@@ -15,7 +15,7 @@ L'import SMS, la connexion Google et les notifications push utilisent du code na
 
 ## Configuration
 
-Les valeurs par défaut sont dans `src/config.js`. Pour les changer en local, copier `.env.example` vers `.env.local`. Pour un build EAS, définir ces variables dans l'environnement EAS correspondant (`development`, `preview`, `production`).
+Les valeurs par défaut sont dans `src/config.ts`. Pour les changer en local, copier `.env.example` vers `.env.local`. Pour un build EAS, définir ces variables dans l'environnement EAS correspondant (`development`, `preview`, `production`).
 
 | Variable | Rôle |
 |---|---|
@@ -32,11 +32,12 @@ La connexion Google sur Android demande en plus un client OAuth de type « Andro
 
 ```bash
 npm run lint
+npm run typecheck
 npm test
 npx expo-doctor
 ```
 
-La CI GitHub lance le lint, les tests et un export Android à chaque pull request.
+La CI GitHub lance le lint, le typage, les tests et un export Android à chaque pull request.
 
 ## Construire
 
@@ -53,13 +54,13 @@ eas build --profile production --platform android   # AAB pour le Play Store
 | `src/components` | Composants partagés à la racine, composants d'une fonctionnalité dans son sous-dossier |
 | `src/hooks` | Logique réutilisable : `useSmsImport`, `useChat`, `useRemoteList`… |
 | `src/context` | Session, thème et données de l'utilisateur connecté |
-| `src/services` | API (`resources.js`), flux du coach, SMS, notifications, stockage |
+| `src/services` | API (`resources.ts`), flux du coach, SMS, notifications, stockage |
 | `src/utils` | Fonctions pures, testées dans `__tests__` |
 | `src/constants` | Thème, opérateurs reconnus, types de transaction |
 
 Quelques règles :
 
 - Les montants sont des entiers : le franc CFA n'a pas de centimes.
-- Un nouvel opérateur ou expéditeur SMS s'ajoute dans `src/constants/operators.js`, avec un exemple de SMS anonymisé dans les tests du parseur.
+- Un nouvel opérateur ou expéditeur SMS s'ajoute dans `src/constants/operators.ts`, avec un exemple de SMS anonymisé dans les tests du parseur.
 - Le texte d'un SMS n'est jamais enregistré ni envoyé ; seule une empreinte est conservée pour éviter les doublons.
 - Les commits suivent la forme `type(portée): description`, en français.

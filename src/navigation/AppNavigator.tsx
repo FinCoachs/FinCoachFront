@@ -1,0 +1,86 @@
+import { type ReactElement, useMemo } from 'react';
+import { DarkTheme, DefaultTheme, NavigationContainer } from '@react-navigation/native';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import type { Colors } from '../constants/theme';
+import { AUTH_STATUS, type AuthStatus, useAuth } from '../context/AuthContext';
+import { SessionProviders } from '../context/SessionProviders';
+import { useTheme } from '../context/ThemeContext';
+import {
+  AddTransactionScreen, AlertsScreen, LoginScreen, ProfileSetupScreen,
+  RecommandationsScreen, ReportsScreen, SignupScreen, SmsImportScreen, StartupScreen,
+  WelcomeScreen,
+} from '../screens';
+import { MainTabs } from './MainTabs';
+import { navigationRef } from './navigationRef';
+import type { RootStackParamList } from './types';
+
+const Stack = createNativeStackNavigator<RootStackParamList>();
+
+const buildNavTheme = (isDark: boolean, colors: Colors) => {
+  const base = isDark ? DarkTheme : DefaultTheme;
+  return {
+    ...base,
+    colors: {
+      ...base.colors,
+      primary:      colors.primary,
+      background:   colors.background,
+      card:         colors.background,
+      text:         colors.textPrimary,
+      border:       'transparent',
+      notification: colors.primary,
+    },
+  };
+};
+
+const SIGNED_OUT_SCREENS = (
+  <>
+    <Stack.Screen name="Welcome" component={WelcomeScreen} />
+    <Stack.Screen name="Signup"  component={SignupScreen} />
+    <Stack.Screen name="Login"   component={LoginScreen} />
+  </>
+);
+
+const SIGNED_IN_SCREENS = (
+  <>
+    <Stack.Screen name="Main"            component={MainTabs} />
+    <Stack.Screen name="AddTransaction"  component={AddTransactionScreen} options={{ animation: 'slide_from_bottom' }} />
+    <Stack.Screen name="SmsImport"       component={SmsImportScreen} options={{ animation: 'slide_from_bottom' }} />
+    <Stack.Screen name="Recommandations" component={RecommandationsScreen} />
+    <Stack.Screen name="Reports"         component={ReportsScreen} />
+    <Stack.Screen name="Alerts"          component={AlertsScreen} />
+  </>
+);
+
+// Les écrans disponibles dépendent de l'état de la session : il est impossible
+// d'atteindre un écran connecté sans jeton valide, ou l'inverse.
+const SCREENS: Partial<Record<AuthStatus, ReactElement>> = {
+  [AUTH_STATUS.SIGNED_OUT]: SIGNED_OUT_SCREENS,
+  [AUTH_STATUS.ONBOARDING]: <Stack.Screen name="ProfileSetup" component={ProfileSetupScreen} />,
+  [AUTH_STATUS.SIGNED_IN]:  SIGNED_IN_SCREENS,
+};
+
+export const AppNavigator = () => {
+  const { isDark, colors } = useTheme();
+  const { status, user }   = useAuth();
+  const navTheme = useMemo(() => buildNavTheme(isDark, colors), [isDark, colors]);
+
+  if (!SCREENS[status]) return <StartupScreen />;
+
+  const navigator = (
+    <NavigationContainer ref={navigationRef} theme={navTheme}>
+      <Stack.Navigator
+        screenOptions={{
+          headerShown: false,
+          contentStyle: { backgroundColor: colors.background },
+          animation: 'slide_from_right',
+        }}
+      >
+        {SCREENS[status]}
+      </Stack.Navigator>
+    </NavigationContainer>
+  );
+
+  return status === AUTH_STATUS.SIGNED_IN && user
+    ? <SessionProviders key={user.id}>{navigator}</SessionProviders>
+    : navigator;
+};

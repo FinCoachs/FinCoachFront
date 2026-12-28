@@ -1,0 +1,111 @@
+// Toutes les routes de l'API utilisées par l'application, regroupées par ressource.
+import type { AxiosResponse } from 'axios';
+import type { TxType } from '../constants/transactions';
+import type { Id } from '../types';
+import api from './api';
+
+// ── Réponses de l'API ────────────────────────────────────────────────────────
+
+type Envelope<T> = { data: T };
+
+export type ApiUser = { id: Id; name: string | null; email: string | null; profil: unknown };
+export type ApiSession = { token: string; user: ApiUser };
+export type ApiAccount = { id: Id; libelle: string; numero: string; solde: number | null };
+export type ApiCategory = { id: Id; libelle: string; plafond: number | null };
+export type ApiTransaction = {
+  id: Id;
+  montant: number;
+  type: TxType;
+  description: string | null;
+  date: string;
+  categorie?: { id: Id; libelle: string } | null;
+  compte?: { id: Id; libelle: string } | null;
+};
+export type ApiAlert = { id: Id; message: string; lue: boolean; date: string; created_at?: string | null };
+export type ApiRecommendation = {
+  categorie: string;
+  label: string;
+  icon: string;
+  iconLib: string;
+  texte: string;
+  temps: string;
+};
+export type ApiConversation = { id: Id; title: string | null; updated_at: string };
+export type ApiMessage = { role: 'user' | 'assistant'; content: string };
+
+// ── Données envoyées ─────────────────────────────────────────────────────────
+
+export type RegisterFields = { name: string; email: string; password: string; password_confirmation: string };
+export type PasswordFields = { current_password: string; password: string; password_confirmation: string };
+export type FinancialProfile = {
+  status: string | null;
+  income: string | null;
+  accounts: string[];
+  goal: string | null;
+  household: string | null;
+};
+export type NewAccount = { libelle: string; numero: string; solde_initial: number };
+type CategoryPayload = { libelle: string; plafond: number | null };
+type NewTransaction = {
+  montant: number;
+  date: string;
+  description: string | null;
+  type: TxType;
+  categorie_id: Id;
+  compte_id: Id;
+};
+
+const data = <T>(promise: Promise<AxiosResponse<T>>) => promise.then((res) => res.data);
+const unwrap = <T>(promise: Promise<AxiosResponse<Envelope<T>>>) => promise.then((res) => res.data.data);
+
+export const authApi = {
+  login:          (email: string, password: string) => data(api.post<ApiSession>('/login', { email, password })),
+  register:       (fields: RegisterFields)          => data(api.post<ApiSession>('/register', fields)),
+  google:         (accessToken: string)             => unwrap(api.post<Envelope<ApiSession>>('/auth/google', { token: accessToken })),
+  logout:         ()                                => api.post('/logout', null, { timeout: 8_000 }),
+  me:             ()                                => unwrap(api.get<Envelope<ApiUser>>('/user')),
+  updateInfo:     (fields: { name: string; email: string }) => unwrap(api.patch<Envelope<ApiUser>>('/user', fields)),
+  updatePassword: (fields: PasswordFields)          => data(api.patch('/user/password', fields)),
+  // Le backend attend une chaîne, pas un objet
+  updateProfile:  (profile: FinancialProfile)       => data(api.patch('/user/profil', { profil: JSON.stringify(profile) })),
+  savePushToken:  (token: string)                   => data(api.post('/user/push-token', { token })),
+};
+
+export const accountsApi = {
+  list:   ()                   => unwrap(api.get<Envelope<ApiAccount[]>>('/comptes/')),
+  create: (fields: NewAccount) => unwrap(api.post<Envelope<ApiAccount>>('/comptes/', fields)),
+  remove: (id: Id)             => data(api.delete(`/comptes/${id}`)),
+};
+
+export const categoriesApi = {
+  // Le backend répond 404 quand l'utilisateur n'a encore aucune catégorie
+  list: () =>
+    data(api.get<Partial<Envelope<ApiCategory[]>>>('/budgets/categories', {
+      validateStatus: (s) => s === 200 || s === 404,
+    })).then((r) => r.data ?? []),
+  create: (fields: CategoryPayload)         => unwrap(api.post<Envelope<ApiCategory>>('/budgets/', fields)),
+  update: (id: Id, fields: CategoryPayload) => data(api.put(`/budgets/${id}`, fields)),
+  remove: (id: Id)                          => data(api.delete(`/budgets/${id}`)),
+};
+
+export const transactionsApi = {
+  list:   (limit: number)          => unwrap(api.get<Envelope<ApiTransaction[]>>('/transactions/', { params: { limit } })),
+  create: (fields: NewTransaction) => unwrap(api.post<Envelope<ApiTransaction>>('/transactions/', fields)),
+  remove: (id: Id)                 => data(api.delete(`/transactions/${id}`)),
+};
+
+export const alertsApi = {
+  list:        () => unwrap(api.get<Envelope<ApiAlert[]>>('/alertes')),
+  markAllRead: () => data(api.post('/alertes/lire')),
+};
+
+export const recommendationsApi = {
+  list: () => unwrap(api.get<Envelope<ApiRecommendation[]>>('/recommandations')),
+};
+
+export const chatApi = {
+  conversations: ()       => unwrap(api.get<Envelope<ApiConversation[]>>('/chat/conversations')),
+  messages:      (id: Id) => unwrap(api.get<Envelope<ApiMessage[]>>(`/chat/conversations/${id}/messages`)),
+  latestId:      ()       => data(api.get<{ conversation_id: Id | null }>('/chat/conversation/latest')).then((r) => r.conversation_id),
+  remove:        (id: Id) => data(api.delete(`/chat/conversations/${id}`)),
+};

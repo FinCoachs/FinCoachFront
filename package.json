@@ -11,7 +11,9 @@
     "lint": "eslint . --max-warnings 0",
     "typecheck": "tsc",
     "e2e": "playwright test",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "prepare": "husky || true"
   },
   "dependencies": {
     "@expo/metro-runtime": "~57.0.19",
@@ -52,8 +54,10 @@
     "@types/react": "~19.2.2",
     "eslint": "^9.39.5",
     "eslint-config-expo": "~57.0.2",
+    "husky": "^9.1.7",
     "jest": "~29.7.0",
     "jest-expo": "~57.0.6",
+    "lint-staged": "^17.7.1",
     "prettier": "~3.10.3",
     "typescript": "~6.0.3"
   },
@@ -65,5 +69,12 @@
       "/dist/",
       "/e2e/"
     ]
+  },
+  "lint-staged": {
+    "*.{js,ts,tsx}": [
+      "eslint --fix --max-warnings 0",
+      "prettier --write"
+    ],
+    "*.{json,yml}": "prettier --write"
   }
 }

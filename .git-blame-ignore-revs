@@ -1,0 +1,3 @@
+# Formatage automatique : ignoré par « git blame » sur GitHub, et en local avec
+# git config blame.ignoreRevsFile .git-blame-ignore-revs
+3c67cdfa0f320609acce4bc3d1463713117c8967

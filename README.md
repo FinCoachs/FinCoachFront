@@ -39,6 +39,7 @@ Une erreur rattrapée passe par `logError`. Une panne attendue (réseau, refus d
 ## Vérifier
 
 ```bash
+npm run format     # Prettier
 npm run lint
 npm run typecheck
 npm test
@@ -48,7 +49,9 @@ npx expo-doctor
 
 Les tests de bout en bout (`e2e/`) pilotent la version web contre un faux backend : ils ne touchent jamais au vrai serveur. L'import SMS, la connexion Google et les notifications n'existent que sur Android : ils restent à vérifier sur un téléphone.
 
-La CI GitHub lance le lint, le typage, tous ces tests et un export Android à chaque pull request.
+À chaque commit, un hook vérifie et formate les fichiers modifiés.
+
+La CI GitHub contrôle le format, puis lance le lint, le typage, tous ces tests et un export Android à chaque pull request.
 
 ## Construire
 

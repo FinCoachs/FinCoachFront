@@ -1,9 +1,10 @@
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import * as Crypto from 'expo-crypto';
 import { AppState, Keyboard, Platform } from 'react-native';
 import { protectScreen } from '../services/deviceSecurity';
-import { hashCode, readLock, writeLock } from '../services/lockStorage';
+import { clearLock, hashCode, readLock, writeLock } from '../services/lockStorage';
 import { logError } from '../services/logger';
-import { type Lock, afterFailure, shouldLock } from '../utils/lock';
+import { type Lock, NEW_LOCK, afterFailure, shouldLock } from '../utils/lock';
 import { AUTH_STATUS, useAuth } from './AuthContext';
 import { createStrictContext } from './createStrictContext';
 
@@ -18,6 +19,10 @@ type LockValue = {
   tryCode: (code: string) => Promise<boolean>;
   /** Après une empreinte ou un visage reconnu. */
   unlock: () => void;
+  /** Pose ou remplace le code. Les autres réglages sont gardés. */
+  saveCode: (code: string) => Promise<void>;
+  removeCode: () => Promise<void>;
+  updateLock: (change: Partial<Pick<Lock, 'biometrics' | 'delayMs'>>) => void;
 };
 
 const [LockContextProvider, useLockValue] = createStrictContext<LockValue>('useLock');
@@ -83,11 +88,42 @@ export const LockProvider = ({ children }: { children: ReactNode }) => {
 
   const unlock = useCallback(() => setClosed(false), []);
 
+  const saveCode = useCallback(
+    async (code: string) => {
+      const salt = Crypto.randomUUID();
+      const { biometrics, delayMs } = lock ?? NEW_LOCK;
+      const next = {
+        hash: await hashCode(code, salt),
+        salt,
+        biometrics,
+        delayMs,
+        failures: 0,
+        blockedUntil: 0,
+      };
+      // Écrit avant d'être actif : sinon le code disparaîtrait à la fermeture
+      await writeLock(next);
+      setLock(next);
+    },
+    [lock],
+  );
+
+  const removeCode = useCallback(async () => {
+    await clearLock();
+    setLock(null);
+  }, []);
+
+  const updateLock = useCallback<LockValue['updateLock']>(
+    (change) => {
+      if (lock) save({ ...lock, ...change });
+    },
+    [lock, save],
+  );
+
   const locked = closed && OPEN.has(status);
   const hidden = away && enabled && Platform.OS !== 'android';
   const value = useMemo(
-    () => ({ lock, locked, hidden, tryCode, unlock }),
-    [lock, locked, hidden, tryCode, unlock],
+    () => ({ lock, locked, hidden, tryCode, unlock, saveCode, removeCode, updateLock }),
+    [lock, locked, hidden, tryCode, unlock, saveCode, removeCode, updateLock],
   );
   return <LockContextProvider value={value}>{children}</LockContextProvider>;
 };

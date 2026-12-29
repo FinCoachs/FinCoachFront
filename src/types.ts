@@ -29,6 +29,8 @@ export type User = {
   emailVerified: boolean;
   /** Le serveur sait envoyer un code à une adresse. */
   canVerifyEmail: boolean;
+  /** Absent tant que le serveur ne le dit pas. Faux : compte ouvert avec Google, sans mot de passe. */
+  hasPassword?: boolean;
 };
 
 export type Account = {

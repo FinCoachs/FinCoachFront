@@ -94,6 +94,15 @@ export const longDate = (date: Date) =>
 /** « 18:40 ». */
 export const timeLabel = (date: Date) => `${pad(date.getHours())}:${pad(date.getMinutes())}`;
 
+/** Dernière activité d'un appareil : « Actif hier à 21:40 », « Actif le 2 décembre ». */
+export const activityLabel = (value: string | null, now = new Date()) => {
+  const date = value ? new Date(value) : null;
+  if (!date || Number.isNaN(date.getTime())) return 'Dernière activité inconnue';
+  if (isSameDay(date, now)) return `Actif aujourd’hui à ${timeLabel(date)}`;
+  if (isSameDay(date, addDays(now, -1))) return `Actif hier à ${timeLabel(date)}`;
+  return `Actif le ${fullDay(date, now)}`;
+};
+
 /** « Il y a 3 h » jusqu'à 24 h, puis la date. */
 export const alertTime = (date: Date, now = new Date()) => {
   const minutes = Math.floor((now.getTime() - date.getTime()) / 60_000);

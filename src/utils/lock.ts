@@ -14,6 +14,14 @@ export type Lock = {
   blockedUntil: number;
 };
 
+/** Temps passé hors de l'application avant de redemander le code. */
+export const DELAYS = [
+  { ms: 0, label: 'Immédiat' },
+  { ms: 120_000, label: '2 minutes' },
+  { ms: 600_000, label: '10 minutes' },
+];
+export const NEW_LOCK = { biometrics: false, delayMs: 120_000 };
+
 export const triesLeft = ({ failures }: Lock) => MAX_TRIES - failures;
 
 /** Au cinquième code faux, 30 secondes d'attente, puis cinq nouveaux essais. */

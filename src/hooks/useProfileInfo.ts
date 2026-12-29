@@ -78,6 +78,8 @@ export const useProfileInfo = () => {
     setChecked(true);
     if (errors.name || errors.email) return;
     if (emailChanged && user.canVerifyEmail) {
+      // Compte ouvert avec Google : le code envoyé suffit
+      if (user.hasPassword === false) return void (await askCode(''));
       setPasswordError('');
       setEmailStep('password');
       return;
@@ -89,11 +91,14 @@ export const useProfileInfo = () => {
   };
 
   const askCode = (password: string) =>
-    run(async () => {
-      await authApi.changeEmail({ email, password });
-      code.restart();
-      setEmailStep('code');
-    }, setPasswordError);
+    run(
+      async () => {
+        await authApi.changeEmail({ email, password });
+        code.restart();
+        setEmailStep('code');
+      },
+      user.hasPassword === false ? setError : setPasswordError,
+    );
 
   return {
     name,

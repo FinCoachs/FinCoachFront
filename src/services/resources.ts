@@ -1,9 +1,10 @@
+// Toutes les routes de l'API utilisées par l'application, regroupées par ressource.
 import type { Tint } from '../constants/theme';
 import type { AccountType } from '../constants/accounts';
-// Toutes les routes de l'API utilisées par l'application, regroupées par ressource.
 import type { AxiosResponse } from 'axios';
 import type { EntryType, TxType } from '../constants/transactions';
 import type { FinancialProfile, Id } from '../types';
+import { deviceName } from './device';
 import api from './api';
 
 // ── Réponses de l'API ────────────────────────────────────────────────────────
@@ -18,8 +19,18 @@ export type ApiUser = {
   avatar?: string | null;
   /** Attendu du backend : `false` tant que le code reçu par e-mail n'est pas saisi. */
   email_verifie?: boolean;
+  a_mot_de_passe?: boolean;
 };
 export type ApiSession = { token: string; user: ApiUser };
+export type ApiDevice = {
+  id: Id;
+  /** Modèle envoyé à la connexion. */
+  nom: string;
+  /** Celui qui fait la demande. */
+  actuel: boolean;
+  /** Date et heure ISO de la dernière activité. */
+  actif_le: string | null;
+};
 export type ApiAccount = {
   id: Id;
   libelle: string;
@@ -69,7 +80,7 @@ export type ApiMessage = { role: 'user' | 'assistant'; content: string };
 // ── Données envoyées ─────────────────────────────────────────────────────────
 
 export type RegisterFields = { name: string; email: string; password: string; password_confirmation: string };
-export type PasswordFields = { current_password: string; password: string; password_confirmation: string };
+export type PasswordFields = { current_password?: string; password: string; password_confirmation: string };
 export type ResetFields = {
   token: string;
   email: string;
@@ -109,15 +120,20 @@ const data = <T>(promise: Promise<AxiosResponse<T>>) => promise.then((res) => re
 const unwrap = <T>(promise: Promise<AxiosResponse<Envelope<T>>>) => promise.then((res) => res.data.data);
 
 export const authApi = {
-  login: (email: string, password: string) => data(api.post<ApiSession>('/login', { email, password })),
-  register: (fields: RegisterFields) => data(api.post<ApiSession>('/register', fields)),
+  login: (email: string, password: string) =>
+    data(api.post<ApiSession>('/login', { email, password, appareil: deviceName() })),
+  register: (fields: RegisterFields) =>
+    data(api.post<ApiSession>('/register', { ...fields, appareil: deviceName() })),
   google: (accessToken: string) =>
-    unwrap(api.post<Envelope<ApiSession>>('/auth/google', { token: accessToken })),
+    unwrap(api.post<Envelope<ApiSession>>('/auth/google', { token: accessToken, appareil: deviceName() })),
   logout: () => api.post('/logout', null, { timeout: 8_000 }),
   me: () => unwrap(api.get<Envelope<ApiUser>>('/user')),
   updateInfo: (fields: { name?: string; email?: string }) =>
     unwrap(api.patch<Envelope<ApiUser>>('/user', fields)),
+  /** Ferme aussi les sessions des autres appareils. */
   updatePassword: (fields: PasswordFields) => data(api.patch('/user/password', fields)),
+  /** Attendue du backend, absente aujourd'hui. */
+  checkPassword: (password: string) => data(api.post('/user/password/verifier', { password })),
   // Les trois routes suivantes sont attendues du backend, absentes aujourd'hui
   /** Envoie un code à la nouvelle adresse. L'ancienne reste active tant qu'il n'est pas saisi. */
   changeEmail: (fields: { email: string; password: string }) => data(api.post('/user/email', fields)),
@@ -135,6 +151,13 @@ export const authApi = {
     return data(api.patch('/user/profil', { profil: empty ? null : JSON.stringify(profile) }));
   },
   savePushToken: (token: string) => data(api.post('/user/push-token', { token })),
+};
+
+/** Attendue du backend, absente aujourd'hui. */
+export const devicesApi = {
+  list: () => unwrap(api.get<Envelope<ApiDevice[]>>('/user/appareils')),
+  disconnect: (id: Id) => data(api.delete(`/user/appareils/${id}`)),
+  disconnectOthers: () => data(api.delete('/user/appareils')),
 };
 
 export const accountsApi = {

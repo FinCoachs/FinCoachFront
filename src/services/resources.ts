@@ -70,8 +70,12 @@ type NewTransaction = {
   date: string;
   description: string | null;
   type: TxType;
-  categorie_id: Id;
+  /** Absente d'un transfert. */
+  categorie_id?: Id;
   compte_id: Id;
+  // Transfert, attendu du backend : son type est refusé aujourd'hui
+  compte_destination_id?: Id;
+  frais?: number;
 };
 
 const data = <T>(promise: Promise<AxiosResponse<T>>) => promise.then((res) => res.data);

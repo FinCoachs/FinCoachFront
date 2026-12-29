@@ -1,5 +1,5 @@
 import { type ReactNode, useCallback, useEffect, useMemo } from 'react';
-import type { EntryType } from '../constants/transactions';
+import type { EntryType, TX_TYPE } from '../constants/transactions';
 import { type Reload, useRemoteList } from '../hooks/useRemoteList';
 import { isRouteMissing } from '../services/api';
 import { type ApiTransaction, transactionsApi } from '../services/resources';
@@ -51,7 +51,7 @@ const fetchTransactions = async () => {
   return list.map((tx) => normalizeTransaction(tx, verifiedIds)).sort(byDateDesc);
 };
 
-type OperationFields = Pick<Transaction, 'montant' | 'date'> & {
+type EntryFields = Pick<Transaction, 'montant' | 'date'> & {
   type: EntryType;
   description: string;
   categorie_id: Id;
@@ -59,13 +59,19 @@ type OperationFields = Pick<Transaction, 'montant' | 'date'> & {
   viaSms?: boolean;
 };
 
-const toPayload = (fields: OperationFields) => ({
-  montant: fields.montant,
+type TransferFields = Pick<Transaction, 'montant' | 'date'> & {
+  type: typeof TX_TYPE.TRANSFER;
+  description: string;
+  compte_id: Id;
+  compte_destination_id: Id;
+  frais: number;
+};
+type OperationFields = EntryFields | TransferFields;
+
+const toPayload = ({ viaSms, ...fields }: OperationFields & { viaSms?: boolean }) => ({
+  ...fields,
   date: toApiDate(fields.date),
-  description: fields.viaSms ? `${SMS_PREFIX}${fields.description}` : fields.description || null,
-  type: fields.type,
-  categorie_id: fields.categorie_id,
-  compte_id: fields.compte_id,
+  description: viaSms ? `${SMS_PREFIX}${fields.description}` : fields.description || null,
 });
 
 type TransactionsValue = {

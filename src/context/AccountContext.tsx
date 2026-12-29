@@ -1,4 +1,5 @@
 import { type ReactNode, useCallback, useEffect, useMemo } from 'react';
+import { detectAccountKind } from '../constants/accounts';
 import { accountTint } from '../constants/operators';
 import { TINTS } from '../constants/theme';
 import { type Reload, useRemoteList } from '../hooks/useRemoteList';
@@ -6,14 +7,6 @@ import { type ApiAccount, type NewAccount, accountsApi } from '../services/resou
 import type { Account, Id } from '../types';
 import { isAutoAccountNumber } from '../utils/smsImport';
 import { createStrictContext } from './createStrictContext';
-
-export const ACCOUNT_KIND = { MOMO: 'Mobile Money', CASH: 'Espèces', BANK: 'Banque' };
-
-export const detectAccountKind = (name: string) => {
-  if (/momo|mtn|moov|wave|flooz|celtiis/i.test(name)) return ACCOUNT_KIND.MOMO;
-  if (/esp[èe]ce|cash|liquid/i.test(name)) return ACCOUNT_KIND.CASH;
-  return ACCOUNT_KIND.BANK;
-};
 
 const normalizeAccount = (acc: ApiAccount): Account => {
   const tint = accountTint(acc.libelle);

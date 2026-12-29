@@ -19,5 +19,6 @@ export { SignupScreen } from './SignupScreen';
 export { SmsImportScreen } from './SmsImportScreen';
 export { StartupScreen } from './StartupScreen';
 export { TransferScreen } from './TransferScreen';
+export { UnlockScreen } from './UnlockScreen';
 export { VerifyEmailScreen } from './VerifyEmailScreen';
 export { WelcomeScreen } from './WelcomeScreen';

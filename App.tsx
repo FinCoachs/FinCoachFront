@@ -8,9 +8,10 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AuthProvider } from './src/context/AuthContext';
+import { LockProvider } from './src/context/LockContext';
 import { PrivacyProvider } from './src/context/PrivacyContext';
 import { ThemeProvider, useTheme } from './src/context/ThemeContext';
-import { AppNavigator } from './src/navigation';
+import { AppNavigator, LockGate } from './src/navigation';
 import { logError } from './src/services/logger';
 import { ToastProvider } from './src/ui/Toast';
 
@@ -44,9 +45,13 @@ export default function App() {
         <ThemedStatusBar />
         <PrivacyProvider>
           <AuthProvider>
-            <ToastProvider>
-              <AppNavigator />
-            </ToastProvider>
+            <LockProvider>
+              <LockGate>
+                <ToastProvider>
+                  <AppNavigator />
+                </ToastProvider>
+              </LockGate>
+            </LockProvider>
           </AuthProvider>
         </PrivacyProvider>
       </ThemeProvider>

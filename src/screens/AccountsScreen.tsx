@@ -72,6 +72,7 @@ export const AccountsScreen = ({ navigation }: StackProps<'Accounts'>) => {
     }
   };
 
+  const openAccount = (id: Id) => navigation.navigate('Account', { id });
   const loading = !ready && !error;
   const empty = ready && accounts.length === 0;
 
@@ -146,7 +147,7 @@ export const AccountsScreen = ({ navigation }: StackProps<'Accounts'>) => {
               ) : (
                 <Rows>
                   {group.accounts.map((account) => (
-                    <AccountRow key={account.id} account={account} />
+                    <AccountRow key={account.id} account={account} onPress={() => openAccount(account.id)} />
                   ))}
                 </Rows>
               )}
@@ -163,7 +164,10 @@ export const AccountsScreen = ({ navigation }: StackProps<'Accounts'>) => {
                 arrow={showArchived ? 'up' : 'down'}
                 onPress={() => setShowArchived(!showArchived)}
               />
-              {showArchived && archived.map((account) => <AccountRow key={account.id} account={account} />)}
+              {showArchived &&
+                archived.map((account) => (
+                  <AccountRow key={account.id} account={account} onPress={() => openAccount(account.id)} />
+                ))}
             </Rows>
           </Card>
         )}

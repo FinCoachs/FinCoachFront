@@ -122,7 +122,11 @@ export const DashboardScreen = ({ navigation }: TabProps<'Home'>) => {
               contentContainerStyle={styles.accountsRow}
             >
               {home.accounts.map((account) => (
-                <AccountCard key={account.id} account={account} onPress={openAccounts} />
+                <AccountCard
+                  key={account.id}
+                  account={account}
+                  onPress={() => navigation.navigate('Account', { id: account.id })}
+                />
               ))}
             </ScrollView>
           )}

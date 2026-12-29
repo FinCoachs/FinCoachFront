@@ -199,6 +199,36 @@ test('comptes : sous-totaux, et ordre changé en glissant', async ({ app, api })
   expect(await rowsTop(/^Moov Money/)).toBeLessThan(await rowsTop(/^MTN MoMo/));
 });
 
+test('compte : détail, archivage annulable, puis suppression', async ({ app, api }) => {
+  api.oldServer = true;
+  await button(app, /^BOA Bénin/).click();
+  await expect(text(app, 'Solde sur 30 jours')).toBeVisible();
+  await expect(text(app, 'Entrées en juin')).toBeVisible();
+
+  await button(app, 'Menu du compte').click();
+  await button(app, 'Archiver').click();
+  await expect(text(app, /Son opération est conservée/)).toBeVisible();
+  await button(app, 'Archiver le compte').click();
+  await expect(text(app, 'Compte archivé.')).toBeVisible();
+  await button(app, 'Annuler').click();
+  await expect(text(app, 'Compte remis en service.')).toBeVisible();
+
+  await button(app, 'Menu du compte').click();
+  await button(app, 'Corriger le solde').click();
+  await app.getByLabel('Solde réel').fill('250000');
+  await expect(text(app, /Écart de \+10.000.FCFA/)).toBeVisible();
+  await button(app, 'Enregistrer le solde').click();
+  await expect(text(app, /correction du solde n’est pas encore disponible/)).toBeVisible();
+  await button(app, 'Fermer').click();
+
+  await button(app, 'Menu du compte').click();
+  await button(app, 'Supprimer').click();
+  await expect(text(app, 'Son opération sera effacée.')).toBeVisible();
+  await app.getByRole('button', { name: 'Supprimer', exact: true }).last().click();
+  await expect(text(app, 'Compte supprimé.')).toBeVisible();
+  expect(api.accounts.map((a) => a.libelle)).toEqual(['MTN MoMo']);
+});
+
 test('panneau « Ajouter » : sans compte, il propose d’en créer un', async ({ app, api }) => {
   api.accounts = [];
   await app.reload();

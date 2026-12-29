@@ -6,6 +6,7 @@ import { AUTH_STATUS, type AuthStatus, useAuth } from '../context/AuthContext';
 import { SessionProviders } from '../context/SessionProviders';
 import { useTheme } from '../context/ThemeContext';
 import {
+  AccountScreen,
   AccountsScreen,
   OperationFormScreen,
   OperationScreen,
@@ -55,6 +56,7 @@ const SIGNED_IN_SCREENS = (
   <>
     <Stack.Screen name="Main" component={MainTabs} />
     <Stack.Screen name="Accounts" component={AccountsScreen} />
+    <Stack.Screen name="Account" component={AccountScreen} />
     <Stack.Screen name="Operation" component={OperationScreen} />
     <Stack.Screen
       name="OperationForm"

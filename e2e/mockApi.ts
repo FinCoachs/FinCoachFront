@@ -217,7 +217,7 @@ export const mockApi = async (page: Page) => {
         return ok(created);
       }
       case 'POST /transactions': {
-        if (body.type === 'transfert' && state.oldServer) {
+        if (!['depense', 'revenu'].includes(body.type) && state.oldServer) {
           return json({ message: 'Type invalide', errors: { type: ['Le type est invalide'] } }, 422);
         }
         const created: ApiTransaction = { id: newId(), ...operationOf(body) };

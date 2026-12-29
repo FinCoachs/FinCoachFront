@@ -2,19 +2,51 @@ import { button, expect, openTab, signIn, test, text } from './fixtures';
 
 test.beforeEach(async ({ app }) => signIn(app));
 
-test('tableau de bord : ajout d’un compte', async ({ app, api }) => {
-  await expect(text(app, 'Budgets du mois')).toBeVisible();
+test('accueil : solde, reste à dépenser et montants masqués', async ({ app }) => {
+  await expect(
+    button(app, /^Solde total, 325\s000\sFCFA. Reçu en juin, 150\s000\sFCFA. Dépensé en juin, 31\s000\sFCFA/),
+  ).toBeVisible();
+  await expect(button(app, /^Reste à dépenser, 39\s000\sFCFA sur 70\s000\sFCFA/)).toBeVisible();
+  // Transport, à 95 %, passe devant Alimentation, à 24 %
+  await expect(app.getByRole('button', { name: /du plafond/ }).first()).toHaveAccessibleName(
+    /^Transport, 95\s% du plafond, Reste 1\s000\sFCFA/,
+  );
+
+  await button(app, 'Masquer les montants').click();
+  await expect(button(app, /^Solde total, montant masqué/)).toBeVisible();
+  await app.reload();
+  await expect(button(app, /^BOA Bénin, montant masqué/)).toBeVisible();
+});
+
+test('accueil : un seul bloc en erreur laisse voir les autres', async ({ app, api }) => {
+  api.failing = 'GET /transactions';
+  await app.reload();
+  await expect(text(app, 'Impossible de charger vos opérations.')).toBeVisible();
+  await expect(button(app, /^BOA Bénin, 240\s000\sFCFA/)).toBeVisible();
+
+  api.failing = '';
+  await button(app, 'Réessayer').click();
+  await expect(text(app, 'Marché Dantokpa')).toBeVisible();
+});
+
+test('premiers pas : ajout d’un compte', async ({ app, api }) => {
+  api.accounts = [];
+  api.transactions = [];
+  api.categories = [];
+  await app.reload();
+  await expect(text(app, '0 sur 3')).toBeVisible();
   await button(app, 'Ajouter un compte').click();
   await app.getByLabel('Nom du compte').fill('Caisse');
   await app.getByLabel('Solde actuel (facultatif)').fill('7500');
   await button(app, 'Ajouter ce compte').click();
 
-  await expect(text(app, 'Caisse')).toBeVisible();
+  await expect(button(app, /^Caisse, 7\s500\sFCFA/)).toBeVisible();
+  await expect(text(app, '1 sur 3')).toBeVisible();
   expect(api.accounts.at(-1)).toMatchObject({ libelle: 'Caisse', solde: 7_500 });
 });
 
 test('transactions : mois en cours seulement, recherche sans accents', async ({ app }) => {
-  await openTab(app, 'Transactions');
+  await openTab(app, 'Opérations');
   await expect(button(app, /^Marché Dantokpa/)).toBeVisible();
   await expect(app.getByRole('button', { name: /^Vieille course/ })).toHaveCount(0);
 
@@ -24,7 +56,7 @@ test('transactions : mois en cours seulement, recherche sans accents', async ({ 
 });
 
 test('transaction : saisie, détail, suppression', async ({ app, api }) => {
-  await openTab(app, 'Transactions');
+  await openTab(app, 'Opérations');
   await button(app, 'Ajouter une transaction').click();
   for (const key of ['2', '5', '00']) await app.getByRole('button', { name: key, exact: true }).click();
   await app.getByRole('radio', { name: 'Alimentation' }).filter({ visible: true }).last().click();
@@ -42,9 +74,9 @@ test('transaction : saisie, détail, suppression', async ({ app, api }) => {
 });
 
 test('budget : la suppression annonce les transactions perdues', async ({ app, api }) => {
-  await openTab(app, 'Budget');
+  await openTab(app, 'Budgets');
   await expect(text(app, 'Dépenses budgétées ce mois-ci')).toBeVisible();
-  await button(app, /^Transport, .*95 %/).click();
+  await button(app, /^Transport, .*95\s%/).click();
   await button(app, 'Supprimer la catégorie').click();
   await expect(text(app, 'supprimera aussi 1 transaction')).toBeVisible();
 
@@ -54,7 +86,7 @@ test('budget : la suppression annonce les transactions perdues', async ({ app, a
 });
 
 test('statistiques et alertes', async ({ app, api }) => {
-  await button(app, 'Voir les statistiques').click();
+  await button(app, /^Solde total/).click();
   await expect(text(app, 'Répartition des dépenses')).toBeVisible();
   await button(app, 'Retour').click();
 

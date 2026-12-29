@@ -89,6 +89,8 @@ const createState = () => {
     crashReports: [] as string[],
     /** Pannes à simuler. */
     down: false,
+    /** Une seule route en panne : « GET /transactions ». */
+    failing: '',
     sessionExpired: false,
     chatFails: false,
   };
@@ -119,7 +121,7 @@ export const mockApi = async (page: Page) => {
     const json = (data: object, status = 200) => route.fulfill({ status, json: data });
     const ok = (data: unknown) => json({ success: true, data });
 
-    if (state.down) return json({ message: 'Service indisponible' }, 503);
+    if (state.down || state.failing === key) return json({ message: 'Service indisponible' }, 503);
 
     if (key === 'POST /login') {
       return body.password === PASSWORD

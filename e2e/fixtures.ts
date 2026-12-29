@@ -12,7 +12,8 @@ export const test = base.extend<Fixtures>({
   app: async ({ page, api: _api }, provide) => {
     const crashes: string[] = [];
     page.on('pageerror', (e) => crashes.push(e.message));
-    await page.clock.setFixedTime(NOW);
+    // `install` laisse le temps s'écouler : une horloge figée bloquerait les animations
+    await page.clock.install({ time: NOW });
     await page.goto('/');
     await provide(page);
     expect(crashes, 'erreurs JavaScript dans la page').toEqual([]);
@@ -38,7 +39,7 @@ export const submitLogin = async (page: Page, password = PASSWORD) => {
 export const signIn = async (page: Page) => {
   await button(page, "J'ai déjà un compte").click();
   await submitLogin(page);
-  for (const loaded of ['Bonjour, Awa', 'BOA Bénin', 'Budgets du mois', 'Marché Dantokpa']) {
+  for (const loaded of ['Bonjour, Awa', 'BOA Bénin', 'À surveiller', 'Marché Dantokpa']) {
     await expect(text(page, loaded)).toBeVisible();
   }
   await expect(button(page, 'Alertes, 1 non lue')).toBeVisible();

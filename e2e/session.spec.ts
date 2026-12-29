@@ -1,4 +1,4 @@
-import { button, expect, openTab, signIn, submitLogin, test, text } from './fixtures';
+import { button, expect, signIn, submitLogin, test, text } from './fixtures';
 import { PASSWORD } from './mockApi';
 
 test('inscription : erreurs, puis profil financier, puis tableau de bord', async ({ app, api }) => {
@@ -54,7 +54,7 @@ test("session expirée : retour à l'accueil avec une explication", async ({ app
 
 test('déconnexion : aucun jeton ne reste sur l’appareil', async ({ app }) => {
   await signIn(app);
-  await openTab(app, 'Profil');
+  await button(app, 'Ouvrir mon profil').click();
   await button(app, 'Se déconnecter').click();
   await app.getByRole('alert').getByRole('button', { name: 'Se déconnecter' }).click();
   await expect(text(app, 'Votre argent, enfin sous contrôle.')).toBeVisible();

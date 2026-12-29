@@ -2,7 +2,7 @@ import { button, expect, openTab, signIn, test, text } from './fixtures';
 
 test.beforeEach(async ({ app }) => {
   await signIn(app);
-  await openTab(app, 'Coach IA');
+  await openTab(app, 'Coach');
   await expect(text(app, 'Je suis votre coach financier')).toBeVisible();
 });
 

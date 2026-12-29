@@ -5,10 +5,17 @@ import { Button } from './Button';
 import { type Glyph, Icon } from './Icon';
 import { Txt } from './Txt';
 
-type Props = { icon: Glyph; text: string; action?: string; onAction?: () => void };
+type Props = {
+  icon: Glyph;
+  text: string;
+  action?: string;
+  onAction?: () => void;
+  /** L'action est la seule chose à faire sur l'écran. */
+  primary?: boolean;
+};
 
 /** Bloc sans contenu : ce qui manque, et comment le remplir. */
-export const EmptyState = ({ icon, text, action, onAction }: Props) => {
+export const EmptyState = ({ icon, text, action, onAction, primary = false }: Props) => {
   const { colors } = useTheme();
   return (
     <View style={styles.empty}>
@@ -18,7 +25,9 @@ export const EmptyState = ({ icon, text, action, onAction }: Props) => {
       <Txt color="textSecondary" align="center">
         {text}
       </Txt>
-      {!!action && onAction && <Button label={action} onPress={onAction} variant="outline" small />}
+      {!!action && onAction && (
+        <Button label={action} onPress={onAction} variant={primary ? 'primary' : 'outline'} small />
+      )}
     </View>
   );
 };

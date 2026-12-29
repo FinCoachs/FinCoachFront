@@ -92,11 +92,7 @@ export const OperationsScreen = ({ navigation }: TabProps<'Operations'>) => {
           {`Seules vos ${formatAmount(HISTORY_LIMIT)} dernières opérations sont chargées\u00a0: les totaux plus anciens sont incomplets.`}
         </Note>
       )}
-      {pending && (
-        <Card>
-          <ListSkeleton count={6} />
-        </Card>
-      )}
+      {pending && <ListSkeleton count={6} />}
     </>
   );
 

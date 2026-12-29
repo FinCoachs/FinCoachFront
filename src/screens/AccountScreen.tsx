@@ -173,9 +173,7 @@ export const AccountScreen = ({ navigation, route }: StackProps<'Account'>) => {
         {!operationsCtx.ready && !operationsCtx.error && (
           <>
             <Skeleton height={200} />
-            <Card>
-              <ListSkeleton count={3} />
-            </Card>
+            <ListSkeleton count={3} />
           </>
         )}
         {count > 0 && (

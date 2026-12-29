@@ -4,6 +4,7 @@ import { logError } from './logger';
 
 export const STORAGE_KEYS = {
   THEME: 'theme',
+  HIDE_AMOUNTS: 'hideAmounts',
   CONVERSATION: 'chatConversationId',
   ONBOARDING: 'onboardingPending',
   CATEGORY_COLORS: 'categoryColors',
@@ -41,7 +42,7 @@ export const removeKeys = async (...keys: string[]) => {
 
 export const purgeLegacySms = () => removeKeys(LEGACY_PENDING_SMS);
 
-/** Efface tout ce qui appartient à la session. Le thème est un réglage de l'appareil. */
+/** Efface tout ce qui appartient à la session. Le thème et le masquage des montants sont des réglages de l'appareil. */
 export const clearSessionStorage = () =>
   removeKeys(
     STORAGE_KEYS.CONVERSATION,

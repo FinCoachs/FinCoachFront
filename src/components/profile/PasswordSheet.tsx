@@ -7,6 +7,7 @@ import { Txt } from '../../ui/Txt';
 
 type Props = {
   visible: boolean;
+  title?: string;
   /** Ce qui se passera une fois le mot de passe accepté. */
   text: string;
   action: string;
@@ -19,7 +20,17 @@ type Props = {
 };
 
 /** « Confirmez votre mot de passe », avant un changement sensible. */
-export const PasswordSheet = ({ visible, text, action, saving, error, onType, onSubmit, onClose }: Props) => {
+export const PasswordSheet = ({
+  visible,
+  title = 'Confirmez votre mot de passe',
+  text,
+  action,
+  saving,
+  error,
+  onType,
+  onSubmit,
+  onClose,
+}: Props) => {
   const [password, setPassword] = useState('');
   const [wasVisible, setWasVisible] = useState(visible);
   if (visible !== wasVisible) {
@@ -33,7 +44,7 @@ export const PasswordSheet = ({ visible, text, action, saving, error, onType, on
   return (
     <Sheet
       visible={visible}
-      title="Confirmez votre mot de passe"
+      title={title}
       onClose={onClose}
       footer={<Button label={action} onPress={submit} loading={saving} disabled={!password} />}
     >

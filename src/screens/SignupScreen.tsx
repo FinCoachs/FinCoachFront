@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import { StyleSheet, type TextInput, View } from 'react-native';
 import { LeaveSheet } from '../components/LeaveSheet';
+import { EmailField } from '../components/auth/EmailField';
 import { GoogleSignIn } from '../components/auth/GoogleSignIn';
 import { TermsCheckbox } from '../components/auth/TermsCheckbox';
 import { useGoogleAuth } from '../hooks/useGoogleAuth';
@@ -53,18 +54,11 @@ export const SignupScreen = ({ navigation }: StackProps<'Signup'>) => {
           onSubmitEditing={() => email.current?.focus()}
         />
         <View>
-          <Field
+          <EmailField
             ref={email}
-            label="E-mail"
-            placeholder="nom@exemple.com"
             value={values.email}
-            onChangeText={(text) => patch({ email: text.trim() })}
+            onChange={(text) => patch({ email: text })}
             error={errors.email}
-            keyboardType="email-address"
-            autoCapitalize="none"
-            autoCorrect={false}
-            autoComplete="email"
-            textContentType="emailAddress"
             returnKeyType="next"
             submitBehavior="submit"
             onSubmitEditing={() => password.current?.focus()}

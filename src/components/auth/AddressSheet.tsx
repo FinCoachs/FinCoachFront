@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Button } from '../../ui/Button';
-import { Field } from '../../ui/Field';
 import { Sheet } from '../../ui/Sheet';
+import { EmailField } from './EmailField';
 
 type Props = {
   visible: boolean;
@@ -39,20 +39,13 @@ export const AddressSheet = ({
         </>
       }
     >
-      <Field
-        label="E-mail"
-        placeholder="nom@exemple.com"
+      <EmailField
         value={value}
-        onChangeText={(text) => {
-          setValue(text.trim());
+        onChange={(next) => {
+          setValue(next);
           onType();
         }}
         error={error}
-        keyboardType="email-address"
-        autoCapitalize="none"
-        autoCorrect={false}
-        autoComplete="email"
-        textContentType="emailAddress"
         returnKeyType="send"
         onSubmitEditing={save}
       />

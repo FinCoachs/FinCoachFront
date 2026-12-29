@@ -10,6 +10,8 @@ type Props = Omit<TextInputProps, 'style' | 'editable'> & {
   ref?: Ref<TextInput>;
   label: string;
   error?: string | null;
+  /** Contour rouge, sans texte : la raison est écrite sous un autre champ. */
+  invalid?: boolean;
   help?: string | null;
   /** Unité écrite après la valeur : « FCFA ». */
   suffix?: string;
@@ -27,6 +29,7 @@ const edge = (c: Colors, { error, focused, disabled }: Record<'error' | 'focused
 export const Field = ({
   label,
   error,
+  invalid = false,
   help,
   suffix,
   secret = false,
@@ -38,7 +41,7 @@ export const Field = ({
   const { colors, isDark } = useTheme();
   const [focused, setFocused] = useState(false);
   const [visible, setVisible] = useState(false);
-  const border = edge(colors, { error: !!error, focused, disabled });
+  const border = edge(colors, { error: !!error || invalid, focused, disabled });
 
   return (
     <View style={styles.field}>

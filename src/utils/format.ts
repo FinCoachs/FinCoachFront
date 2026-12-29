@@ -39,3 +39,10 @@ export const maskNumber = (numero: string) => `••••${NBSP}${numero.slice
 export const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 export const plural = (n: number, word: string) => `${group(n)}${NBSP}${word}${n > 1 ? 's' : ''}`;
+
+/** Attente restante : « 45 s », « 4 min 05 s ». */
+export const waitLabel = (seconds: number) => {
+  const rest = seconds % 60;
+  if (seconds < 60) return `${rest}${NBSP}s`;
+  return `${Math.floor(seconds / 60)}${NBSP}min ${String(rest).padStart(2, '0')}${NBSP}s`;
+};

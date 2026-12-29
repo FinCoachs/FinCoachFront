@@ -65,6 +65,12 @@ export const getErrorStatus = (error: unknown) =>
 export const getErrorData = <T>(error: unknown): T | undefined =>
   axios.isAxiosError<T>(error) ? error.response?.data : undefined;
 
+/** Trop d'essais : secondes à attendre, d'après le serveur. */
+export const getRetryDelay = (error: unknown) => {
+  if (!axios.isAxiosError(error) || error.response?.status !== 429) return 0;
+  return Number(error.response.headers['retry-after']) || 60;
+};
+
 /** Route absente du serveur : l'application est plus récente que lui. */
 export const isRouteMissing = (error: unknown) => [404, 405].includes(getErrorStatus(error) ?? 0);
 

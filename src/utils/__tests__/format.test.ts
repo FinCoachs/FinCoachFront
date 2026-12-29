@@ -1,5 +1,13 @@
 import { alertTime, daysInMonth, fullDay, monthLabel, recentDay, shortDay, weekdayLabel } from '../date';
-import { formatAmount, formatAxis, formatMoney, formatPercent, formatSigned, maskNumber } from '../format';
+import {
+  formatAmount,
+  formatAxis,
+  formatMoney,
+  formatPercent,
+  formatSigned,
+  maskNumber,
+  waitLabel,
+} from '../format';
 
 /** Rend visibles les espaces insécables, que l'éditeur confond avec des espaces. */
 const plain = (s: string) => s.replace(/[\u00a0\u202f]/g, ' ');
@@ -57,6 +65,15 @@ describe('dates', () => {
     expect(alertTime(new Date(2026, 11, 14, 18, 10), now)).toBe('Il y a 30 min');
     expect(alertTime(new Date(2026, 11, 14, 15, 40), now)).toBe('Il y a 3 h');
     expect(alertTime(new Date(2026, 11, 11, 9), now)).toBe('11 décembre');
+  });
+
+  test('attente avant un nouvel essai', () => {
+    expect([45, 60, 272, 605].map((s) => plain(waitLabel(s)))).toEqual([
+      '45 s',
+      '1 min 00 s',
+      '4 min 32 s',
+      '10 min 05 s',
+    ]);
   });
 
   test('nombre de jours du mois, année bissextile comprise', () => {

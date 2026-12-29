@@ -46,6 +46,12 @@
       "expo-status-bar",
       "expo-web-browser",
       "expo-secure-store",
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "Déverrouiller FinCoach avec votre visage, à la place du code."
+        }
+      ],
       "expo-notifications",
       "expo-system-ui"
     ],

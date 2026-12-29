@@ -1,4 +1,4 @@
-import type { FinancialProfile } from '../services/resources';
+import type { FinancialProfile } from '../types';
 import type { Glyph } from '../ui/Icon';
 import { formatAmount, formatMoney } from '../utils/format';
 

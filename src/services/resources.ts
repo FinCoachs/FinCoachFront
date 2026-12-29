@@ -3,7 +3,7 @@ import type { AccountType } from '../constants/accounts';
 // Toutes les routes de l'API utilisées par l'application, regroupées par ressource.
 import type { AxiosResponse } from 'axios';
 import type { EntryType, TxType } from '../constants/transactions';
-import type { Id } from '../types';
+import type { FinancialProfile, Id } from '../types';
 import api from './api';
 
 // ── Réponses de l'API ────────────────────────────────────────────────────────
@@ -76,12 +76,6 @@ export type ResetFields = {
   password: string;
   password_confirmation: string;
 };
-export type FinancialProfile = {
-  status: string | null;
-  income: string | null;
-  goal: string | null;
-  household: string | null;
-};
 type AccountPayload = {
   libelle: string;
   numero: string;
@@ -135,9 +129,11 @@ export const authApi = {
     data(api.post<{ token: string }>('/forgot-password/verifier', { email, code })),
   /** Ferme aussi toutes les sessions ouvertes. */
   resetPassword: (fields: ResetFields) => data(api.post('/reset-password', fields)),
-  // Le backend attend une chaîne, pas un objet
-  updateProfile: (profile: FinancialProfile) =>
-    data(api.patch('/user/profil', { profil: JSON.stringify(profile) })),
+  /** Le backend attend une chaîne, pas un objet. Sans aucune réponse, il n'en garde rien. */
+  updateProfile: (profile: FinancialProfile) => {
+    const empty = Object.values(profile).every((answer) => answer === null);
+    return data(api.patch('/user/profil', { profil: empty ? null : JSON.stringify(profile) }));
+  },
   savePushToken: (token: string) => data(api.post('/user/push-token', { token })),
 };
 

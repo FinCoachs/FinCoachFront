@@ -6,9 +6,10 @@ import {
   PROFILE_QUESTIONS,
   type QuestionKey,
 } from '../constants/financialProfile';
+import { useAuth } from '../context/AuthContext';
 import { getErrorMessage } from '../services/api';
 import { logError } from '../services/logger';
-import { type FinancialProfile, authApi } from '../services/resources';
+import type { FinancialProfile } from '../types';
 
 /** Le temps de voir son choix coché avant la question suivante. */
 const ADVANCE_DELAY = 320;
@@ -16,6 +17,7 @@ const LAST = PROFILE_QUESTIONS.length - 1;
 
 /** Questions du profil, une à la fois. Un choix fait avancer tout seul. */
 export const useProfileQuestions = (onDone: () => void) => {
+  const { saveProfile } = useAuth();
   const [{ index, back }, setPosition] = useState({ index: 0, back: false });
   const [answers, setAnswers] = useState(EMPTY_PROFILE);
   const [status, setStatus] = useState('');
@@ -34,7 +36,7 @@ export const useProfileQuestions = (onDone: () => void) => {
     setSaving(true);
     setError('');
     try {
-      await authApi.updateProfile(sent);
+      await saveProfile(sent);
       return true;
     } catch (e) {
       logError('onboarding', e);

@@ -13,7 +13,8 @@ import {
   writeJson,
 } from '../services/storage';
 import { clearToken, getToken, setToken } from '../services/tokenStorage';
-import type { Id, User } from '../types';
+import type { FinancialProfile, Id, User } from '../types';
+import { readProfile } from '../utils/financialProfile';
 import { createStrictContext } from './createStrictContext';
 
 export const AUTH_STATUS = {
@@ -44,6 +45,7 @@ type AuthValue = Session & {
   confirmEmail: (data: ApiUser) => Promise<void>;
   finishOnboarding: () => Promise<void>;
   updateUser: (data: ApiUser) => void;
+  saveProfile: (profile: FinancialProfile) => Promise<void>;
 };
 
 const [AuthContextProvider, useAuthValue] = createStrictContext<AuthValue>('useAuth');
@@ -53,7 +55,7 @@ const toUser = (data: ApiUser): User => ({
   email: data.email || '',
   fullName: data.name || '',
   photo: data.avatar?.startsWith('https://') ? data.avatar : null,
-  hasProfile: Boolean(data.profil),
+  profile: readProfile(data.profil),
   // Le serveur actuel ne vérifie pas les adresses et n'envoie pas ce champ
   emailVerified: data.email_verifie !== false,
   canVerifyEmail: data.email_verifie !== undefined,
@@ -145,6 +147,11 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     setSession((prev) => ({ ...prev, user: toUser(data) }));
   }, []);
 
+  const saveProfile = useCallback(async (profile: FinancialProfile) => {
+    await authApi.updateProfile(profile);
+    setSession((prev) => ({ ...prev, user: prev.user && { ...prev.user, profile } }));
+  }, []);
+
   const value = useMemo(() => {
     const firstName = session.user?.fullName.trim().split(/\s+/)[0] ?? '';
     return {
@@ -157,8 +164,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       confirmEmail,
       finishOnboarding,
       updateUser,
+      saveProfile,
     };
-  }, [session, restore, signIn, signOut, confirmEmail, finishOnboarding, updateUser]);
+  }, [session, restore, signIn, signOut, confirmEmail, finishOnboarding, updateUser, saveProfile]);
 
   return <AuthContextProvider value={value}>{children}</AuthContextProvider>;
 };

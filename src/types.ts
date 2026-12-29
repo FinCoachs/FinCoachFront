@@ -10,13 +10,22 @@ export type Id = string;
 
 export type IconName = ComponentProps<typeof Ionicons>['name'];
 
+/** Réponse à chaque question, ou `null` si elle a été passée. */
+export type FinancialProfile = {
+  status: string | null;
+  income: string | null;
+  goal: string | null;
+  household: string | null;
+};
+
 export type User = {
   id: Id;
   email: string;
   fullName: string;
   /** Photo du compte Google. */
   photo: string | null;
-  hasProfile: boolean;
+  /** Réponses aux questions facultatives, transmises au coach. */
+  profile: FinancialProfile;
   emailVerified: boolean;
   /** Le serveur sait envoyer un code à une adresse. */
   canVerifyEmail: boolean;

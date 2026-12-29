@@ -10,10 +10,12 @@ type Props = {
   onChange: (month: Date) => void;
   /** Premier mois disponible ; sans limite s'il est absent. */
   first?: Date;
+  /** Permet de dépasser le mois en cours. */
+  future?: boolean;
 };
 
 /** Mois précédent et suivant, jusqu'au mois en cours. */
-export const MonthPicker = ({ month, onChange, first }: Props) => (
+export const MonthPicker = ({ month, onChange, first, future = false }: Props) => (
   <View style={styles.row}>
     <IconButton
       icon="chevron-back"
@@ -28,7 +30,7 @@ export const MonthPicker = ({ month, onChange, first }: Props) => (
       icon="chevron-forward"
       label="Mois suivant"
       onPress={() => onChange(startOfMonth(month, 1))}
-      disabled={month >= startOfMonth(new Date())}
+      disabled={!future && month >= startOfMonth(new Date())}
     />
   </View>
 );

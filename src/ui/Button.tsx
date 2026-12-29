@@ -1,4 +1,4 @@
-import { ActivityIndicator, StyleSheet } from 'react-native';
+import { ActivityIndicator, Image, type ImageSourcePropType, StyleSheet } from 'react-native';
 import { type ColorName, type Colors, RADIUS } from '../constants/theme';
 import { useTheme } from '../context/ThemeContext';
 import { type Glyph, Icon } from './Icon';
@@ -14,6 +14,8 @@ type Props = {
   /** 48 de haut au lieu de 52. */
   small?: boolean;
   icon?: Glyph;
+  /** Logo d'un service, à la place de l'icône. */
+  image?: ImageSourcePropType;
   loading?: boolean;
   disabled?: boolean;
   accessibilityHint?: string;
@@ -40,6 +42,7 @@ export const Button = ({
   variant = 'primary',
   small = false,
   icon,
+  image,
   loading = false,
   disabled = false,
   accessibilityHint,
@@ -57,6 +60,7 @@ export const Button = ({
     >
       {loading && <ActivityIndicator size="small" color={colors[ink]} />}
       {icon && !loading && <Icon name={icon} size={20} color={ink} />}
+      {image && !loading && <Image source={image} style={styles.image} accessible={false} />}
       <Txt type="bodyStrong" color={ink} align="center" style={styles.label}>
         {label}
       </Txt>
@@ -74,5 +78,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     borderRadius: RADIUS.field,
   },
+  image: { width: 20, height: 20, resizeMode: 'contain' },
   label: { flexShrink: 1 },
 });

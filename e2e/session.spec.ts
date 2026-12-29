@@ -1,5 +1,5 @@
 import { button, expect, signIn, submitLogin, test, text } from './fixtures';
-import { PASSWORD } from './mockApi';
+import { CODE, PASSWORD } from './mockApi';
 
 test('inscription : erreurs, puis profil financier, puis tableau de bord', async ({ app, api }) => {
   await button(app, 'Créer un compte').click();
@@ -35,6 +35,36 @@ test('inscription : adresse déjà prise, puis sortie confirmée', async ({ app,
   await expect(text(app, 'Quitter l’inscription ?')).toBeVisible();
   await app.getByRole('button', { name: 'Quitter', exact: true }).click();
   await expect(text(app, 'Votre argent, enfin sous contrôle.')).toBeVisible();
+});
+
+test('adresse à vérifier : code faux, renvoi, correction, puis profil', async ({ app, api }) => {
+  api.asksEmailCode = true;
+  await button(app, 'Créer un compte').click();
+  await app.getByLabel('Nom complet').fill('Awa Test');
+  await app.getByLabel('E-mail').fill('awa@test.dev');
+  await app.getByLabel('Mot de passe', { exact: true }).fill(PASSWORD);
+  await button(app, 'Créer mon compte').click();
+  await expect(text(app, 'Vérifiez votre e-mail')).toBeVisible();
+
+  const code = app.getByLabel('Code à 6 chiffres');
+  await code.fill('111111');
+  await expect(text(app, /Il reste 2.essais/)).toBeVisible();
+  await expect(app.getByRole('button', { name: 'Renvoyer le code' })).toHaveCount(0);
+  await app.clock.fastForward(61_000);
+  await button(app, 'Renvoyer le code').click();
+  await expect(text(app, 'Code renvoyé.')).toBeVisible();
+
+  await button(app, 'Modifier l’adresse').click();
+  await app.getByLabel('E-mail').fill('awa.test@test.dev');
+  await button(app, 'Envoyer un nouveau code').click();
+  await expect(text(app, 'awa.test@test.dev')).toBeVisible();
+  expect(api.codesSent).toBe(2);
+
+  // Fermer l'application ne fait pas sauter l'étape
+  await app.reload();
+  await code.fill(CODE);
+  await expect(text(app, 'Adresse vérifiée')).toBeVisible();
+  await expect(text(app, 'Votre profil financier')).toBeVisible();
 });
 
 test('connexion : refus, puis succès conservé au rechargement', async ({ app }) => {

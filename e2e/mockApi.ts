@@ -10,6 +10,8 @@ import type {
 } from '../src/services/resources';
 
 export const PASSWORD = 'motdepasse';
+/** Code reçu par e-mail. */
+export const CODE = '482915';
 /** Horloge du navigateur : les écrans dépendent du mois en cours. */
 export const NOW = new Date('2026-06-15T10:00:00+01:00');
 const TOKEN = 'jeton-de-test';
@@ -96,6 +98,10 @@ const createState = () => {
     sessionExpired: false,
     chatFails: false,
     emailTaken: false,
+    /** Serveur qui vérifie les adresses avec un code. */
+    asksEmailCode: false,
+    codeTries: 3,
+    codesSent: 0,
   };
 };
 
@@ -136,6 +142,7 @@ export const mockApi = async (page: Page) => {
         return json({ message: 'Adresse déjà utilisée', errors: { email: ['Adresse déjà utilisée'] } }, 422);
       }
       state.user = { ...state.user, name: body.name, email: body.email, profil: null };
+      if (state.asksEmailCode) state.user.email_verifie = false;
       return json({ token: TOKEN, user: state.user }, 201);
     }
     if (state.sessionExpired || request.headers().authorization !== `Bearer ${TOKEN}`) {
@@ -185,6 +192,21 @@ export const mockApi = async (page: Page) => {
 
     switch (key) {
       case 'GET /user':
+        return ok(state.user);
+      case 'PATCH /user':
+        Object.assign(state.user, body);
+        return ok(state.user);
+      case 'POST /user/email/code':
+        state.codesSent += 1;
+        state.codeTries = 3;
+        return json({ success: true });
+      case 'POST /user/email/verifier':
+        if (body.code !== CODE) {
+          state.codeTries -= 1;
+          const refusal = { errors: { code: ['Code incorrect.'] }, essais_restants: state.codeTries };
+          return json({ message: 'Code incorrect.', ...refusal }, 422);
+        }
+        state.user.email_verifie = true;
         return ok(state.user);
       case 'PATCH /user/profil':
         return json({ success: true });

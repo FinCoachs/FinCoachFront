@@ -22,6 +22,7 @@ import {
   SignupScreen,
   SmsImportScreen,
   StartupScreen,
+  VerifyEmailScreen,
   WelcomeScreen,
 } from '../screens';
 import { MainTabs } from './MainTabs';
@@ -84,6 +85,7 @@ const SIGNED_IN_SCREENS = (
 // d'atteindre un écran connecté sans jeton valide, ou l'inverse.
 const SCREENS: Partial<Record<AuthStatus, ReactElement>> = {
   [AUTH_STATUS.SIGNED_OUT]: SIGNED_OUT_SCREENS,
+  [AUTH_STATUS.UNVERIFIED]: <Stack.Screen name="VerifyEmail" component={VerifyEmailScreen} />,
   [AUTH_STATUS.ONBOARDING]: <Stack.Screen name="ProfileSetup" component={ProfileSetupScreen} />,
   [AUTH_STATUS.SIGNED_IN]: SIGNED_IN_SCREENS,
 };

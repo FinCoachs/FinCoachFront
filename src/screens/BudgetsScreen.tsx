@@ -6,7 +6,8 @@ import { BudgetSummary, BudgetSummarySkeleton } from '../components/budgets/Budg
 import { CategoryRow } from '../components/budgets/CategoryRow';
 import { useCategories } from '../context/CategoriesContext';
 import { useBudgets } from '../hooks/useBudgets';
-import type { Category } from '../types';
+import type { TabProps } from '../navigation/types';
+import type { Category, Id } from '../types';
 import { Banner } from '../ui/Banner';
 import { BudgetRow } from '../ui/BudgetRow';
 import { Button } from '../ui/Button';
@@ -17,11 +18,12 @@ import { MonthPicker } from '../ui/MonthPicker';
 import { Body, Screen, Section } from '../ui/Screen';
 import { ListSkeleton } from '../ui/Skeleton';
 
-export const BudgetsScreen = () => {
+export const BudgetsScreen = ({ navigation }: TabProps<'Budgets'>) => {
   const { addCategory } = useCategories();
   const { month, setMonth, current, budgets, unlimited, income, ...list } = useBudgets();
   const [sheet, setSheet] = useState<'create' | Category | null>(null); // ou la catégorie à modifier
   const closeSheet = () => setSheet(null);
+  const open = (id: Id) => navigation.navigate('Category', { id });
 
   return (
     <Screen tab>
@@ -56,7 +58,7 @@ export const BudgetsScreen = () => {
                     budget={budget}
                     detailed
                     current={current}
-                    onPress={() => setSheet(budget)}
+                    onPress={() => open(budget.id)}
                   />
                 ))}
               </Rows>
@@ -72,7 +74,7 @@ export const BudgetsScreen = () => {
                     key={category.id}
                     category={category}
                     total={total}
-                    onPress={() => setSheet(category)}
+                    onPress={() => open(category.id)}
                     onSetLimit={current ? () => setSheet(category) : undefined}
                   />
                 ))}
@@ -89,7 +91,7 @@ export const BudgetsScreen = () => {
                     key={category.id}
                     category={category}
                     total={total}
-                    onPress={() => setSheet(category)}
+                    onPress={() => open(category.id)}
                   />
                 ))}
               </Rows>

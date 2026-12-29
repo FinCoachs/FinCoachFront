@@ -298,10 +298,22 @@ test('budgets : mois passé en lecture seule, plafond fixé', async ({ app, api 
   expect(api.categories.at(-1)).toMatchObject({ libelle: 'Loisirs', plafond: 25_000 });
 });
 
+test('détail d’une catégorie : reste, mois précédents, saisie préremplie', async ({ app }) => {
+  await openTab(app, 'Budgets');
+  await button(app, /^Transport, .*95\s%/).click();
+  await expect(text(app, 'Reste')).toBeVisible();
+  await expect(app.getByRole('img', { name: /juin 19.000.*plafond 20.000/i })).toBeVisible();
+  await expect(button(app, /^Zem du mois/)).toBeVisible();
+
+  await button(app, 'Ajouter une dépense').click();
+  await expect(app.getByRole('button', { name: 'Transport', exact: true, pressed: true })).toBeVisible();
+});
+
 test('budget : la suppression annonce les opérations perdues', async ({ app, api }) => {
   await openTab(app, 'Budgets');
   await expect(text(app, 'Avec plafond')).toBeVisible();
   await button(app, /^Transport, .*95\s%/).click();
+  await button(app, 'Modifier la catégorie').click();
   await button(app, 'Supprimer la catégorie').click();
   await expect(text(app, 'supprimera aussi 1 opération')).toBeVisible();
 

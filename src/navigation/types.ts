@@ -30,6 +30,7 @@ export type RootStackParamList = {
   Accounts: undefined;
   Account: { id: Id };
   AccountForm: AccountFormParams | undefined;
+  Category: { id: Id };
   Operation: { id: Id };
   OperationForm: OperationFormParams | undefined;
   Transfer: TransferParams | undefined;

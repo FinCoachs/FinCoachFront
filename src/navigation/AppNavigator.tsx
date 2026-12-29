@@ -13,6 +13,7 @@ import {
   OperationScreen,
   TransferScreen,
   AlertsScreen,
+  CategoryScreen,
   LoginScreen,
   ProfileScreen,
   ProfileSetupScreen,
@@ -58,6 +59,7 @@ const SIGNED_IN_SCREENS = (
     <Stack.Screen name="Main" component={MainTabs} />
     <Stack.Screen name="Accounts" component={AccountsScreen} />
     <Stack.Screen name="Account" component={AccountScreen} />
+    <Stack.Screen name="Category" component={CategoryScreen} />
     <Stack.Screen name="Operation" component={OperationScreen} />
     <Stack.Screen
       name="AccountForm"

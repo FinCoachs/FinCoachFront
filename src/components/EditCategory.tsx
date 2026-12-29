@@ -10,7 +10,15 @@ import { Button } from './Button';
 import { CategoryForm } from './CategoryForm';
 import { ConfirmBox } from './Feedback';
 
-export const EditCategory = ({ category, onDone }: { category: Category; onDone: () => void }) => {
+type Props = {
+  category: Category;
+  onDone: () => void;
+  /** Appelé juste avant la suppression, puis après. */
+  onDelete?: () => void;
+  onDeleted?: () => void;
+};
+
+export const EditCategory = ({ category, onDone, onDelete, onDeleted = onDone }: Props) => {
   const { updateCategory, deleteCategory } = useCategories();
   const { transactions, reload: reloadTransactions } = useTransactions();
   const { reload: reloadAccounts } = useAccounts();
@@ -23,11 +31,12 @@ export const EditCategory = ({ category, onDone }: { category: Category; onDone:
     setDeleting(true);
     setError('');
     try {
+      onDelete?.();
       await deleteCategory(category.id);
       // Le serveur supprime aussi les transactions de la catégorie
       reloadTransactions({ force: true });
       reloadAccounts({ force: true });
-      onDone();
+      onDeleted();
     } catch (e) {
       logError('categories', e);
       setError(getErrorMessage(e, 'Impossible de supprimer cette catégorie.'));

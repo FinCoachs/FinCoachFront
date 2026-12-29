@@ -9,6 +9,7 @@ import { RemainingCard, RemainingSkeleton } from '../components/dashboard/Remain
 import { GUTTER, RADIUS } from '../constants/theme';
 import { useDashboard } from '../hooks/useDashboard';
 import type { TabProps } from '../navigation/types';
+import type { Id } from '../types';
 import { AccountCard } from '../ui/AccountCard';
 import { Banner } from '../ui/Banner';
 import { BudgetRow } from '../ui/BudgetRow';
@@ -39,6 +40,8 @@ export const DashboardScreen = ({ navigation }: TabProps<'Home'>) => {
 
   const openAccounts = () => navigation.navigate('Accounts');
   const openBudgets = () => navigation.navigate('Budgets');
+  const { advice } = home;
+  const openCategory = (id: Id) => navigation.navigate('Category', { id });
   const openOperations = () => navigation.navigate('Operations');
   const addOperation = () => navigation.navigate('OperationForm');
 
@@ -96,7 +99,7 @@ export const DashboardScreen = ({ navigation }: TabProps<'Home'>) => {
             <Card>
               <Rows>
                 {home.watched.map((budget) => (
-                  <BudgetRow key={budget.id} budget={budget} onPress={openBudgets} />
+                  <BudgetRow key={budget.id} budget={budget} onPress={() => openCategory(budget.id)} />
                 ))}
               </Rows>
             </Card>
@@ -149,9 +152,9 @@ export const DashboardScreen = ({ navigation }: TabProps<'Home'>) => {
           )}
         </Section>
 
-        {home.advice && (
+        {advice && (
           <Section title="Conseil">
-            <AdviceCard budget={home.advice} onPress={openBudgets} />
+            <AdviceCard budget={advice} onPress={() => openCategory(advice.id)} />
           </Section>
         )}
 

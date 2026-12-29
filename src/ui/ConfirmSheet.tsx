@@ -13,6 +13,10 @@ type Props = {
   onKeep: () => void;
   confirm: string;
   onConfirm: () => void;
+  /** Voile ou touche retour, quand `onKeep` fait autre chose que fermer. */
+  onDismiss?: () => void;
+  /** Action réversible : elle passe en premier, en couleur principale. */
+  gentle?: boolean;
   /** Met en avant l'action qui ne change rien : « Continuer la saisie ». */
   keepFirst?: boolean;
   busy?: boolean;
@@ -29,12 +33,14 @@ export const ConfirmSheet = ({
   onKeep,
   confirm,
   onConfirm,
+  onDismiss = onKeep,
+  gentle = false,
   keepFirst = false,
   busy = false,
   error,
   children,
 }: Props) => (
-  <Sheet visible={visible} title={title} onClose={onKeep} closable={false}>
+  <Sheet visible={visible} title={title} onClose={onDismiss} closable={false}>
     {!!text && <Txt color="textSecondary">{text}</Txt>}
     {children}
     {!!error && (
@@ -43,8 +49,9 @@ export const ConfirmSheet = ({
       </Txt>
     )}
     <View style={styles.buttons}>
+      {gentle && <Button label={confirm} onPress={onConfirm} loading={busy} />}
       <Button label={keep} variant={keepFirst ? 'primary' : 'outline'} onPress={onKeep} disabled={busy} />
-      <Button label={confirm} variant="danger" onPress={onConfirm} loading={busy} />
+      {!gentle && <Button label={confirm} variant="danger" onPress={onConfirm} loading={busy} />}
     </View>
   </Sheet>
 );

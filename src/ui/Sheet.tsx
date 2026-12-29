@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useState } from 'react';
+import { type ReactNode, useEffect, useId, useState, useSyncExternalStore } from 'react';
 import {
   Animated,
   Easing,
@@ -34,7 +34,22 @@ type Props = {
 const EASE_IN = Easing.bezier(0.2, 0.8, 0.2, 1);
 const EASE_OUT = Easing.bezier(0.4, 0, 1, 1);
 
-/** Panneau qui monte du bas, sur un voile. */
+// iOS n'ouvre pas une fenêtre tant qu'une autre est encore là : un panneau qui en
+// remplace un autre attend que le premier soit redescendu.
+let current: string | null = null;
+const listeners = new Set<() => void>();
+const setCurrent = (owner: string | null) => {
+  current = owner;
+  listeners.forEach((listener) => listener());
+};
+const subscribe = (listener: () => void) => {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+};
+
+/** Panneau qui monte du bas, sur un voile. Un seul est affiché à la fois. */
 export const Sheet = ({
   visible,
   title,
@@ -50,10 +65,19 @@ export const Sheet = ({
   const reduceMotion = useReduceMotion();
   const [progress] = useState(() => new Animated.Value(0));
   // Reste monté le temps de redescendre
-  const [mounted, setMounted] = useState(visible);
-  if (visible && !mounted) setMounted(true);
+  const [mounted, setMounted] = useState(false);
+  const owner = useId();
+  const free = useSyncExternalStore(subscribe, () => current === null || current === owner);
+  if (visible && free && !mounted) setMounted(true);
 
   useEffect(() => {
+    if (!mounted) return;
+    setCurrent(owner);
+    return () => setCurrent(null);
+  }, [mounted, owner]);
+
+  useEffect(() => {
+    if (!mounted) return;
     const animation = Animated.timing(progress, {
       toValue: visible ? 1 : 0,
       duration: reduceMotion ? 0 : DURATION.move,
@@ -64,7 +88,7 @@ export const Sheet = ({
       if (finished && !visible) setMounted(false);
     });
     return () => animation.stop();
-  }, [visible, reduceMotion, progress]);
+  }, [visible, mounted, reduceMotion, progress]);
 
   if (!mounted) return null;
 

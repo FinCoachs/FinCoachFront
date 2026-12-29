@@ -1,5 +1,9 @@
+import type { Page } from '@playwright/test';
 import { button, expect, signIn, submitLogin, test, text } from './fixtures';
 import { CODE, PASSWORD } from './mockApi';
+
+/** Nom exact : « Tout passer » contient aussi « passer ». */
+const skip = (app: Page) => app.getByRole('button', { name: 'Passer', exact: true }).click();
 
 test('inscription : erreurs, puis premiers pas, puis tableau de bord', async ({ app, api }) => {
   await button(app, 'Créer un compte').click();
@@ -20,7 +24,7 @@ test('inscription : erreurs, puis premiers pas, puis tableau de bord', async ({ 
   await expect(text(app, 'Objectif principal')).toBeVisible();
   await button(app, 'Retour').click();
   await expect(text(app, 'Revenu mensuel')).toBeVisible();
-  await button(app, 'Passer').click();
+  await skip(app);
   await app.getByRole('radio', { name: 'Épargner' }).click();
   await app.getByRole('radio', { name: 'Avec enfants' }).click();
 

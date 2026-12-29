@@ -16,6 +16,7 @@ import { DURATION, GUTTER, RADIUS } from '../constants/theme';
 import { useTheme } from '../context/ThemeContext';
 import { useReduceMotion } from '../hooks/useReduceMotion';
 import { IconButton } from './IconButton';
+import { useCovered } from './covered';
 import { Txt } from './Txt';
 
 type Props = {
@@ -63,6 +64,7 @@ export const Sheet = ({
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
   const reduceMotion = useReduceMotion();
+  const covered = useCovered();
   const [progress] = useState(() => new Animated.Value(0));
   // Reste monté le temps de redescendre
   const [mounted, setMounted] = useState(false);
@@ -71,10 +73,11 @@ export const Sheet = ({
   if (visible && free && !mounted) setMounted(true);
 
   useEffect(() => {
-    if (!mounted) return;
+    // Caché, il laisse la place aux panneaux de l'écran de déverrouillage
+    if (!mounted || covered) return;
     setCurrent(owner);
     return () => setCurrent(null);
-  }, [mounted, owner]);
+  }, [mounted, covered, owner]);
 
   useEffect(() => {
     if (!mounted) return;
@@ -96,7 +99,7 @@ export const Sheet = ({
   const bottom = Math.max(insets.bottom, 16) + (footer ? 0 : 8);
 
   return (
-    <Modal visible transparent animationType="none" onRequestClose={onClose} statusBarTranslucent>
+    <Modal visible={!covered} transparent animationType="none" onRequestClose={onClose} statusBarTranslucent>
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         style={styles.wrap}

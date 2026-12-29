@@ -56,8 +56,8 @@ test('transactions : mois en cours seulement, recherche sans accents', async ({ 
 });
 
 test('transaction : saisie, détail, suppression', async ({ app, api }) => {
-  await openTab(app, 'Opérations');
-  await button(app, 'Ajouter une transaction').click();
+  await button(app, 'Ajouter').click();
+  await button(app, 'Dépense').click();
   for (const key of ['2', '5', '00']) await app.getByRole('button', { name: key, exact: true }).click();
   await app.getByRole('radio', { name: 'Alimentation' }).filter({ visible: true }).last().click();
   await app.getByLabel('Description (facultatif)').fill('Pain');
@@ -71,6 +71,16 @@ test('transaction : saisie, détail, suppression', async ({ app, api }) => {
   await app.getByRole('button', { name: 'Supprimer', exact: true }).click();
   await expect(app.getByRole('button', { name: /^Pain/ })).toHaveCount(0);
   expect(api.transactions.some((t) => t.description === 'Pain')).toBe(false);
+});
+
+test('panneau « Ajouter » : sans compte, il propose d’en créer un', async ({ app, api }) => {
+  api.accounts = [];
+  await app.reload();
+  await expect(text(app, 'Aucun compte.')).toBeVisible();
+  await button(app, 'Ajouter').click();
+  await expect(app.getByRole('button', { name: 'Dépense' })).toHaveCount(0);
+  await app.getByRole('button', { name: 'Ajouter un compte' }).last().click();
+  await expect(app.getByLabel('Nom du compte')).toBeVisible();
 });
 
 test('budget : la suppression annonce les transactions perdues', async ({ app, api }) => {

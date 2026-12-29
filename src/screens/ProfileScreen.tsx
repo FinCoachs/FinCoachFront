@@ -25,7 +25,7 @@ import { PasswordForm } from '../components/profile/PasswordForm';
 import { BORDER_RADIUS, SPACING } from '../constants/theme';
 import { useAuth, useUser } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
-import type { TabProps } from '../navigation/types';
+import type { StackProps } from '../navigation/types';
 import { createThemedStyles } from '../utils/themedStyles';
 
 type Panel = 'edit' | 'password' | 'logout';
@@ -43,7 +43,7 @@ const Card = ({ title, children }: { title: string; children: ReactNode }) => {
   );
 };
 
-export const ProfileScreen = ({ navigation }: TabProps<'Profile'>) => {
+export const ProfileScreen = ({ navigation }: StackProps<'Profile'>) => {
   const { colors, isDark, toggleTheme } = useTheme();
   const { initial, signOut } = useAuth();
   const user = useUser();
@@ -54,7 +54,7 @@ export const ProfileScreen = ({ navigation }: TabProps<'Profile'>) => {
 
   return (
     <Screen>
-      <AppHeader title="Profil">
+      <AppHeader title="Profil" onBack={navigation.goBack}>
         <AlertsButton navigation={navigation} />
       </AppHeader>
 

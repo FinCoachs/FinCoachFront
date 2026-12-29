@@ -1,58 +1,24 @@
-import {
-  type MaterialTopTabBarProps,
-  createMaterialTopTabNavigator,
-} from '@react-navigation/material-top-tabs';
-import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
-import { BudgetScreen, CoachIAScreen, DashboardScreen, ProfileScreen, TransactionsScreen } from '../screens';
+import { type BottomTabBarProps, createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { BudgetScreen, CoachIAScreen, DashboardScreen, TransactionsScreen } from '../screens';
 import { TabBar } from './TabBar';
-import type { TabParamList } from './types';
+import type { StackProps, TabParamList } from './types';
 
-const Tab = createMaterialTopTabNavigator<TabParamList>();
+const Tab = createBottomTabNavigator<TabParamList>();
 
-type TabIconProps = { focused: boolean; color: string };
-
-const tabIcon = (name: 'home' | 'swap-horizontal' | 'wallet' | 'person') =>
-  function TabIcon({ focused, color }: TabIconProps) {
-    return <Ionicons name={focused ? name : `${name}-outline`} size={22} color={color} />;
-  };
-
-const CoachIcon = ({ focused, color }: TabIconProps) => (
-  <MaterialCommunityIcons name={focused ? 'robot' : 'robot-outline'} size={22} color={color} />
-);
-
-const renderTabBar = (props: MaterialTopTabBarProps) => <TabBar {...props} />;
-
-export const MainTabs = () => (
-  <Tab.Navigator
-    tabBarPosition="bottom"
-    backBehavior="history"
-    tabBar={renderTabBar}
-    screenOptions={{ lazy: true }}
-  >
-    <Tab.Screen
-      name="Dashboard"
-      component={DashboardScreen}
-      options={{ title: 'Accueil', tabBarIcon: tabIcon('home') }}
-    />
-    <Tab.Screen
-      name="Transactions"
-      component={TransactionsScreen}
-      options={{ title: 'Transactions', tabBarIcon: tabIcon('swap-horizontal') }}
-    />
-    <Tab.Screen
-      name="Budget"
-      component={BudgetScreen}
-      options={{ title: 'Budget', tabBarIcon: tabIcon('wallet') }}
-    />
-    <Tab.Screen
-      name="Coach"
-      component={CoachIAScreen}
-      options={{ title: 'Coach IA', tabBarIcon: CoachIcon }}
-    />
-    <Tab.Screen
-      name="Profile"
-      component={ProfileScreen}
-      options={{ title: 'Profil', tabBarIcon: tabIcon('person') }}
-    />
-  </Tab.Navigator>
-);
+export const MainTabs = ({ navigation }: StackProps<'Main'>) => {
+  const renderTabBar = (props: BottomTabBarProps) => (
+    <TabBar {...props} onAdd={() => navigation.navigate('AddTransaction')} />
+  );
+  return (
+    <Tab.Navigator
+      backBehavior="history"
+      tabBar={renderTabBar}
+      screenOptions={{ headerShown: false, animation: 'fade' }}
+    >
+      <Tab.Screen name="Home" component={DashboardScreen} />
+      <Tab.Screen name="Operations" component={TransactionsScreen} />
+      <Tab.Screen name="Budgets" component={BudgetScreen} />
+      <Tab.Screen name="Coach" component={CoachIAScreen} />
+    </Tab.Navigator>
+  );
+};

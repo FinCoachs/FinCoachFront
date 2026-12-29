@@ -1,5 +1,5 @@
-import type { MaterialTopTabScreenProps } from '@react-navigation/material-top-tabs';
-import type { CompositeScreenProps } from '@react-navigation/native';
+import type { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
+import type { CompositeScreenProps, NavigatorScreenParams } from '@react-navigation/native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 
 export type RootStackParamList = {
@@ -7,7 +7,8 @@ export type RootStackParamList = {
   Signup: undefined;
   Login: undefined;
   ProfileSetup: undefined;
-  Main: undefined;
+  Main: NavigatorScreenParams<TabParamList> | undefined;
+  Profile: undefined;
   AddTransaction: undefined;
   SmsImport: undefined;
   Recommandations: undefined;
@@ -16,17 +17,16 @@ export type RootStackParamList = {
 };
 
 export type TabParamList = {
-  Dashboard: undefined;
-  Transactions: undefined;
-  Budget: undefined;
+  Home: undefined;
+  Operations: undefined;
+  Budgets: undefined;
   Coach: undefined;
-  Profile: undefined;
 };
 
 export type StackProps<T extends keyof RootStackParamList> = NativeStackScreenProps<RootStackParamList, T>;
 
 /** Props d'un onglet, qui peut aussi ouvrir les écrans de la pile. */
 export type TabProps<T extends keyof TabParamList> = CompositeScreenProps<
-  MaterialTopTabScreenProps<TabParamList, T>,
+  BottomTabScreenProps<TabParamList, T>,
   NativeStackScreenProps<RootStackParamList, 'Main'>
 >;

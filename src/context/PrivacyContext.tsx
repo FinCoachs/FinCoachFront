@@ -32,6 +32,8 @@ export const useMoney = () => {
   return useMemo(
     () => ({
       money: (n: number) => (hidden ? HIDDEN_AMOUNT : formatMoney(n)),
+      /** Pour un lecteur d'écran. */
+      spoken: (n: number) => (hidden ? 'montant masqué' : formatMoney(n)),
       /** Sans « FCFA », pour « 32 500 sur 50 000 FCFA ». */
       amount: (n: number) => (hidden ? HIDDEN_AMOUNT : formatAmount(n)),
     }),

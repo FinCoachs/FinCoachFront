@@ -95,6 +95,7 @@ const createState = () => {
     oldServer: false,
     sessionExpired: false,
     chatFails: false,
+    emailTaken: false,
   };
 };
 
@@ -131,6 +132,9 @@ export const mockApi = async (page: Page) => {
         : json({ message: 'Identifiants incorrects.', errors: { email: ['Identifiants incorrects.'] } }, 422);
     }
     if (key === 'POST /register') {
+      if (state.emailTaken) {
+        return json({ message: 'Adresse déjà utilisée', errors: { email: ['Adresse déjà utilisée'] } }, 422);
+      }
       state.user = { ...state.user, name: body.name, email: body.email, profil: null };
       return json({ token: TOKEN, user: state.user }, 201);
     }

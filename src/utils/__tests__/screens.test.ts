@@ -109,7 +109,6 @@ describe('formulaires', () => {
     fullName: 'Awa',
     email: 'a@b.co',
     password: 'motdepasse',
-    confirmation: 'motdepasse',
     acceptTerms: false,
   };
   test('connexion', () => {
@@ -119,8 +118,10 @@ describe('formulaires', () => {
   test('inscription', () => {
     expect(validateSignup(valid, { termsRequired: false })).toEqual({});
     expect(Object.keys(validateSignup(valid, { termsRequired: true }))).toEqual(['acceptTerms']);
+    const short = validateSignup({ ...valid, password: 'dantokp' }, { termsRequired: false });
+    expect(short.password).toBe('Il manque 1\u00a0caractère\u00a0: 8 au moins.');
     expect(
-      Object.keys(validateSignup({ ...valid, confirmation: 'autre' }, { termsRequired: false })),
-    ).toEqual(['confirmation']);
+      Object.keys(validateSignup({ ...valid, fullName: ' ', email: 'a@b.c' }, { termsRequired: false })),
+    ).toEqual(['fullName', 'email']);
   });
 });

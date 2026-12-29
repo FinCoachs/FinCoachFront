@@ -3,14 +3,13 @@ import { PASSWORD } from './mockApi';
 
 test('inscription : erreurs, puis profil financier, puis tableau de bord', async ({ app, api }) => {
   await button(app, 'Créer un compte').click();
-  await button(app, 'Continuer').click();
-  await expect(text(app, 'Le nom complet est requis')).toBeVisible();
+  await button(app, 'Créer mon compte').click();
+  await expect(text(app, 'Indiquez votre nom complet.')).toBeVisible();
 
   await app.getByLabel('Nom complet').fill('Awa Test');
   await app.getByLabel('E-mail').fill('awa@test.dev');
   await app.getByLabel('Mot de passe', { exact: true }).fill(PASSWORD);
-  await app.getByLabel('Confirmer le mot de passe').fill(PASSWORD);
-  await button(app, 'Continuer').click();
+  await button(app, 'Créer mon compte').click();
 
   await expect(text(app, 'Votre profil financier')).toBeVisible();
   for (const answer of ['Salarié', '50 000 – 150 000 FCFA', 'Suivre mes dépenses', 'Seul(e)']) {
@@ -21,6 +20,21 @@ test('inscription : erreurs, puis profil financier, puis tableau de bord', async
 
   await expect(text(app, 'Bonjour, Awa')).toBeVisible();
   expect(api.accounts.map((a) => a.libelle)).toContain('Espèces');
+});
+
+test('inscription : adresse déjà prise, puis sortie confirmée', async ({ app, api }) => {
+  api.emailTaken = true;
+  await button(app, 'Créer un compte').click();
+  await app.getByLabel('Nom complet').fill('Awa Test');
+  await app.getByLabel('E-mail').fill('awa@test.dev');
+  await app.getByLabel('Mot de passe', { exact: true }).fill(PASSWORD);
+  await button(app, 'Créer mon compte').click();
+  await expect(text(app, 'Cette adresse a déjà un compte.')).toBeVisible();
+
+  await button(app, 'Retour').click();
+  await expect(text(app, 'Quitter l’inscription ?')).toBeVisible();
+  await app.getByRole('button', { name: 'Quitter', exact: true }).click();
+  await expect(text(app, 'Votre argent, enfin sous contrôle.')).toBeVisible();
 });
 
 test('connexion : refus, puis succès conservé au rechargement', async ({ app }) => {

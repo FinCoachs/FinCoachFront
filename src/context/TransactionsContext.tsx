@@ -57,7 +57,8 @@ type TransactionsValue = {
   ready: boolean;
   error: string;
   reload: Reload;
-  addTransaction: (tx: NewTransaction, options?: { refreshBalances?: boolean }) => Promise<void>;
+  /** Renvoie l'opération créée. */
+  addTransaction: (tx: NewTransaction, options?: { refreshBalances?: boolean }) => Promise<Transaction>;
   deleteTransaction: (id: Id) => Promise<void>;
   isHistoryTruncated: boolean;
 };
@@ -82,7 +83,7 @@ export const TransactionsProvider = ({ children }: { children: ReactNode }) => {
       { montant, date, description, type, categorie_id, compte_id, viaSms = false },
       { refreshBalances = true } = {},
     ) => {
-      const created = await transactionsApi.create({
+      const response = await transactionsApi.create({
         montant,
         date: toApiDate(date),
         description: viaSms ? `${SMS_PREFIX}${description}` : description || null,
@@ -90,8 +91,10 @@ export const TransactionsProvider = ({ children }: { children: ReactNode }) => {
         categorie_id,
         compte_id,
       });
-      mutate((prev) => [normalizeTransaction(created), ...prev].sort(byDateDesc));
+      const created = normalizeTransaction(response);
+      mutate((prev) => [created, ...prev].sort(byDateDesc));
       if (refreshBalances) reloadAccounts({ force: true });
+      return created;
     },
     [mutate, reloadAccounts],
   );

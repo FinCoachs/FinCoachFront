@@ -98,6 +98,8 @@ const createState = () => {
     sessionExpired: false,
     chatFails: false,
     emailTaken: false,
+    /** Secondes d'attente imposées après trop d'essais. */
+    loginBlockedFor: 0,
     /** Serveur qui vérifie les adresses avec un code. */
     asksEmailCode: false,
     codeTries: 3,
@@ -133,6 +135,10 @@ export const mockApi = async (page: Page) => {
     if (state.down || state.failing === key) return json({ message: 'Service indisponible' }, 503);
 
     if (key === 'POST /login') {
+      if (state.loginBlockedFor) {
+        const headers = { 'retry-after': String(state.loginBlockedFor) };
+        return route.fulfill({ status: 429, headers, json: { message: 'Too Many Attempts.' } });
+      }
       return body.password === PASSWORD
         ? json({ token: TOKEN, user: state.user })
         : json({ message: 'Identifiants incorrects.', errors: { email: ['Identifiants incorrects.'] } }, 422);

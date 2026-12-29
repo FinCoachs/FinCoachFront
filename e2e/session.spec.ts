@@ -67,10 +67,22 @@ test('adresse à vérifier : code faux, renvoi, correction, puis profil', async 
   await expect(text(app, 'Votre profil financier')).toBeVisible();
 });
 
-test('connexion : refus, puis succès conservé au rechargement', async ({ app }) => {
+test('connexion : refus, blocage, puis succès conservé au rechargement', async ({ app, api }) => {
   await button(app, 'J’ai déjà un compte').click();
+  await button(app, 'Se connecter').click();
+  await expect(text(app, 'Indiquez votre mot de passe.')).toBeVisible();
+
   await submitLogin(app, 'mauvais-mot-de-passe');
-  await expect(text(app, 'Identifiants incorrects')).toBeVisible();
+  await expect(text(app, 'E-mail ou mot de passe incorrect.')).toBeVisible();
+  await submitLogin(app, 'encore-un-mauvais');
+  await expect(text(app, 'Vous vous êtes peut-être inscrit avec Google.')).toBeVisible();
+
+  api.loginBlockedFor = 90;
+  await submitLogin(app);
+  await expect(text(app, /Réessayez dans 1.min/)).toBeVisible();
+  await expect(button(app, 'Se connecter')).toBeDisabled();
+  api.loginBlockedFor = 0;
+  await app.clock.fastForward(91_000);
 
   await submitLogin(app);
   await expect(text(app, 'Bonjour, Awa')).toBeVisible();

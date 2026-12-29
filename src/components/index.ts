@@ -12,5 +12,3 @@ export { Input } from './Input';
 export { ProgressBar } from './ProgressBar';
 export { Screen } from './Screen';
 export { LegalLinks, hasLegalPages } from './LegalLinks';
-export { AuthLayout, Logo } from './auth/AuthLayout';
-export { GoogleButton } from './auth/GoogleButton';

@@ -14,6 +14,7 @@ export const STORAGE_KEYS = {
   CATEGORY_STYLES: 'categoryStyles',
   ACCOUNT_EXTRAS: 'accountExtras',
   CONSENTS: 'consents',
+  /** Anciennes versions : date de l'accord pour les SMS. */
   SMS_CONSENT: 'smsConsent',
   VERIFIED_OPERATIONS: 'verifiedOperations',
 };

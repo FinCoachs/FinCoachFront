@@ -1,8 +1,16 @@
 import { type ReactNode, useCallback, useEffect, useMemo, useState } from 'react';
 import { isRouteMissing } from '../services/api';
+import { logError } from '../services/logger';
 import { authApi } from '../services/resources';
 import { STORAGE_KEYS, readJson, writeJson } from '../services/storage';
-import { type ConsentKind, type Consents, mergeConsents } from '../utils/consents';
+import {
+  type Consent,
+  type ConsentKind,
+  type Consents,
+  decisionDate,
+  mergeConsents,
+  unsentWithdrawals,
+} from '../utils/consents';
 import { useUser } from './AuthContext';
 import { createStrictContext } from './createStrictContext';
 
@@ -25,19 +33,35 @@ const sendConsent = (kind: ConsentKind, granted: boolean) =>
     if (!isRouteMissing(e)) throw e;
   });
 
+const readDevice = async (): Promise<Consents> => {
+  const [stored, smsSince] = await Promise.all([
+    readJson<Consents>(STORAGE_KEYS.CONSENTS, {}),
+    readJson<string | null>(STORAGE_KEYS.SMS_CONSENT, null),
+  ]);
+  return smsSince && !stored.sms ? { ...stored, sms: { granted: true, at: smsSince } } : stored;
+};
+
 export const ConsentProvider = ({ children }: { children: ReactNode }) => {
   const { consents: fromServer } = useUser();
   const [device, setDevice] = useState<Consents | null>(null);
 
+  const [atStart] = useState(fromServer);
+
   useEffect(() => {
-    readJson<Consents>(STORAGE_KEYS.CONSENTS, {}).then(setDevice);
-  }, []);
+    readDevice().then((stored) => {
+      setDevice(stored);
+      // Un retrait resté sur le téléphone, faute de réseau, est renvoyé au serveur
+      unsentWithdrawals(stored, atStart).forEach((kind) => {
+        sendConsent(kind, false).catch((e) => logError('consent', e));
+      });
+    });
+  }, [atStart]);
 
   const consents = useMemo(() => mergeConsents(device ?? {}, fromServer), [device, fromServer]);
 
   const keep = useCallback(
-    (kind: ConsentKind, granted: boolean) => {
-      const next = { ...consents, [kind]: { granted, at: new Date().toISOString() } };
+    (kind: ConsentKind, consent: Omit<Consent, 'at'>) => {
+      const next = { ...consents, [kind]: { ...consent, at: decisionDate(consents[kind]) } };
       setDevice(next);
       return writeJson(STORAGE_KEYS.CONSENTS, next);
     },
@@ -47,16 +71,16 @@ export const ConsentProvider = ({ children }: { children: ReactNode }) => {
   const give = useCallback<ConsentValue['give']>(
     async (kind) => {
       await sendConsent(kind, true);
-      await keep(kind, true);
+      await keep(kind, { granted: true });
     },
     [keep],
   );
 
   const withdraw = useCallback<ConsentValue['withdraw']>(
     async (kind) => {
-      const granted = consents[kind]?.granted;
-      await keep(kind, false);
-      if (granted) await sendConsent(kind, false); // un premier refus n'a rien à retirer
+      const refused = !consents[kind]?.granted;
+      await keep(kind, { granted: false, ...(refused && { refused }) });
+      if (!refused) await sendConsent(kind, false); // un premier refus n'a rien à retirer
     },
     [consents, keep],
   );

@@ -87,9 +87,11 @@ export const recentDay = (date: Date, now = new Date()) => {
 export const weekdayLabel = (date: Date, now = new Date()) =>
   `${WEEKDAYS[date.getDay()]} ${fullDay(date, now)}`;
 
+/** « 14 décembre 2026 ». */
+export const dayWithYear = (date: Date) => `${ordinal(date.getDate())} ${monthLabel(date)}`;
+
 /** « Lundi 14 décembre 2026 ». */
-export const longDate = (date: Date) =>
-  `${WEEKDAYS[date.getDay()]} ${ordinal(date.getDate())} ${monthName(date)} ${date.getFullYear()}`;
+export const longDate = (date: Date) => `${WEEKDAYS[date.getDay()]} ${dayWithYear(date)}`;
 
 /** « 18:40 ». */
 export const timeLabel = (date: Date) => `${pad(date.getHours())}:${pad(date.getMinutes())}`;

@@ -27,6 +27,18 @@ export const filterTransactions = (txs: Transaction[], { type, categoryId, searc
   );
 };
 
+export const filterByType = (txs: Transaction[], type: TxType | null) =>
+  type ? txs.filter((t) => t.type === type) : txs;
+
+/** Recherche sans accents ni majuscules, dans le nom, la catégorie et les comptes. */
+export const searchOperations = (txs: Transaction[], search: string) => {
+  const query = normalize(search.trim());
+  if (!query) return txs;
+  return txs.filter((t) =>
+    normalize([t.name, t.categorie, t.source, t.toAccount?.name ?? ''].join(' ')).includes(query),
+  );
+};
+
 /** Opérations par jour, avec le total du jour hors transferts et corrections. `txs` est déjà trié du plus récent au plus ancien. */
 export const groupByDay = (txs: Transaction[]) => {
   const sections = new Map<string, DaySection>();

@@ -71,6 +71,8 @@ export const Sheet = ({
   const owner = useId();
   const free = useSyncExternalStore(subscribe, () => current === null || current === owner);
   if (visible && free && !mounted) setMounted(true);
+  // Sous le verrouillage, le contenu est retiré : l'animation de fermeture n'irait pas au bout
+  if (covered && !visible && mounted) setMounted(false);
 
   useEffect(() => {
     // Caché, il laisse la place aux panneaux de l'écran de déverrouillage
@@ -80,7 +82,7 @@ export const Sheet = ({
   }, [mounted, covered, owner]);
 
   useEffect(() => {
-    if (!mounted) return;
+    if (!mounted || covered) return;
     const animation = Animated.timing(progress, {
       toValue: visible ? 1 : 0,
       duration: reduceMotion ? 0 : DURATION.move,
@@ -91,7 +93,7 @@ export const Sheet = ({
       if (finished && !visible) setMounted(false);
     });
     return () => animation.stop();
-  }, [visible, mounted, reduceMotion, progress]);
+  }, [visible, mounted, covered, reduceMotion, progress]);
 
   if (!mounted) return null;
 

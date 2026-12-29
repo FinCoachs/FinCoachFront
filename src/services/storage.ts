@@ -7,6 +7,8 @@ export const STORAGE_KEYS = {
   HIDE_AMOUNTS: 'hideAmounts',
   CONVERSATION: 'chatConversationId',
   ONBOARDING: 'onboardingPending',
+  /** Comptes de départ créés à 0, faute de connaître les soldes. */
+  BALANCES_UNKNOWN: 'balancesUnknown',
   /** Anciennes versions : couleur seule. */
   CATEGORY_COLORS: 'categoryColors',
   CATEGORY_STYLES: 'categoryStyles',
@@ -51,6 +53,7 @@ export const clearSessionStorage = () =>
   removeKeys(
     STORAGE_KEYS.CONVERSATION,
     STORAGE_KEYS.ONBOARDING,
+    STORAGE_KEYS.BALANCES_UNKNOWN,
     STORAGE_KEYS.CATEGORY_COLORS,
     STORAGE_KEYS.CATEGORY_STYLES,
     STORAGE_KEYS.ACCOUNT_EXTRAS,

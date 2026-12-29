@@ -32,6 +32,13 @@ const ENTRIES: Entry[] = [
     detail: 'Un salaire, une vente, une aide reçue',
     open: (navigate) => navigate('OperationForm', { type: TX_TYPE.INCOME }),
   },
+  {
+    icon: 'swap-horizontal',
+    color: 'transfer',
+    label: 'Transfert entre mes comptes',
+    detail: 'Un retrait ou un dépôt en espèces',
+    open: (navigate) => navigate('Transfer'),
+  },
 ];
 
 const SMS_ENTRY: Entry = {

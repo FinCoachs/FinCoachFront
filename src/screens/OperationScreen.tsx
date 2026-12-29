@@ -70,6 +70,9 @@ const OperationDetails = ({ tx }: { tx: Transaction }) => {
             />
           )}
           {!transfer && <InfoRow icon="wallet" label="Compte" value={from} />}
+          {transfer && !!tx.description && (
+            <InfoRow icon="document-text" label="Note" value={tx.description} />
+          )}
           <InfoRow icon={tx.viaSms ? 'chatbox-ellipses' : 'create'} label="Origine" value={originOf(tx)} />
         </Rows>
       </Card>
@@ -123,8 +126,18 @@ export const OperationScreen = ({ navigation, route }: StackProps<'Operation'>) 
     }
   };
 
+  const edit = () => {
+    if (!tx) return;
+    navigation.navigate(isTransfer(tx) ? 'Transfer' : 'OperationForm', { id: tx.id });
+  };
+
   const duplicate = () => {
     if (!tx) return;
+    if (isTransfer(tx)) {
+      const { montant, compte_id: fromId, toAccount } = tx;
+      navigation.navigate('Transfer', { montant, fromId, toId: toAccount?.id });
+      return;
+    }
     navigation.navigate('OperationForm', {
       type: tx.type as EntryType,
       montant: tx.montant,
@@ -138,13 +151,13 @@ export const OperationScreen = ({ navigation, route }: StackProps<'Operation'>) 
   const footer = tx && (
     <Footer raised>
       {toVerify && <Button label="Marquer comme vérifiée" onPress={verify} loading={busy} />}
-      {(isExpense(tx) || isIncome(tx)) && (
+      {tx.type !== TX_TYPE.CORRECTION && (
         <View style={styles.actions}>
           <View style={styles.action}>
             <Button
               label="Modifier"
               variant={toVerify ? 'outline' : 'primary'}
-              onPress={() => navigation.navigate('OperationForm', { id: tx.id })}
+              onPress={edit}
               disabled={busy}
             />
           </View>

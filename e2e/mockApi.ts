@@ -138,6 +138,17 @@ export const mockApi = async (page: Page) => {
       return json({ message: 'Unauthenticated.' }, 401);
     }
 
+    const operationOf = (fields: typeof body): Omit<ApiTransaction, 'id'> => ({
+      date: fields.date,
+      type: fields.type,
+      montant: fields.montant,
+      description: fields.description,
+      frais: fields.frais,
+      categorie: state.categories.find((c) => c.id === fields.categorie_id),
+      compte: state.accounts.find((a) => a.id === fields.compte_id),
+      compte_destination: state.accounts.find((a) => a.id === fields.compte_destination_id),
+    });
+
     const [, resource, id] =
       path.match(/^\/(comptes|budgets|transactions|chat\/conversations)\/([^/]+)$/) ?? [];
     if (request.method() === 'DELETE' && id) {
@@ -154,11 +165,7 @@ export const mockApi = async (page: Page) => {
     if (request.method() === 'PUT' && resource === 'transactions' && !state.oldServer) {
       const edited = state.transactions.find((t) => t.id === id);
       if (!edited) return json({ message: 'Opération introuvable' }, 404);
-      const { montant, date, type, description } = body;
-      Object.assign(edited, { montant, date, type, description });
-      edited.categorie = state.categories.find((c) => c.id === body.categorie_id);
-      edited.compte = state.accounts.find((a) => a.id === body.compte_id);
-      return ok(edited);
+      return ok(Object.assign(edited, operationOf(body)));
     }
     if (request.method() === 'PUT' && resource === 'budgets') {
       Object.assign(state.categories.find((c) => c.id === id) ?? {}, body);
@@ -210,15 +217,10 @@ export const mockApi = async (page: Page) => {
         return ok(created);
       }
       case 'POST /transactions': {
-        const created: ApiTransaction = {
-          id: newId(),
-          date: body.date,
-          type: body.type,
-          montant: body.montant,
-          description: body.description,
-          categorie: state.categories.find((c) => c.id === body.categorie_id),
-          compte: state.accounts.find((a) => a.id === body.compte_id),
-        };
+        if (body.type === 'transfert' && state.oldServer) {
+          return json({ message: 'Type invalide', errors: { type: ['Le type est invalide'] } }, 422);
+        }
+        const created: ApiTransaction = { id: newId(), ...operationOf(body) };
         state.transactions.unshift(created);
         return ok(created);
       }

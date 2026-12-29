@@ -133,6 +133,45 @@ test('opération : un serveur sans modification garde la saisie et le dit', asyn
   await expect.poll(() => api.transactions.length).toBe(3);
 });
 
+test('transfert : ni dépense ni revenu, seuls les frais comptent', async ({ app, api }) => {
+  await app.getByRole('button', { name: 'Ajouter', exact: true }).click();
+  await button(app, /^Transfert entre mes comptes/).click();
+  await button(app, /^Vers/).click();
+  const from = await button(app, /^De : /).getAttribute('aria-label');
+  const same = api.accounts.find((a) => from?.includes(a.libelle))!;
+  await app.getByRole('radio', { name: new RegExp(`^${same.libelle}`) }).click();
+  await expect(text(app, 'Choisissez deux comptes différents.')).toBeVisible();
+
+  const other = api.accounts.find((a) => a.id !== same.id)!;
+  await button(app, /^Vers/).click();
+  await app.getByRole('radio', { name: new RegExp(`^${other.libelle}`) }).click();
+  await button(app, /^Montant/).click();
+  await app.getByRole('button', { name: '5', exact: true }).click();
+  await app.getByRole('button', { name: 'Trois zéros' }).click();
+  await button(app, /^Frais/).click();
+  for (const key of ['1', '0', '0']) await app.getByRole('button', { name: key, exact: true }).click();
+  await button(app, 'Enregistrer le transfert').click();
+
+  await expect(text(app, 'Transfert enregistré.')).toBeVisible();
+  expect(api.transactions[0]).toMatchObject({ type: 'transfert', montant: 5_000, frais: 100 });
+  expect(api.transactions[0].compte_destination?.id).toBe(other.id);
+  await expect(button(app, /^Solde total.*Dépensé en juin, 31.100.FCFA/)).toBeVisible();
+
+  await button(app, /^Transfert, de/).click();
+  await expect(text(app, `${same.libelle} → ${other.libelle}`)).toBeVisible();
+});
+
+test('transfert : un serveur qui ne les connaît pas garde la saisie et le dit', async ({ app, api }) => {
+  api.oldServer = true;
+  await app.getByRole('button', { name: 'Ajouter', exact: true }).click();
+  await button(app, /^Transfert entre mes comptes/).click();
+  await app.getByRole('button', { name: '5', exact: true }).click();
+  await button(app, 'Enregistrer le transfert').click();
+  await expect(text(app, /transferts ne sont pas encore disponibles/)).toBeVisible();
+  await expect(button(app, /^Montant, 5.FCFA/)).toBeVisible();
+  expect(api.transactions).toHaveLength(4);
+});
+
 test('panneau « Ajouter » : sans compte, il propose d’en créer un', async ({ app, api }) => {
   api.accounts = [];
   await app.reload();

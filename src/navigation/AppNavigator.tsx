@@ -8,6 +8,7 @@ import { useTheme } from '../context/ThemeContext';
 import {
   OperationFormScreen,
   OperationScreen,
+  TransferScreen,
   AlertsScreen,
   LoginScreen,
   ProfileScreen,
@@ -58,6 +59,7 @@ const SIGNED_IN_SCREENS = (
       component={OperationFormScreen}
       options={{ animation: 'slide_from_bottom' }}
     />
+    <Stack.Screen name="Transfer" component={TransferScreen} options={{ animation: 'slide_from_bottom' }} />
     <Stack.Screen name="SmsImport" component={SmsImportScreen} options={{ animation: 'slide_from_bottom' }} />
     <Stack.Screen name="Profile" component={ProfileScreen} />
     <Stack.Screen name="Recommandations" component={RecommandationsScreen} />

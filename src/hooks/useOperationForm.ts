@@ -36,7 +36,7 @@ const emptyDraft = (start: Partial<OperationDraft>): OperationDraft => ({
 export const useOperationForm = (start: Partial<OperationDraft>, edited?: Transaction) => {
   const { accounts, ...accountsCtx } = useAccounts();
   const { categories, ...categoriesCtx } = useCategories();
-  const { transactions, addTransaction, updateTransaction, ...operationsCtx } = useTransactions();
+  const { transactions, addTransaction, updateTransaction } = useTransactions();
 
   const [initial, setInitial] = useState(() => (edited ? draftOf(edited) : emptyDraft(start)));
   const [draft, setDraft] = useState(initial);
@@ -136,7 +136,6 @@ export const useOperationForm = (start: Partial<OperationDraft>, edited?: Transa
       accountsCtx.reload({ force: true });
       categoriesCtx.reload({ force: true });
     },
-    undo: (id: Transaction['id']) => operationsCtx.deleteTransaction(id),
 
     changed: isDraftChanged(initial, draft),
     saving,

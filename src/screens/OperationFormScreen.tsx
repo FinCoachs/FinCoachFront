@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { BottomSheet, CategoryForm } from '../components';
 import { AddAccountSheet } from '../components/dashboard/AddAccountSheet';
+import { LeaveSheet } from '../components/LeaveSheet';
 import { AccountPicker } from '../components/operations/AccountPicker';
 import { CategoryPicker } from '../components/operations/CategoryPicker';
 import { DeleteOperationSheet } from '../components/operations/DeleteOperationSheet';
@@ -10,13 +11,11 @@ import { useMoney } from '../context/PrivacyContext';
 import { useTransactions } from '../context/TransactionsContext';
 import { useLeaveGuard } from '../hooks/useLeaveGuard';
 import { useOperationForm } from '../hooks/useOperationForm';
+import { useUndoOperation } from '../hooks/useUndoOperation';
 import type { StackProps } from '../navigation/types';
-import { logError } from '../services/logger';
-import type { Transaction } from '../types';
 import { AmountInput } from '../ui/AmountInput';
 import { Banner } from '../ui/Banner';
 import { Button } from '../ui/Button';
-import { ConfirmSheet } from '../ui/ConfirmSheet';
 import { DateField } from '../ui/DateField';
 import { Field } from '../ui/Field';
 import { Header } from '../ui/Header';
@@ -37,6 +36,7 @@ export const OperationFormScreen = ({ navigation, route }: StackProps<'Operation
   const { money } = useMoney();
   const { addCategory } = useCategories();
   const { transactions } = useTransactions();
+  const undo = useUndoOperation();
   const start = route.params;
   // Valeurs d'avant la modification : elles ne suivent pas l'enregistrement
   const [edited] = useState(() => transactions.find((t) => t.id === start?.id));
@@ -66,15 +66,6 @@ export const OperationFormScreen = ({ navigation, route }: StackProps<'Operation
     // Le détail de l'opération supprimée est juste en dessous
     if (done === 'deleted') navigation.popTo('Main');
   }, [done, navigation]);
-
-  const undo = async (id: Transaction['id']) => {
-    try {
-      await form.undo(id);
-    } catch (e) {
-      logError('transactions', e);
-      showToast({ text: 'Impossible d’annuler. L’opération est toujours enregistrée.', error: true });
-    }
-  };
 
   const submit = async (another = false) => {
     const created = await form.save();
@@ -191,16 +182,7 @@ export const OperationFormScreen = ({ navigation, route }: StackProps<'Operation
           onDeleted={() => setDone('deleted')}
         />
       )}
-      <ConfirmSheet
-        visible={guard.asking}
-        title="Quitter sans enregistrer ?"
-        text="Vos modifications seront perdues."
-        keep="Continuer la saisie"
-        onKeep={guard.stay}
-        keepFirst
-        confirm="Quitter"
-        onConfirm={guard.leave}
-      />
+      <LeaveSheet guard={guard} />
       <BottomSheet
         visible={creating === 'category'}
         title="Nouvelle catégorie"

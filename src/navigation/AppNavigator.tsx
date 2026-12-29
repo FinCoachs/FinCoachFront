@@ -18,6 +18,7 @@ import {
   FinancialProfileScreen,
   ForgotPasswordScreen,
   LoginScreen,
+  PrivacyDataScreen,
   ProfileInfoScreen,
   ProfileScreen,
   ProfileSetupScreen,
@@ -94,6 +95,7 @@ const SIGNED_IN_SCREENS = (
     <Stack.Screen name="ProfileInfo" component={ProfileInfoScreen} />
     <Stack.Screen name="FinancialProfile" component={FinancialProfileScreen} />
     <Stack.Screen name="Security" component={SecurityScreen} />
+    <Stack.Screen name="PrivacyData" component={PrivacyDataScreen} />
     <Stack.Screen
       name="CoachConsent"
       component={CoachConsentScreen}

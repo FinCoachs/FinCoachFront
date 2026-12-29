@@ -36,6 +36,7 @@ export type RootStackParamList = {
   FinancialProfile: undefined;
   Security: undefined;
   CoachConsent: undefined;
+  PrivacyData: undefined;
   Accounts: undefined;
   Account: { id: Id };
   AccountForm: AccountFormParams | undefined;

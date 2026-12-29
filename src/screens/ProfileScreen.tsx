@@ -1,9 +1,7 @@
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { LegalButtons } from '../components/auth/LegalButtons';
 import { APPEARANCE_NAMES, AppearanceSheet } from '../components/profile/AppearanceSheet';
 import { APP_VERSION } from '../config';
-import { LEGAL_PAGES } from '../constants/legal';
 import { useAuth, useUser } from '../context/AuthContext';
 import { usePrivacy } from '../context/PrivacyContext';
 import { useTheme } from '../context/ThemeContext';
@@ -79,7 +77,13 @@ export const ProfileScreen = ({ navigation }: StackProps<'Profile'>) => {
         </Section>
 
         <Section title="Assistance">
-          {LEGAL_PAGES.length > 0 && <LegalButtons />}
+          <Card>
+            <SettingRow
+              icon="shield-checkmark"
+              label="Confidentialité et données"
+              onPress={() => navigation.navigate('PrivacyData')}
+            />
+          </Card>
           <Txt type="small" color="textSecondary">
             Version {APP_VERSION}
           </Txt>

@@ -20,7 +20,7 @@ import { useTransactions } from '../context/TransactionsContext';
 import { getErrorMessage } from '../services/api';
 import { logError } from '../services/logger';
 import type { Budget, Category } from '../types';
-import { BUDGET_WARNING_PCT, computeMonthlyBudgets, getBudgetColor, hasLimit } from '../utils/budget';
+import { BUDGET_NEAR_PCT, computeMonthlyBudgets, getBudgetColor, hasLimit } from '../utils/budget';
 import { formatAmount, plural } from '../utils/format';
 import { createThemedStyles } from '../utils/themedStyles';
 
@@ -73,7 +73,7 @@ const CategoryRow = ({ category, onPress }: CategoryRowProps) => {
           <Text style={styles.name} numberOfLines={1}>
             {category.libelle}
           </Text>
-          {budget && budget.pct >= BUDGET_WARNING_PCT && <Ionicons name="warning" size={14} color={color} />}
+          {budget && budget.pct >= BUDGET_NEAR_PCT && <Ionicons name="warning" size={14} color={color} />}
           {budget && <Text style={[styles.pct, { color }]}>{budget.pct}%</Text>}
         </View>
         {budget && <ProgressBar pct={budget.pct} color={color} label={`Budget ${category.libelle}`} />}

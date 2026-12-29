@@ -6,7 +6,6 @@ import { useTheme } from '../context/ThemeContext';
 import { useToastInset } from './Toast';
 import { Txt } from './Txt';
 
-const TOP: Edge[] = ['top'];
 const FULL: Edge[] = ['top', 'bottom'];
 
 type ScreenProps = {
@@ -15,15 +14,16 @@ type ScreenProps = {
   tab?: boolean;
   /** Bas de l'écran, avec l'action principale : voir `Footer`. */
   footer?: ReactNode;
+  /** L'en-tête coloré occupe aussi la zone de la barre d'état. */
+  bleed?: boolean;
 };
 
-export const Screen = ({ children, tab = false, footer }: ScreenProps) => {
+export const Screen = ({ children, tab = false, footer, bleed = false }: ScreenProps) => {
   const { colors } = useTheme();
+  // Le bas est déjà protégé par la barre d'onglets ou par la zone fixe
+  const edges = FULL.filter((edge) => (edge === 'top' ? !bleed : !tab && !footer));
   return (
-    <SafeAreaView
-      edges={tab || footer ? TOP : FULL}
-      style={[styles.fill, { backgroundColor: colors.background }]}
-    >
+    <SafeAreaView edges={edges} style={[styles.fill, { backgroundColor: colors.background }]}>
       <KeyboardAvoidingView style={styles.fill} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
         {children}
         {footer}

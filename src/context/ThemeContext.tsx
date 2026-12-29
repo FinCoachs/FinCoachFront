@@ -1,6 +1,6 @@
 import { type ReactNode, useCallback, useEffect, useMemo, useState } from 'react';
 import { useColorScheme } from 'react-native';
-import { type Colors, DARK_COLORS, LIGHT_COLORS } from '../constants/theme';
+import { type Colors, DARK_COLORS, LIGHT_COLORS, ON_TINT } from '../constants/theme';
 import { STORAGE_KEYS, readJson, writeJson } from '../services/storage';
 import { createStrictContext } from './createStrictContext';
 
@@ -36,3 +36,12 @@ export const ThemeProvider = ({ children }: { children: ReactNode }) => {
 };
 
 export const useTheme = useThemeValue;
+
+const TINTED_COLORS: Colors = { ...LIGHT_COLORS, text: ON_TINT, textSecondary: ON_TINT };
+
+/** Contenu posé sur une teinte vive : textes et icônes sombres, quel que soit le thème. */
+export const TintedTheme = ({ children }: { children: ReactNode }) => {
+  const { toggleTheme } = useThemeValue();
+  const value = useMemo(() => ({ isDark: false, toggleTheme, colors: TINTED_COLORS }), [toggleTheme]);
+  return <ThemeContextProvider value={value}>{children}</ThemeContextProvider>;
+};

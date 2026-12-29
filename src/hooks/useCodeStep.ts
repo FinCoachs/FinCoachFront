@@ -43,15 +43,20 @@ export const useCodeStep = <T>({ send, verify, onVerified }: Options<T>) => {
     }
   };
 
+  /** Un code vient de partir : le champ se vide et l'attente repart. */
+  const restart = () => {
+    setCode('');
+    setError('');
+    setSpent(false);
+    countdown.start(RESEND_AFTER);
+  };
+
   const resend = async () => {
     if (sending) return;
     setSending(true);
     try {
       await send();
-      setCode('');
-      setError('');
-      setSpent(false);
-      countdown.start(RESEND_AFTER);
+      restart();
       showToast({ text: 'Code renvoyé.' });
     } catch (e) {
       logError('code', e);
@@ -70,5 +75,6 @@ export const useCodeStep = <T>({ send, verify, onVerified }: Options<T>) => {
     /** Secondes avant de pouvoir redemander un code. */
     wait: spent ? 0 : countdown.left,
     resend,
+    restart,
   };
 };

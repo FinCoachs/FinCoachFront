@@ -69,6 +69,12 @@ export type ApiMessage = { role: 'user' | 'assistant'; content: string };
 
 export type RegisterFields = { name: string; email: string; password: string; password_confirmation: string };
 export type PasswordFields = { current_password: string; password: string; password_confirmation: string };
+export type ResetFields = {
+  token: string;
+  email: string;
+  password: string;
+  password_confirmation: string;
+};
 export type FinancialProfile = {
   status: string | null;
   income: string | null;
@@ -121,6 +127,12 @@ export const authApi = {
   // Les deux routes suivantes sont attendues du backend, absentes aujourd'hui
   sendEmailCode: () => data(api.post('/user/email/code')),
   verifyEmail: (code: string) => unwrap(api.post<Envelope<ApiUser>>('/user/email/verifier', { code })),
+  /** Même réponse que l'adresse ait un compte ou non. Attendue du backend, comme la suivante. */
+  sendResetCode: (email: string) => data(api.post('/forgot-password/code', { email })),
+  verifyResetCode: (email: string, code: string) =>
+    data(api.post<{ token: string }>('/forgot-password/verifier', { email, code })),
+  /** Ferme aussi toutes les sessions ouvertes. */
+  resetPassword: (fields: ResetFields) => data(api.post('/reset-password', fields)),
   // Le backend attend une chaîne, pas un objet
   updateProfile: (profile: FinancialProfile) =>
     data(api.patch('/user/profil', { profil: JSON.stringify(profile) })),

@@ -4,8 +4,9 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { EntryType } from '../constants/transactions';
 import type { Id } from '../types';
 
-/** Valeurs de départ d'une saisie : type choisi, ou copie d'une opération. */
+/** Départ d'une saisie : opération à modifier, type choisi, ou copie d'une opération. */
 export type OperationFormParams = {
+  id?: Id;
   type?: EntryType;
   montant?: number;
   categoryId?: Id | null;

@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BottomSheet, CategoryForm } from '../components';
 import { AddAccountSheet } from '../components/dashboard/AddAccountSheet';
 import { AccountPicker } from '../components/operations/AccountPicker';
 import { CategoryPicker } from '../components/operations/CategoryPicker';
-import { TAB_BAR_HEIGHT } from '../constants/theme';
+import { DeleteOperationSheet } from '../components/operations/DeleteOperationSheet';
 import { TX_TYPE } from '../constants/transactions';
 import { useCategories } from '../context/CategoriesContext';
 import { useMoney } from '../context/PrivacyContext';
+import { useTransactions } from '../context/TransactionsContext';
 import { useLeaveGuard } from '../hooks/useLeaveGuard';
 import { useOperationForm } from '../hooks/useOperationForm';
 import type { StackProps } from '../navigation/types';
@@ -20,6 +20,7 @@ import { ConfirmSheet } from '../ui/ConfirmSheet';
 import { DateField } from '../ui/DateField';
 import { Field } from '../ui/Field';
 import { Header } from '../ui/Header';
+import { Note } from '../ui/Note';
 import { NumPad } from '../ui/NumPad';
 import { Body, Footer, Screen } from '../ui/Screen';
 import { Segmented } from '../ui/Segmented';
@@ -35,28 +36,35 @@ export const OperationFormScreen = ({ navigation, route }: StackProps<'Operation
   const { showToast } = useToast();
   const { money } = useMoney();
   const { addCategory } = useCategories();
+  const { transactions } = useTransactions();
   const start = route.params;
-  const form = useOperationForm({
-    type: start?.type ?? TX_TYPE.EXPENSE,
-    digits: start?.montant ? String(start.montant) : '',
-    categoryId: start?.categoryId ?? null,
-    accountId: start?.accountId ?? null,
-    description: start?.description ?? '',
-  });
+  // Valeurs d'avant la modification : elles ne suivent pas l'enregistrement
+  const [edited] = useState(() => transactions.find((t) => t.id === start?.id));
+  const form = useOperationForm(
+    {
+      type: start?.type ?? TX_TYPE.EXPENSE,
+      digits: start?.montant ? String(start.montant) : '',
+      categoryId: start?.categoryId ?? null,
+      accountId: start?.accountId ?? null,
+      description: start?.description ?? '',
+    },
+    edited,
+  );
   const { draft, patch, montant, expense, account, balance, saving } = form;
 
-  // Copie d'une opération : le montant est déjà là, on montre tout le formulaire
-  const [pad, setPad] = useState(!start?.montant);
+  // Modification ou copie : le montant est déjà là, on montre tout le formulaire
+  const [pad, setPad] = useState(!edited && !start?.montant);
   const [creating, setCreating] = useState<'account' | 'category' | null>(null);
-  const [done, setDone] = useState(false);
-  const [footerHeight, setFooterHeight] = useState(0);
-  const insets = useSafeAreaInsets();
+  const [confirming, setConfirming] = useState(false);
+  const [done, setDone] = useState<'saved' | 'deleted' | null>(null);
   const guard = useLeaveGuard(form.changed && !done);
   const closePad = () => setPad(false);
 
   // Le garde-fou doit être levé avant de quitter l'écran
   useEffect(() => {
-    if (done) navigation.goBack();
+    if (done === 'saved') navigation.goBack();
+    // Le détail de l'opération supprimée est juste en dessous
+    if (done === 'deleted') navigation.popTo('Main');
   }, [done, navigation]);
 
   const undo = async (id: Transaction['id']) => {
@@ -71,36 +79,40 @@ export const OperationFormScreen = ({ navigation, route }: StackProps<'Operation
   const submit = async (another = false) => {
     const created = await form.save();
     if (!created) return;
+    if (edited) {
+      showToast({ text: 'Modifications enregistrées.' });
+      setDone('saved');
+      return;
+    }
     showToast({
       text: expense ? 'Dépense enregistrée.' : 'Revenu enregistré.',
       action: 'Annuler',
       onAction: () => undo(created.id),
-      // Après « Enregistrer », on revient sur un onglet
-      above: another ? footerHeight : TAB_BAR_HEIGHT + insets.bottom,
     });
     if (another) {
       form.restart();
       setPad(true);
     } else {
-      setDone(true);
+      setDone('saved');
     }
   };
 
   const balanceText = `${montant ? 'Solde après l’opération' : 'Solde actuel'}\u00a0: ${money(balance)}`;
-  const blocked = !montant || !account || form.pending;
+  const blocked = !montant || !account || form.pending || (!!edited && !form.changed);
+  const saveLabel = expense ? 'Enregistrer la dépense' : 'Enregistrer le revenu';
 
   return (
     <Screen
       footer={
-        <Footer raised onHeight={setFooterHeight}>
+        <Footer raised>
           {pad && <NumPad onKey={form.pressKey} />}
           <Button
-            label={expense ? 'Enregistrer la dépense' : 'Enregistrer le revenu'}
+            label={edited ? 'Enregistrer les modifications' : saveLabel}
             onPress={() => submit()}
             disabled={blocked}
             loading={saving}
           />
-          {!pad && (
+          {!pad && !edited && (
             <Button
               label="Enregistrer et ajouter une autre"
               variant="text"
@@ -109,14 +121,32 @@ export const OperationFormScreen = ({ navigation, route }: StackProps<'Operation
               disabled={blocked || saving}
             />
           )}
+          {!pad && edited && (
+            <Button
+              label="Supprimer"
+              variant="danger"
+              small
+              onPress={() => setConfirming(true)}
+              disabled={saving}
+            />
+          )}
         </Footer>
       }
     >
-      <Header title="Nouvelle opération" close onBack={() => navigation.goBack()} />
+      <Header
+        title={edited ? 'Modifier l’opération' : 'Nouvelle opération'}
+        close
+        onBack={() => navigation.goBack()}
+      />
       <Banner variant="error" text={form.error} action="Réessayer" onAction={() => submit()} busy={saving} />
       <Banner variant="error" text={form.loadError} action="Réessayer" onAction={form.reload} />
 
       <Body form>
+        {edited?.viaSms && (
+          <Note icon="chatbox-ellipses">
+            Lue dans un SMS. Cette origine est conservée, pour ne pas importer l’opération une seconde fois.
+          </Note>
+        )}
         <Segmented options={TYPES} value={draft.type} onChange={form.setType} label="Type d’opération" />
         <AmountInput value={montant} active={pad} onPress={() => setPad(true)} />
         <CategoryPicker
@@ -152,6 +182,15 @@ export const OperationFormScreen = ({ navigation, route }: StackProps<'Operation
         />
       </Body>
 
+      {edited && (
+        <DeleteOperationSheet
+          id={edited.id}
+          visible={confirming}
+          onOpen={() => setConfirming(true)}
+          onClose={() => setConfirming(false)}
+          onDeleted={() => setDone('deleted')}
+        />
+      )}
       <ConfirmSheet
         visible={guard.asking}
         title="Quitter sans enregistrer ?"

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { TX_TYPE, type EntryType, isExpense, isIncome, isTransfer } from '../constants/transactions';
+import { DeleteOperationSheet } from '../components/operations/DeleteOperationSheet';
 import { useCategories } from '../context/CategoriesContext';
 import { useMoney } from '../context/PrivacyContext';
 import { useTransactions } from '../context/TransactionsContext';
@@ -12,7 +13,6 @@ import { Banner } from '../ui/Banner';
 import { Button } from '../ui/Button';
 import { Card, Rows } from '../ui/Card';
 import { CategoryIcon } from '../ui/CategoryIcon';
-import { ConfirmSheet } from '../ui/ConfirmSheet';
 import { EmptyState } from '../ui/EmptyState';
 import { Header } from '../ui/Header';
 import { InfoRow } from '../ui/InfoRow';
@@ -98,11 +98,10 @@ const DetailsSkeleton = () => (
 );
 
 export const OperationScreen = ({ navigation, route }: StackProps<'Operation'>) => {
-  const { transactions, ready, error, reload, deleteTransaction, verifyTransaction } = useTransactions();
+  const { transactions, ready, error, reload, verifyTransaction } = useTransactions();
   const { showToast } = useToast();
-  const [footerHeight, setFooterHeight] = useState(0);
   const [confirming, setConfirming] = useState(false);
-  const [busy, setBusy] = useState<'delete' | 'verify' | null>(null);
+  const [busy, setBusy] = useState(false);
   // Copie affichée pendant que l'écran se ferme, une fois l'opération supprimée
   const found = transactions.find((t) => t.id === route.params.id);
   const [last, setLast] = useState(found);
@@ -110,40 +109,17 @@ export const OperationScreen = ({ navigation, route }: StackProps<'Operation'>) 
   const [deleted, setDeleted] = useState(false);
   const tx = found ?? (deleted ? last : undefined);
 
-  const remove = async () => {
-    if (!tx) return;
-    setBusy('delete');
-    try {
-      setDeleted(true);
-      await deleteTransaction(tx.id);
-      showToast({ text: 'Opération supprimée.' });
-      navigation.goBack();
-    } catch (e) {
-      logError('transactions', e);
-      setConfirming(false);
-      showToast({
-        text: 'Suppression impossible. Réessayez.',
-        error: true,
-        action: 'Réessayer',
-        onAction: () => setConfirming(true),
-        above: footerHeight,
-      });
-    } finally {
-      setBusy(null);
-    }
-  };
-
   const verify = async () => {
     if (!tx) return;
-    setBusy('verify');
+    setBusy(true);
     try {
       await verifyTransaction(tx.id);
-      showToast({ text: 'Opération vérifiée.', above: footerHeight });
+      showToast({ text: 'Opération vérifiée.' });
     } catch (e) {
       logError('transactions', e);
-      showToast({ text: 'Vérification impossible. Réessayez.', error: true, above: footerHeight });
+      showToast({ text: 'Vérification impossible. Réessayez.', error: true });
     } finally {
-      setBusy(null);
+      setBusy(false);
     }
   };
 
@@ -154,25 +130,30 @@ export const OperationScreen = ({ navigation, route }: StackProps<'Operation'>) 
       montant: tx.montant,
       categoryId: tx.categorie_id,
       accountId: tx.compte_id,
-      description: tx.name === tx.categorie ? '' : tx.name,
+      description: tx.description,
     });
   };
 
+  const toVerify = !!tx?.viaSms && !tx.verified;
   const footer = tx && (
-    <Footer raised onHeight={setFooterHeight}>
-      {tx.viaSms && !tx.verified && (
-        <Button label="Marquer comme vérifiée" onPress={verify} loading={busy === 'verify'} />
-      )}
+    <Footer raised>
+      {toVerify && <Button label="Marquer comme vérifiée" onPress={verify} loading={busy} />}
       {(isExpense(tx) || isIncome(tx)) && (
-        <Button label="Dupliquer" variant="outline" onPress={duplicate} disabled={!!busy} />
+        <View style={styles.actions}>
+          <View style={styles.action}>
+            <Button
+              label="Modifier"
+              variant={toVerify ? 'outline' : 'primary'}
+              onPress={() => navigation.navigate('OperationForm', { id: tx.id })}
+              disabled={busy}
+            />
+          </View>
+          <View style={styles.action}>
+            <Button label="Dupliquer" variant="outline" onPress={duplicate} disabled={busy} />
+          </View>
+        </View>
       )}
-      <Button
-        label="Supprimer"
-        variant="danger"
-        small
-        onPress={() => setConfirming(true)}
-        disabled={!!busy}
-      />
+      <Button label="Supprimer" variant="danger" small onPress={() => setConfirming(true)} disabled={busy} />
     </Footer>
   );
 
@@ -185,22 +166,24 @@ export const OperationScreen = ({ navigation, route }: StackProps<'Operation'>) 
         {!tx && !ready && !error && <DetailsSkeleton />}
         {!tx && ready && <EmptyState icon="swap-vertical" text="Cette opération n’existe plus." />}
       </Body>
-      <ConfirmSheet
-        visible={confirming}
-        title="Supprimer cette opération ?"
-        text="Le solde du compte sera recalculé."
-        keep="Garder l’opération"
-        onKeep={() => setConfirming(false)}
-        confirm="Supprimer"
-        onConfirm={remove}
-        busy={busy === 'delete'}
-      />
+      {tx && (
+        <DeleteOperationSheet
+          id={tx.id}
+          visible={confirming}
+          onOpen={() => setConfirming(true)}
+          onClose={() => setConfirming(false)}
+          onDeleting={() => setDeleted(true)}
+          onDeleted={() => navigation.goBack()}
+        />
+      )}
     </Screen>
   );
 };
 
 const styles = StyleSheet.create({
   head: { gap: 12 },
+  actions: { flexDirection: 'row', gap: 8 },
+  action: { flex: 1, minWidth: 0 },
   amount: { gap: 4 },
   skeletonCard: { gap: 16, paddingVertical: 16 },
 });

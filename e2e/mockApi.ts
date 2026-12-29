@@ -91,6 +91,8 @@ const createState = () => {
     down: false,
     /** Une seule route en panne : « GET /transactions ». */
     failing: '',
+    /** Serveur actuel, sans les routes attendues par la refonte. */
+    oldServer: false,
     sessionExpired: false,
     chatFails: false,
   };
@@ -148,6 +150,15 @@ export const mockApi = async (page: Page) => {
         state.transactions = state.transactions.filter((t) => t.categorie?.id !== id);
       }
       return json({ success: true });
+    }
+    if (request.method() === 'PUT' && resource === 'transactions' && !state.oldServer) {
+      const edited = state.transactions.find((t) => t.id === id);
+      if (!edited) return json({ message: 'Opération introuvable' }, 404);
+      const { montant, date, type, description } = body;
+      Object.assign(edited, { montant, date, type, description });
+      edited.categorie = state.categories.find((c) => c.id === body.categorie_id);
+      edited.compte = state.accounts.find((a) => a.id === body.compte_id);
+      return ok(edited);
     }
     if (request.method() === 'PUT' && resource === 'budgets') {
       Object.assign(state.categories.find((c) => c.id === id) ?? {}, body);

@@ -102,6 +102,37 @@ test('opération : copie, puis annulation depuis le message', async ({ app, api 
   await expect.poll(() => api.transactions.length).toBe(4);
 });
 
+test('opération : modification, l’origine SMS est conservée', async ({ app, api }) => {
+  api.transactions[0].description = 'SMS · Marché Dantokpa';
+  await app.reload();
+  await button(app, /^Marché Dantokpa/).click();
+  await button(app, 'Modifier').click();
+  await expect(button(app, 'Enregistrer les modifications')).toBeDisabled();
+  await button(app, /^Montant/).click();
+  await app.getByRole('button', { name: 'Effacer', exact: true }).click();
+  await button(app, 'Enregistrer les modifications').click();
+
+  await expect(text(app, 'Modifications enregistrées.')).toBeVisible();
+  await expect(text(app, /^−1.200/)).toBeVisible();
+  expect(api.transactions[0]).toMatchObject({ montant: 1_200, description: 'SMS · Marché Dantokpa' });
+});
+
+test('opération : un serveur sans modification garde la saisie et le dit', async ({ app, api }) => {
+  api.oldServer = true;
+  await button(app, /^Marché Dantokpa/).click();
+  await button(app, 'Modifier').click();
+  await app.getByLabel('Description (facultative)').fill('Marché');
+  await button(app, 'Enregistrer les modifications').click();
+  await expect(text(app, /pas encore disponible sur le serveur/)).toBeVisible();
+  await expect(app.getByLabel('Description (facultative)')).toHaveValue('Marché');
+  expect(api.transactions[0].description).toBe('Marché Dantokpa');
+
+  await button(app, 'Supprimer').click();
+  await app.getByRole('button', { name: 'Supprimer', exact: true }).last().click();
+  await expect(text(app, 'Bonjour, Awa')).toBeVisible();
+  await expect.poll(() => api.transactions.length).toBe(3);
+});
+
 test('panneau « Ajouter » : sans compte, il propose d’en créer un', async ({ app, api }) => {
   api.accounts = [];
   await app.reload();

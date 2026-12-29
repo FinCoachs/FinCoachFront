@@ -52,6 +52,7 @@ const toUser = (data: ApiUser): User => ({
   id: data.id,
   email: data.email || '',
   fullName: data.name || '',
+  photo: data.avatar?.startsWith('https://') ? data.avatar : null,
   hasProfile: Boolean(data.profil),
   // Le serveur actuel ne vérifie pas les adresses et n'envoie pas ce champ
   emailVerified: data.email_verifie !== false,

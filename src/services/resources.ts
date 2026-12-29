@@ -15,6 +15,7 @@ export type ApiUser = {
   name: string | null;
   email: string | null;
   profil: unknown;
+  avatar?: string | null;
   /** Attendu du backend : `false` tant que le code reçu par e-mail n'est pas saisi. */
   email_verifie?: boolean;
 };

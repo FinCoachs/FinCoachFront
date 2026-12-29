@@ -18,7 +18,7 @@ const SENSOR = {
 
 /** Posé sur l'application, qui garde dessous l'écran et la saisie en cours. */
 export const UnlockScreen = ({ lock }: { lock: Lock }) => {
-  const { firstName, initial, signOut } = useAuth();
+  const { firstName, initial, user, signOut } = useAuth();
   const form = useUnlock(lock);
   const [forgotten, setForgotten] = useState(false);
 
@@ -35,7 +35,7 @@ export const UnlockScreen = ({ lock }: { lock: Lock }) => {
     <Screen>
       <View style={styles.top}>
         <View style={styles.person}>
-          <Avatar initial={initial} />
+          <Avatar initial={initial} photo={user?.photo} />
           <Txt type="title" accessibilityRole="header">
             {firstName}
           </Txt>

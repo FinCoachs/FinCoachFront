@@ -14,6 +14,8 @@ export type User = {
   id: Id;
   email: string;
   fullName: string;
+  /** Photo du compte Google. */
+  photo: string | null;
   hasProfile: boolean;
   emailVerified: boolean;
 };

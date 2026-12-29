@@ -1,8 +1,9 @@
-import type { ReactNode } from 'react';
+import { type ReactNode, useState } from 'react';
 import { KeyboardAvoidingView, Platform, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { type Edge, SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BLOCK_GAP, GUTTER } from '../constants/theme';
 import { useTheme } from '../context/ThemeContext';
+import { useToastInset } from './Toast';
 import { Txt } from './Txt';
 
 const TOP: Edge[] = ['top'];
@@ -92,17 +93,17 @@ type FooterProps = {
   children: ReactNode;
   /** Détache la zone du contenu qui défile dessous. */
   raised?: boolean;
-  /** Hauteur de la zone, pour poser un message bref au-dessus. */
-  onHeight?: (height: number) => void;
 };
 
-/** Zone fixe du bas. */
-export const Footer = ({ children, raised = false, onHeight }: FooterProps) => {
+/** Zone fixe du bas. Un message bref se pose au-dessus. */
+export const Footer = ({ children, raised = false }: FooterProps) => {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
+  const [height, setHeight] = useState(0);
+  useToastInset(height);
   return (
     <View
-      onLayout={onHeight && ((e) => onHeight(e.nativeEvent.layout.height))}
+      onLayout={(e) => setHeight(e.nativeEvent.layout.height)}
       style={[
         styles.footer,
         { paddingBottom: Math.max(insets.bottom, 8) + 8 },

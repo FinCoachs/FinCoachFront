@@ -17,6 +17,7 @@ export const STORAGE_KEYS = {
   /** Anciennes versions : date de l'accord pour les SMS. */
   SMS_CONSENT: 'smsConsent',
   VERIFIED_OPERATIONS: 'verifiedOperations',
+  READ_ALERTS: 'readAlerts',
 };
 
 // Écrit par les anciennes versions (SMS lus en arrière-plan) : à effacer.
@@ -62,6 +63,7 @@ export const clearSessionStorage = () =>
     STORAGE_KEYS.CONSENTS,
     STORAGE_KEYS.SMS_CONSENT,
     STORAGE_KEYS.VERIFIED_OPERATIONS,
+    STORAGE_KEYS.READ_ALERTS,
     LEGACY_PENDING_SMS,
   );
 

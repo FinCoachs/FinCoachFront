@@ -67,7 +67,16 @@ export type ApiTransaction = {
   frais?: number | null;
   compte_destination?: { id: Id; libelle: string } | null;
 };
-export type ApiAlert = { id: Id; message: string; lue: boolean; date: string; created_at?: string | null };
+export type ApiAlert = {
+  id: Id;
+  message: string;
+  /** « alerte » pour un budget, « info » pour un rapport. */
+  type?: string;
+  lue: boolean;
+  date: string;
+  created_at?: string | null;
+  categorie_id?: Id | null;
+};
 export type ApiRecommendation = {
   categorie: string;
   label: string;
@@ -208,6 +217,8 @@ export const transactionsApi = {
 
 export const alertsApi = {
   list: () => unwrap(api.get<Envelope<ApiAlert[]>>('/alertes')),
+  /** Attendue du backend, absente aujourd'hui. */
+  markRead: (id: Id) => data(api.post(`/alertes/${id}/lire`)),
   markAllRead: () => data(api.post('/alertes/lire')),
 };
 

@@ -17,6 +17,10 @@ export const formatMoney = (n: number) => `${formatAmount(n)}${NBSP}FCFA`;
 /** « +5 000 » / « −5 000 » ; zéro s'affiche sans signe. */
 export const formatSigned = (n: number) => `${Math.round(n || 0) > 0 ? '+' : ''}${formatAmount(n)}`;
 
+/** Montants d'un texte écrit par le serveur : « 11 000 FCFA » ne se coupe plus en fin de ligne. */
+export const tidyAmounts = (text: string) =>
+  text.replace(/(\d) (?=\d{3})/g, `$1${GROUP}`).replace(/ FCFA/g, `${NBSP}FCFA`);
+
 export const formatPercent = (n: number) => `${Math.round(n)}${NBSP}%`;
 
 /** Montant abrégé, pour les axes de graphique seulement : « 150 k », « 1,2 M ». */

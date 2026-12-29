@@ -23,7 +23,7 @@ export const useCodeStep = <T>({ send, verify, onVerified }: Options<T>) => {
   const [sending, setSending] = useState(false);
   /** Code expiré ou trop d'essais : il en faut un nouveau. */
   const [spent, setSpent] = useState(false);
-  const countdown = useCountdown(RESEND_AFTER);
+  const countdown = useCountdown(() => RESEND_AFTER);
 
   const write = async (next: string) => {
     if (checking || spent) return;

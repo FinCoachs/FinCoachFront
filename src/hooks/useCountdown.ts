@@ -6,8 +6,8 @@ const from = (ms: number) => {
 };
 
 /** Compte à rebours en secondes, juste même après un passage en arrière-plan. */
-export const useCountdown = (initialMs = 0) => {
-  const [{ until, now }, setClock] = useState(() => from(initialMs));
+export const useCountdown = (initialMs: () => number = () => 0) => {
+  const [{ until, now }, setClock] = useState(() => from(initialMs()));
   const left = Math.max(0, Math.ceil((until - now) / 1000));
   const running = left > 0;
 

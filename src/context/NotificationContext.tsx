@@ -10,6 +10,7 @@ import {
   registerForPush,
 } from '../services/push';
 import { type ApiAlert, alertsApi } from '../services/resources';
+import { AUTH_STATUS, useAuth } from './AuthContext';
 import { createStrictContext } from './createStrictContext';
 
 type NotificationValue = {
@@ -29,6 +30,8 @@ const openAlerts = () => {
 };
 
 export const NotificationProvider = ({ children }: { children: ReactNode }) => {
+  // Pas de demande d'autorisation pendant les premiers pas
+  const signedIn = useAuth().status === AUTH_STATUS.SIGNED_IN;
   const [alerts, setAlerts] = useState<ApiAlert[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -55,8 +58,8 @@ export const NotificationProvider = ({ children }: { children: ReactNode }) => {
     }
   }, []);
 
-  // Ce provider n'est monté qu'une fois l'utilisateur connecté.
   useEffect(() => {
+    if (!signedIn) return;
     registerForPush();
     // eslint-disable-next-line react-hooks/set-state-in-effect -- l'état ne change qu'après la réponse du serveur
     loadAlerts();
@@ -77,7 +80,7 @@ export const NotificationProvider = ({ children }: { children: ReactNode }) => {
       stopListening();
       appState.remove();
     };
-  }, [loadAlerts]);
+  }, [loadAlerts, signedIn]);
 
   const value = useMemo(
     () => ({

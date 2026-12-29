@@ -78,7 +78,6 @@ export type ResetFields = {
 export type FinancialProfile = {
   status: string | null;
   income: string | null;
-  accounts: string[];
   goal: string | null;
   household: string | null;
 };

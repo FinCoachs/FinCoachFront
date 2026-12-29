@@ -14,6 +14,7 @@ import {
 } from '../services/storage';
 import { clearToken, getToken, setToken } from '../services/tokenStorage';
 import type { FinancialProfile, Id, User } from '../types';
+import type { Consents } from '../utils/consents';
 import { readProfile } from '../utils/financialProfile';
 import { createStrictContext } from './createStrictContext';
 
@@ -50,6 +51,11 @@ type AuthValue = Session & {
 
 const [AuthContextProvider, useAuthValue] = createStrictContext<AuthValue>('useAuth');
 
+const toConsents = (stored: ApiUser['consentements'] = {}): Consents =>
+  Object.fromEntries(
+    Object.entries(stored).map(([kind, { accorde, le }]) => [kind, { granted: accorde, at: le }]),
+  );
+
 const toUser = (data: ApiUser): User => ({
   id: data.id,
   email: data.email || '',
@@ -60,6 +66,7 @@ const toUser = (data: ApiUser): User => ({
   emailVerified: data.email_verifie !== false,
   canVerifyEmail: data.email_verifie !== undefined,
   hasPassword: data.a_mot_de_passe,
+  consents: toConsents(data.consentements),
 });
 
 /** Ce que la personne doit encore faire avant d'entrer dans l'application. */

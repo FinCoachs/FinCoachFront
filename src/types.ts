@@ -4,6 +4,7 @@ import type { CategoryStyle } from './constants/categories';
 import type { Operator } from './constants/operators';
 import type { Tint } from './constants/theme';
 import type { EntryType, TxType } from './constants/transactions';
+import type { Consents } from './utils/consents';
 
 /** Identifiants de l'API : des UUID. */
 export type Id = string;
@@ -31,6 +32,7 @@ export type User = {
   canVerifyEmail: boolean;
   /** Absent tant que le serveur ne le dit pas. Faux : compte ouvert avec Google, sans mot de passe. */
   hasPassword?: boolean;
+  consents: Consents;
 };
 
 export type Account = {

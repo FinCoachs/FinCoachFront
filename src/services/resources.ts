@@ -4,6 +4,7 @@ import type { AccountType } from '../constants/accounts';
 import type { AxiosResponse } from 'axios';
 import type { EntryType, TxType } from '../constants/transactions';
 import type { FinancialProfile, Id } from '../types';
+import type { ConsentKind } from '../utils/consents';
 import { deviceName } from './device';
 import api from './api';
 
@@ -20,6 +21,7 @@ export type ApiUser = {
   /** Attendu du backend : `false` tant que le code reçu par e-mail n'est pas saisi. */
   email_verifie?: boolean;
   a_mot_de_passe?: boolean;
+  consentements?: Partial<Record<ConsentKind, { accorde: boolean; le: string }>>;
 };
 export type ApiSession = { token: string; user: ApiUser };
 export type ApiDevice = {
@@ -150,6 +152,9 @@ export const authApi = {
     const empty = Object.values(profile).every((answer) => answer === null);
     return data(api.patch('/user/profil', { profil: empty ? null : JSON.stringify(profile) }));
   },
+  /** Attendue du backend, absente aujourd'hui. Il garde la date de chaque décision. */
+  saveConsent: (type: ConsentKind, accorde: boolean) =>
+    data(api.post('/user/consentements', { type, accorde })),
   savePushToken: (token: string) => data(api.post('/user/push-token', { token })),
 };
 

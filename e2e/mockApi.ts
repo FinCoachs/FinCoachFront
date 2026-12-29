@@ -97,6 +97,7 @@ const createState = () => {
     oldServer: false,
     sessionExpired: false,
     chatFails: false,
+    password: PASSWORD,
     emailTaken: false,
     /** Secondes d'attente imposées après trop d'essais. */
     loginBlockedFor: 0,
@@ -139,9 +140,22 @@ export const mockApi = async (page: Page) => {
         const headers = { 'retry-after': String(state.loginBlockedFor) };
         return route.fulfill({ status: 429, headers, json: { message: 'Too Many Attempts.' } });
       }
-      return body.password === PASSWORD
+      return body.password === state.password
         ? json({ token: TOKEN, user: state.user })
         : json({ message: 'Identifiants incorrects.', errors: { email: ['Identifiants incorrects.'] } }, 422);
+    }
+    if (key.startsWith('POST /forgot-password/') && state.oldServer) return json({ message: '' }, 404);
+    if (key === 'POST /forgot-password/code') {
+      state.codesSent += 1;
+      return json({ success: true });
+    }
+    if (key === 'POST /forgot-password/verifier') {
+      if (body.code === CODE) return json({ token: 'jeton-reset' });
+      return json({ message: '', errors: { code: ['Code incorrect.'] }, essais_restants: 2 }, 422);
+    }
+    if (key === 'POST /reset-password') {
+      state.password = body.password;
+      return json({ message: 'ok' });
     }
     if (key === 'POST /register') {
       if (state.emailTaken) {

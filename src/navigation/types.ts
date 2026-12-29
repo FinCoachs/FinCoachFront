@@ -24,6 +24,8 @@ export type RootStackParamList = {
   Welcome: undefined;
   Signup: undefined;
   Login: undefined;
+  /** Adresse déjà saisie à la connexion ou à l'inscription. */
+  ForgotPassword: { email?: string } | undefined;
   VerifyEmail: undefined;
   ProfileSetup: undefined;
   Main: NavigatorScreenParams<TabParamList> | undefined;

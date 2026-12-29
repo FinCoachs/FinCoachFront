@@ -14,6 +14,7 @@ import {
   TransferScreen,
   AlertsScreen,
   CategoryScreen,
+  ForgotPasswordScreen,
   LoginScreen,
   ProfileScreen,
   ProfileSetupScreen,
@@ -52,6 +53,7 @@ const SIGNED_OUT_SCREENS = (
     <Stack.Screen name="Welcome" component={WelcomeScreen} />
     <Stack.Screen name="Signup" component={SignupScreen} />
     <Stack.Screen name="Login" component={LoginScreen} />
+    <Stack.Screen name="ForgotPassword" component={ForgotPasswordScreen} />
   </>
 );
 

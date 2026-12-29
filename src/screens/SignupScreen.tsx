@@ -66,6 +66,10 @@ export const SignupScreen = ({ navigation }: StackProps<'Signup'>) => {
           {form.taken && (
             <View style={styles.links}>
               <TextButton label="Se connecter" onPress={login} />
+              <TextButton
+                label="Mot de passe oublié ?"
+                onPress={() => navigation.navigate('ForgotPassword', { email: values.email })}
+              />
             </View>
           )}
         </View>

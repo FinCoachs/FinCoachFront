@@ -90,6 +90,33 @@ test('connexion : refus, blocage, puis succès conservé au rechargement', async
   await expect(text(app, 'Bonjour, Awa')).toBeVisible();
 });
 
+test('mot de passe oublié : code, nouveau mot de passe, puis connexion', async ({ app, api }) => {
+  await button(app, 'J’ai déjà un compte').click();
+  await app.getByLabel('E-mail').fill('awa@test.dev');
+  await button(app, 'Mot de passe oublié ?').click();
+
+  api.oldServer = true;
+  await button(app, 'Recevoir le code').click();
+  await expect(text(app, /Rien n’a été envoyé/)).toBeVisible();
+  api.oldServer = false;
+  await button(app, 'Recevoir le code').click();
+  await expect(text(app, 'Étape 2 sur 3')).toBeVisible();
+
+  // La flèche ramène à l'adresse, pas à la connexion
+  await button(app, 'Retour').click();
+  await expect(text(app, 'Étape 1 sur 3')).toBeVisible();
+  await button(app, 'Recevoir le code').click();
+  await app.getByLabel('Code à 6 chiffres').fill(CODE);
+
+  await expect(text(app, 'Étape 3 sur 3')).toBeVisible();
+  await app.getByLabel('Nouveau mot de passe').fill('court');
+  await button(app, 'Enregistrer et se connecter').click();
+  await expect(text(app, /Il manque 3.caractères/)).toBeVisible();
+  await app.getByLabel('Nouveau mot de passe').fill('nouveau-mot-de-passe');
+  await button(app, 'Enregistrer et se connecter').click();
+  await expect(text(app, 'Bonjour, Awa')).toBeVisible();
+});
+
 test('serveur en panne au démarrage : la session est gardée', async ({ app, api }) => {
   await signIn(app);
   api.down = true;

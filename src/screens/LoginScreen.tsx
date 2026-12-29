@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import type { TextInput } from 'react-native';
+import { StyleSheet, type TextInput, View } from 'react-native';
 import { EmailField } from '../components/auth/EmailField';
 import { GoogleSignIn } from '../components/auth/GoogleSignIn';
 import { useGoogleAuth } from '../hooks/useGoogleAuth';
@@ -10,6 +10,7 @@ import { Button } from '../ui/Button';
 import { Field } from '../ui/Field';
 import { Header } from '../ui/Header';
 import { Body, Footer, Screen } from '../ui/Screen';
+import { TextButton } from '../ui/TextButton';
 
 export const LoginScreen = ({ navigation }: StackProps<'Login'>) => {
   const form = useLogin();
@@ -54,21 +55,35 @@ export const LoginScreen = ({ navigation }: StackProps<'Login'>) => {
           submitBehavior="submit"
           onSubmitEditing={() => password.current?.focus()}
         />
-        <Field
-          ref={password}
-          label="Mot de passe"
-          value={values.password}
-          onChangeText={(text) => patch({ password: text })}
-          error={errors.password}
-          secret
-          autoCapitalize="none"
-          autoCorrect={false}
-          autoComplete="current-password"
-          textContentType="password"
-          returnKeyType="go"
-          onSubmitEditing={form.submit}
-        />
+        <View>
+          <Field
+            ref={password}
+            label="Mot de passe"
+            value={values.password}
+            onChangeText={(text) => patch({ password: text })}
+            error={errors.password}
+            secret
+            autoCapitalize="none"
+            autoCorrect={false}
+            autoComplete="current-password"
+            textContentType="password"
+            returnKeyType="go"
+            onSubmitEditing={form.submit}
+          />
+          <View style={styles.forgot}>
+            <TextButton
+              label="Mot de passe oublié ?"
+              onPress={() => navigation.navigate('ForgotPassword', { email: values.email })}
+              disabled={saving}
+            />
+          </View>
+        </View>
       </Body>
     </Screen>
   );
 };
+
+const styles = StyleSheet.create({
+  // Le texte du lien s'aligne sur le champ
+  forgot: { alignSelf: 'flex-start', marginLeft: -12 },
+});

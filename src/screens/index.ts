@@ -6,6 +6,7 @@ export { BudgetsScreen } from './BudgetsScreen';
 export { CategoryScreen } from './CategoryScreen';
 export { CoachIAScreen } from './CoachIAScreen';
 export { DashboardScreen } from './DashboardScreen';
+export { ForgotPasswordScreen } from './ForgotPasswordScreen';
 export { LoginScreen } from './LoginScreen';
 export { OperationFormScreen } from './OperationFormScreen';
 export { OperationScreen } from './OperationScreen';

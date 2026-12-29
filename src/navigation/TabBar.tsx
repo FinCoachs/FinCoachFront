@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import type { BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import { Animated, Easing, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { DURATION, RADIUS } from '../constants/theme';
+import { DURATION, RADIUS, TAB_BAR_HEIGHT } from '../constants/theme';
 import { useTheme } from '../context/ThemeContext';
 import { useReduceMotion } from '../hooks/useReduceMotion';
 import { type Glyph, Icon } from '../ui/Icon';
@@ -17,9 +17,6 @@ const TABS: Record<keyof TabParamList, { label: string; icon: Glyph }> = {
   Coach: { label: 'Coach', icon: 'chatbubbles' },
 };
 const MIDDLE = 2;
-
-/** Hauteur de la barre, sans la zone réservée au système. */
-export const TAB_BAR_HEIGHT = 64;
 
 type Props = BottomTabBarProps & {
   /** Panneau « Ajouter » ouvert : le plus devient une croix. */

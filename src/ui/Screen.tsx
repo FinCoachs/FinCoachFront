@@ -1,43 +1,58 @@
 import type { ReactNode } from 'react';
-import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
-import { type Edge, SafeAreaView } from 'react-native-safe-area-context';
+import { KeyboardAvoidingView, Platform, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { type Edge, SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BLOCK_GAP, GUTTER } from '../constants/theme';
 import { useTheme } from '../context/ThemeContext';
 import { Txt } from './Txt';
 
-const UNDER_TABS: Edge[] = ['top'];
+const TOP: Edge[] = ['top'];
 const FULL: Edge[] = ['top', 'bottom'];
 
 type ScreenProps = {
   children: ReactNode;
   /** Écran affiché au-dessus de la barre d'onglets, qui protège déjà le bas. */
   tab?: boolean;
+  /** Bas de l'écran, avec l'action principale : voir `Footer`. */
+  footer?: ReactNode;
 };
 
-export const Screen = ({ children, tab = false }: ScreenProps) => {
+export const Screen = ({ children, tab = false, footer }: ScreenProps) => {
   const { colors } = useTheme();
   return (
     <SafeAreaView
-      edges={tab ? UNDER_TABS : FULL}
-      style={[styles.screen, { backgroundColor: colors.background }]}
+      edges={tab || footer ? TOP : FULL}
+      style={[styles.fill, { backgroundColor: colors.background }]}
     >
-      {children}
+      <KeyboardAvoidingView style={styles.fill} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
+        {children}
+        {footer}
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 };
 
 type BodyProps = {
   children: ReactNode;
+  /** Formulaire : 24 entre deux champs au lieu de 32 entre deux blocs. */
+  form?: boolean;
+  /** Le contenu se centre s'il ne remplit pas l'écran. */
+  center?: boolean;
   refreshing?: boolean;
   onRefresh?: () => void;
 };
 
-/** Contenu défilant : marges de 16 et 32 entre deux blocs. */
-export const Body = ({ children, refreshing = false, onRefresh }: BodyProps) => {
+/** Contenu défilant, avec les marges du système. */
+export const Body = ({
+  children,
+  form = false,
+  center = false,
+  refreshing = false,
+  onRefresh,
+}: BodyProps) => {
   const { colors } = useTheme();
   return (
     <ScrollView
-      contentContainerStyle={styles.body}
+      contentContainerStyle={[styles.body, form && styles.form, center && styles.center]}
       keyboardShouldPersistTaps="handled"
       refreshControl={
         onRefresh && (
@@ -73,14 +88,37 @@ export const Section = ({ title, action, children }: SectionProps) => (
   </View>
 );
 
-/** Zone fixe du bas, où se trouve l'action principale. */
-export const Footer = ({ children }: { children: ReactNode }) => (
-  <View style={styles.footer}>{children}</View>
-);
+type FooterProps = {
+  children: ReactNode;
+  /** Détache la zone du contenu qui défile dessous. */
+  raised?: boolean;
+  /** Hauteur de la zone, pour poser un message bref au-dessus. */
+  onHeight?: (height: number) => void;
+};
+
+/** Zone fixe du bas. */
+export const Footer = ({ children, raised = false, onHeight }: FooterProps) => {
+  const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
+  return (
+    <View
+      onLayout={onHeight && ((e) => onHeight(e.nativeEvent.layout.height))}
+      style={[
+        styles.footer,
+        { paddingBottom: Math.max(insets.bottom, 8) + 8 },
+        raised && { backgroundColor: colors.card, boxShadow: colors.barShadow },
+      ]}
+    >
+      {children}
+    </View>
+  );
+};
 
 const styles = StyleSheet.create({
-  screen: { flex: 1 },
+  fill: { flex: 1 },
   body: { flexGrow: 1, paddingHorizontal: GUTTER, paddingTop: 24, paddingBottom: 32, gap: BLOCK_GAP },
+  form: { paddingTop: 8, paddingBottom: 24, gap: 24 },
+  center: { justifyContent: 'center' },
   section: { gap: 16 },
   // La zone d'appui de l'action (48) déborde sur les espaces, sans pousser le contenu
   sectionHead: {
@@ -92,5 +130,5 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   sectionTitle: { flexShrink: 1 },
-  footer: { paddingHorizontal: GUTTER, paddingTop: 12, paddingBottom: 16, gap: 12 },
+  footer: { paddingHorizontal: GUTTER, paddingTop: 12, gap: 8 },
 });

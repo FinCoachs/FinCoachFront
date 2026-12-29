@@ -131,6 +131,8 @@ export type TypeName = keyof typeof TYPE;
 // Espaces permis : 4, 8, 12, 16, 20, 24, 32, 48. Rien entre deux.
 export const GUTTER = 16;
 export const BLOCK_GAP = 32;
+/** Hauteur de la barre d'onglets, sans la zone réservée au système. */
+export const TAB_BAR_HEIGHT = 64;
 
 export const RADIUS = { badge: 8, field: 14, card: 20, sheet: 24, full: 999 };
 

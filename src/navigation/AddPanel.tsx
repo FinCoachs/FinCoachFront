@@ -1,12 +1,11 @@
 import { type ReactNode, useEffect, useState } from 'react';
 import { Animated, BackHandler, Easing, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { DURATION, GUTTER, RADIUS } from '../constants/theme';
+import { DURATION, GUTTER, RADIUS, TAB_BAR_HEIGHT } from '../constants/theme';
 import { useTheme } from '../context/ThemeContext';
 import { useReduceMotion } from '../hooks/useReduceMotion';
 import { IconButton } from '../ui/IconButton';
 import { Txt } from '../ui/Txt';
-import { TAB_BAR_HEIGHT } from './TabBar';
 
 type Props = { visible: boolean; onClose: () => void; children: ReactNode };
 

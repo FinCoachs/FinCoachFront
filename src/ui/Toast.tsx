@@ -15,8 +15,8 @@ type ToastOptions = {
   /** « Annuler », « Réessayer ». */
   action?: string;
   onAction?: () => void;
-  /** Hauteur à laisser libre sous le message : barre d'onglets, bouton fixe. */
-  offset?: number;
+  /** Hauteur occupée en bas de l'écran, zone du système comprise : bouton fixe, barre d'onglets. */
+  above?: number;
 };
 type ToastValue = { showToast: (toast: ToastOptions) => void; hideToast: () => void };
 
@@ -43,7 +43,7 @@ const ToastView = ({ toast, onHide }: { toast: ToastOptions; onHide: () => void 
     return () => clearTimeout(timer);
   }, [onHide]);
 
-  const { text, error = false, action, onAction, offset = 0 } = toast;
+  const { text, error = false, action, onAction, above } = toast;
   return (
     <Animated.View
       accessibilityRole="alert"
@@ -51,7 +51,7 @@ const ToastView = ({ toast, onHide }: { toast: ToastOptions; onHide: () => void 
       style={[
         styles.toast,
         {
-          bottom: Math.max(insets.bottom, 16) + 16 + offset,
+          bottom: above === undefined ? Math.max(insets.bottom, 16) + 16 : above + 12,
           backgroundColor: colors.surfaceHigh,
           boxShadow: colors.cardShadow,
           opacity: progress,

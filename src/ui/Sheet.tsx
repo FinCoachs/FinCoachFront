@@ -24,6 +24,8 @@ type Props = {
   onClose: () => void;
   /** `false` si le contenu gère son propre défilement. */
   scroll?: boolean;
+  /** Sans croix : la réponse se donne avec les boutons du panneau. */
+  closable?: boolean;
   /** Boutons fixes sous le contenu. */
   footer?: ReactNode;
   children: ReactNode;
@@ -33,7 +35,15 @@ const EASE_IN = Easing.bezier(0.2, 0.8, 0.2, 1);
 const EASE_OUT = Easing.bezier(0.4, 0, 1, 1);
 
 /** Panneau qui monte du bas, sur un voile. */
-export const Sheet = ({ visible, title, onClose, scroll = true, footer, children }: Props) => {
+export const Sheet = ({
+  visible,
+  title,
+  onClose,
+  scroll = true,
+  closable = true,
+  footer,
+  children,
+}: Props) => {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
@@ -81,7 +91,7 @@ export const Sheet = ({ visible, title, onClose, scroll = true, footer, children
             <Txt type="heading" accessibilityRole="header" style={styles.title}>
               {title}
             </Txt>
-            <IconButton icon="close" label="Fermer" onPress={onClose} />
+            {closable && <IconButton icon="close" label="Fermer" onPress={onClose} />}
           </View>
           {scroll ? (
             <ScrollView

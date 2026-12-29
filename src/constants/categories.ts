@@ -35,6 +35,26 @@ export const DEFAULT_CATEGORIES: CategoryModel[] = [
   model('Autre revenu', INCOME, 'sauge', 'cash'),
 ];
 
+/** Icônes proposées, avec leur nom pour le lecteur d'écran. */
+export const ICON_NAMES = {
+  restaurant: 'Repas',
+  bus: 'Transport',
+  key: 'Clé',
+  flash: 'Électricité',
+  'phone-portrait': 'Téléphone',
+  medkit: 'Santé',
+  school: 'École',
+  people: 'Famille',
+  'game-controller': 'Jeux',
+  'bag-handle': 'Achats',
+  card: 'Carte',
+  briefcase: 'Travail',
+  storefront: 'Boutique',
+  gift: 'Cadeau',
+  cash: 'Argent',
+} satisfies Partial<Record<Glyph, string>>;
+export type IconChoice = keyof typeof ICON_NAMES;
+
 /** Icône d'une catégorie dont on ne sait rien. */
 export const FALLBACK_STYLE: CategoryStyle = { icon: 'grid', tint: 'mauve' };
 

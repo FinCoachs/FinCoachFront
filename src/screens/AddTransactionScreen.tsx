@@ -44,14 +44,14 @@ const Field = ({ label, action, children }: { label: string; action?: ReactNode;
   );
 };
 
-export const AddTransactionScreen = ({ navigation }: StackProps<'AddTransaction'>) => {
+export const AddTransactionScreen = ({ navigation, route }: StackProps<'AddTransaction'>) => {
   const { colors } = useTheme();
   const styles = getStyles(colors);
   const { addTransaction } = useTransactions();
   const { categories, error: categoriesError, reload: reloadCategories, addCategory } = useCategories();
   const { accounts, error: accountsError, reload: reloadAccounts } = useAccounts();
 
-  const [type, setType] = useState<EntryType>(TX_TYPE.EXPENSE);
+  const [type, setType] = useState<EntryType>(route.params?.type ?? TX_TYPE.EXPENSE);
   const [digits, setDigits] = useState('');
   const [date, setDate] = useState(() => new Date());
   const [description, setDescription] = useState('');

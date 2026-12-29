@@ -1,6 +1,7 @@
 import type { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
 import type { CompositeScreenProps, NavigatorScreenParams } from '@react-navigation/native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import type { EntryType } from '../constants/transactions';
 
 export type RootStackParamList = {
   Welcome: undefined;
@@ -9,7 +10,7 @@ export type RootStackParamList = {
   ProfileSetup: undefined;
   Main: NavigatorScreenParams<TabParamList> | undefined;
   Profile: undefined;
-  AddTransaction: undefined;
+  AddTransaction: { type?: EntryType } | undefined;
   SmsImport: undefined;
   Recommandations: undefined;
   Reports: undefined;

@@ -1,9 +1,9 @@
 const STEPS = [1, 2, 2.5, 5, 10];
 
 /** Plus petit pas « rond » (1, 2, 2,5 ou 5 fois une puissance de dix) au moins égal à `min`. */
-const niceStep = (min: number) => {
+const niceStep = (min: number, steps = STEPS) => {
   const power = 10 ** Math.floor(Math.log10(Math.max(min, 1)));
-  return (STEPS.find((s) => s * power >= min) ?? 10) * power;
+  return (steps.find((s) => s * power >= min) ?? 10) * power;
 };
 
 /** Axe de trois graduations rondes qui contient tous les points. */
@@ -18,6 +18,14 @@ export const chartScale = (points: number[]) => {
     min = Math.floor(low / step) * step;
   }
   return { min, max: min + 2 * step, ticks: [min + 2 * step, min + step, min] };
+};
+
+const BAR_STEPS = [1, 2, 2.5, 3, 4, 5, 10];
+
+/** Trois graduations rondes à partir de zéro, de haut en bas. */
+export const barTicks = (values: number[]) => {
+  const step = niceStep(Math.max(...values, 1000) / 2, BAR_STEPS);
+  return [2 * step, step, 0];
 };
 
 /** Tracé SVG des points dans un carré de 100 par 100. */

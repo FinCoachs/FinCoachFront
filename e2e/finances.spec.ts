@@ -293,7 +293,7 @@ test('budgets : mois passé en lecture seule, plafond fixé', async ({ app, api 
   await button(app, 'Mois suivant').click();
   await button(app, 'Fixer un plafond pour Loisirs').click();
   await app.getByLabel('Plafond mensuel').fill('25000');
-  await button(app, 'Enregistrer').click();
+  await button(app, 'Enregistrer le plafond').click();
   await expect(button(app, /^Loisirs, 0.% du plafond/)).toBeVisible();
   expect(api.categories.at(-1)).toMatchObject({ libelle: 'Loisirs', plafond: 25_000 });
 });
@@ -309,17 +309,54 @@ test('détail d’une catégorie : reste, mois précédents, saisie préremplie'
   await expect(app.getByRole('button', { name: 'Transport', exact: true, pressed: true })).toBeVisible();
 });
 
-test('budget : la suppression annonce les opérations perdues', async ({ app, api }) => {
+test('catégorie supprimée : ses opérations passent dans une autre', async ({ app, api }) => {
   await openTab(app, 'Budgets');
-  await expect(text(app, 'Avec plafond')).toBeVisible();
   await button(app, /^Transport, .*95\s%/).click();
   await button(app, 'Modifier la catégorie').click();
   await button(app, 'Supprimer la catégorie').click();
-  await expect(text(app, 'supprimera aussi 1 opération')).toBeVisible();
+  await expect(text(app, /1.opération utilise cette catégorie/)).toBeVisible();
+  await button(app, 'Alimentation').click();
+  await button(app, 'Déplacer vers Alimentation').click();
 
-  await app.getByRole('button', { name: 'Supprimer', exact: true }).click();
+  await expect(text(app, 'Opérations déplacées vers Alimentation.')).toBeVisible();
   await expect(app.getByRole('button', { name: /^Transport/ })).toHaveCount(0);
   expect(api.categories.map((c) => c.libelle)).toEqual(['Alimentation', 'Salaire']);
+  expect(api.transactions).toHaveLength(4);
+  expect(api.transactions[1].categorie?.libelle).toBe('Alimentation');
+});
+
+test('ancien serveur : une catégorie utilisée ne se supprime pas', async ({ app, api }) => {
+  api.oldServer = true;
+  await openTab(app, 'Budgets');
+  await button(app, /^Transport, .*95\s%/).click();
+  await button(app, 'Modifier la catégorie').click();
+  await button(app, 'Supprimer la catégorie').click();
+  await button(app, 'Alimentation').click();
+  await button(app, 'Déplacer vers Alimentation').click();
+  await expect(text(app, /Rien n’a été supprimé/)).toBeVisible();
+  expect(api.categories).toHaveLength(3);
+  expect(api.transactions).toHaveLength(4);
+});
+
+test('nouvelle catégorie : nom déjà pris, icône et type', async ({ app, api }) => {
+  await openTab(app, 'Budgets');
+  await button(app, 'Nouvelle catégorie').click();
+  await app.getByLabel('Nom', { exact: true }).fill('transport');
+  await app.getByLabel('Plafond mensuel (facultatif)').fill('0');
+  await button(app, 'Créer la catégorie').click();
+  await expect(text(app, /porte déjà ce nom/)).toBeVisible();
+  await expect(text(app, /supérieur à 0/)).toBeVisible();
+
+  await app.getByLabel('Nom', { exact: true }).fill('Primes');
+  await app.getByRole('radio', { name: 'Revenu' }).click();
+  await expect(app.getByLabel('Plafond mensuel (facultatif)')).toHaveCount(0);
+  await app.getByRole('radio', { name: 'Cadeau' }).click();
+  await button(app, 'Fermer').click();
+  await expect(text(app, 'Quitter sans enregistrer ?')).toBeVisible();
+  await button(app, 'Continuer la saisie').click();
+  await button(app, 'Créer la catégorie').click();
+  await expect(button(app, /^Primes, 0/)).toBeVisible();
+  expect(api.categories.at(-1)).toMatchObject({ libelle: 'Primes', plafond: null });
 });
 
 test('statistiques et alertes', async ({ app, api }) => {

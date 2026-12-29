@@ -1,11 +1,10 @@
 import { useEffect, useState } from 'react';
-import { BottomSheet, CategoryForm } from '../components';
 import { LeaveSheet } from '../components/LeaveSheet';
+import { CategorySheet } from '../components/budgets/CategorySheet';
 import { AccountPicker } from '../components/operations/AccountPicker';
 import { CategoryPicker } from '../components/operations/CategoryPicker';
 import { DeleteOperationSheet } from '../components/operations/DeleteOperationSheet';
 import { TX_TYPE } from '../constants/transactions';
-import { useCategories } from '../context/CategoriesContext';
 import { useMoney } from '../context/PrivacyContext';
 import { useTransactions } from '../context/TransactionsContext';
 import { useLeaveGuard } from '../hooks/useLeaveGuard';
@@ -33,7 +32,6 @@ const TYPES = [
 export const OperationFormScreen = ({ navigation, route }: StackProps<'OperationForm'>) => {
   const { showToast } = useToast();
   const { money } = useMoney();
-  const { addCategory } = useCategories();
   const { transactions } = useTransactions();
   const undo = useUndoOperation();
   const start = route.params;
@@ -190,15 +188,12 @@ export const OperationFormScreen = ({ navigation, route }: StackProps<'Operation
         />
       )}
       <LeaveSheet guard={guard} />
-      <BottomSheet visible={creating} title="Nouvelle catégorie" onClose={() => setCreating(false)}>
-        <CategoryForm
-          onSubmit={async (fields) => {
-            const created = await addCategory({ ...fields, type: draft.type });
-            patch({ categoryId: created.id });
-            setCreating(false);
-          }}
-        />
-      </BottomSheet>
+      <CategorySheet
+        visible={creating}
+        type={draft.type}
+        onClose={() => setCreating(false)}
+        onSaved={(categoryId) => patch({ categoryId })}
+      />
     </Screen>
   );
 };

@@ -1,8 +1,7 @@
 import { useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { BottomSheet } from '../components';
-import { EditCategory } from '../components/EditCategory';
 import { CategoryHead } from '../components/budgets/CategoryHead';
+import { CategorySheet } from '../components/budgets/CategorySheet';
 import { TX_TYPE } from '../constants/transactions';
 import { useCategories } from '../context/CategoriesContext';
 import { useTransactions } from '../context/TransactionsContext';
@@ -68,7 +67,7 @@ export const CategoryScreen = ({ navigation, route }: StackProps<'Category'>) =>
   const operationsCtx = useTransactions();
   const { id } = route.params;
   const { shown: category, markClosing } = useClosingCopy(categories.find((c) => c.id === id));
-  const [editing, setEditing] = useState(false);
+  const [sheet, setSheet] = useState<'edit' | 'limit' | null>(null);
 
   const ready = categoriesCtx.ready && operationsCtx.ready;
   const error = categoriesCtx.error || operationsCtx.error;
@@ -98,7 +97,7 @@ export const CategoryScreen = ({ navigation, route }: StackProps<'Category'>) =>
     >
       <Header title={category?.libelle ?? 'Catégorie'} onBack={() => navigation.goBack()}>
         {category && (
-          <IconButton icon="create" label="Modifier la catégorie" onPress={() => setEditing(true)} />
+          <IconButton icon="create" label="Modifier la catégorie" onPress={() => setSheet('edit')} />
         )}
       </Header>
       <Banner variant="error" text={error} action="Réessayer" onAction={retry} />
@@ -117,23 +116,26 @@ export const CategoryScreen = ({ navigation, route }: StackProps<'Category'>) =>
         {ready && category && (
           <Detail
             category={category}
-            onSetLimit={() => setEditing(true)}
+            onSetLimit={() => setSheet('limit')}
             onOpen={(tx) => navigation.navigate('Operation', { id: tx.id })}
           />
         )}
         {ready && !category && <EmptyState icon="pie-chart" text="Cette catégorie n’existe plus." />}
       </Body>
 
-      <BottomSheet visible={editing} title="Modifier la catégorie" onClose={() => setEditing(false)}>
-        {category && (
-          <EditCategory
-            category={category}
-            onDone={() => setEditing(false)}
-            onDelete={markClosing}
-            onDeleted={() => navigation.goBack()}
-          />
-        )}
-      </BottomSheet>
+      {category && (
+        <CategorySheet
+          visible={!!sheet}
+          category={category}
+          limitOnly={sheet === 'limit'}
+          onClose={() => setSheet(null)}
+          onDelete={markClosing}
+          onDeleted={() => {
+            setSheet(null);
+            navigation.goBack();
+          }}
+        />
+      )}
     </Screen>
   );
 };

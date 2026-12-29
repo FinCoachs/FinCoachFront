@@ -1,10 +1,8 @@
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { BottomSheet, CategoryForm } from '../components';
-import { EditCategory } from '../components/EditCategory';
 import { BudgetSummary, BudgetSummarySkeleton } from '../components/budgets/BudgetSummary';
 import { CategoryRow } from '../components/budgets/CategoryRow';
-import { useCategories } from '../context/CategoriesContext';
+import { CategorySheet } from '../components/budgets/CategorySheet';
 import { useBudgets } from '../hooks/useBudgets';
 import type { TabProps } from '../navigation/types';
 import type { Category, Id } from '../types';
@@ -19,10 +17,8 @@ import { Body, Screen, Section } from '../ui/Screen';
 import { ListSkeleton } from '../ui/Skeleton';
 
 export const BudgetsScreen = ({ navigation }: TabProps<'Budgets'>) => {
-  const { addCategory } = useCategories();
   const { month, setMonth, current, budgets, unlimited, income, ...list } = useBudgets();
-  const [sheet, setSheet] = useState<'create' | Category | null>(null); // ou la catégorie à modifier
-  const closeSheet = () => setSheet(null);
+  const [sheet, setSheet] = useState<'create' | Category | null>(null); // ou la catégorie à plafonner
   const open = (id: Id) => navigation.navigate('Category', { id });
 
   return (
@@ -108,21 +104,12 @@ export const BudgetsScreen = ({ navigation }: TabProps<'Budgets'>) => {
         )}
       </Body>
 
-      <BottomSheet
+      <CategorySheet
         visible={!!sheet}
-        title={sheet === 'create' ? 'Nouvelle catégorie' : 'Modifier la catégorie'}
-        onClose={closeSheet}
-      >
-        {sheet === 'create' && (
-          <CategoryForm
-            onSubmit={async (fields) => {
-              await addCategory(fields);
-              closeSheet();
-            }}
-          />
-        )}
-        {sheet && sheet !== 'create' && <EditCategory key={sheet.id} category={sheet} onDone={closeSheet} />}
-      </BottomSheet>
+        category={sheet === 'create' ? null : sheet}
+        limitOnly={sheet !== 'create'}
+        onClose={() => setSheet(null)}
+      />
     </Screen>
   );
 };

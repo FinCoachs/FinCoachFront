@@ -167,6 +167,13 @@ export const mockApi = async (page: Page) => {
       if (!edited) return json({ message: 'Opération introuvable' }, 404);
       return ok(Object.assign(edited, operationOf(body)));
     }
+    const [, movedId] = key.match(/^POST \/budgets\/([^/]+)\/reclasser$/) ?? [];
+    if (movedId && !state.oldServer) {
+      const target = state.categories.find((c) => c.id === body.vers);
+      if (!target) return json({ message: 'Catégorie introuvable' }, 404);
+      state.transactions.filter((t) => t.categorie?.id === movedId).forEach((t) => (t.categorie = target));
+      return json({ success: true });
+    }
     if (request.method() === 'PUT' && resource === 'budgets') {
       Object.assign(state.categories.find((c) => c.id === id) ?? {}, body);
       return json({ success: true });

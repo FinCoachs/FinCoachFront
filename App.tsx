@@ -12,6 +12,7 @@ import { PrivacyProvider } from './src/context/PrivacyContext';
 import { ThemeProvider, useTheme } from './src/context/ThemeContext';
 import { AppNavigator } from './src/navigation';
 import { logError } from './src/services/logger';
+import { ToastProvider } from './src/ui/Toast';
 
 SplashScreen.preventAutoHideAsync().catch((e) => logError('splash', e));
 
@@ -43,7 +44,9 @@ export default function App() {
         <ThemedStatusBar />
         <PrivacyProvider>
           <AuthProvider>
-            <AppNavigator />
+            <ToastProvider>
+              <AppNavigator />
+            </ToastProvider>
           </AuthProvider>
         </PrivacyProvider>
       </ThemeProvider>

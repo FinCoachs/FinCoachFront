@@ -34,7 +34,7 @@ const emptyDraft = (start: Partial<OperationDraft>): OperationDraft => ({
  * Avec `edited`, modifie cette opération au lieu d'en créer une.
  */
 export const useOperationForm = (start: Partial<OperationDraft>, edited?: Transaction) => {
-  const { accounts, ...accountsCtx } = useAccounts();
+  const { accounts, allAccounts, ...accountsCtx } = useAccounts();
   const { categories, ...categoriesCtx } = useCategories();
   const { transactions, addTransaction, updateTransaction } = useTransactions();
 
@@ -49,7 +49,8 @@ export const useOperationForm = (start: Partial<OperationDraft>, edited?: Transa
 
   // Une opération dont le compte a été supprimé n'est pas rattachée d'office à un autre
   const proposedId = edited ? null : defaultAccountId(accounts, transactions);
-  const account = accounts.find((a) => a.id === draft.accountId) ?? accounts.find((a) => a.id === proposedId);
+  const account =
+    allAccounts.find((a) => a.id === draft.accountId) ?? accounts.find((a) => a.id === proposedId);
   const category = categories.find((c) => c.id === draft.categoryId);
   const choices = useMemo(
     () => byUsage(categoriesFor(categories, draft.type), transactions, draft.type),

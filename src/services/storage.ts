@@ -10,6 +10,7 @@ export const STORAGE_KEYS = {
   /** Anciennes versions : couleur seule. */
   CATEGORY_COLORS: 'categoryColors',
   CATEGORY_STYLES: 'categoryStyles',
+  ACCOUNT_EXTRAS: 'accountExtras',
   SMS_CONSENT: 'smsConsent',
   VERIFIED_OPERATIONS: 'verifiedOperations',
 };
@@ -52,6 +53,7 @@ export const clearSessionStorage = () =>
     STORAGE_KEYS.ONBOARDING,
     STORAGE_KEYS.CATEGORY_COLORS,
     STORAGE_KEYS.CATEGORY_STYLES,
+    STORAGE_KEYS.ACCOUNT_EXTRAS,
     STORAGE_KEYS.SMS_CONSENT,
     STORAGE_KEYS.VERIFIED_OPERATIONS,
     LEGACY_PENDING_SMS,

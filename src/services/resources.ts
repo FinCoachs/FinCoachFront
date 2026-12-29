@@ -1,3 +1,4 @@
+import type { AccountType } from '../constants/accounts';
 // Toutes les routes de l'API utilisées par l'application, regroupées par ressource.
 import type { AxiosResponse } from 'axios';
 import type { EntryType, TxType } from '../constants/transactions';
@@ -10,7 +11,17 @@ type Envelope<T> = { data: T };
 
 export type ApiUser = { id: Id; name: string | null; email: string | null; profil: unknown };
 export type ApiSession = { token: string; user: ApiUser };
-export type ApiAccount = { id: Id; libelle: string; numero: string; solde: number | null };
+export type ApiAccount = {
+  id: Id;
+  libelle: string;
+  numero: string;
+  solde: number | null;
+  // Attendus du backend, absents aujourd'hui (voir docs/contrat-api-refonte.md)
+  type?: AccountType | null;
+  couleur?: string | null;
+  ordre?: number | null;
+  archive?: boolean;
+};
 export type ApiCategory = {
   id: Id;
   libelle: string;
@@ -100,6 +111,8 @@ export const authApi = {
 export const accountsApi = {
   list: () => unwrap(api.get<Envelope<ApiAccount[]>>('/comptes/')),
   create: (fields: NewAccount) => unwrap(api.post<Envelope<ApiAccount>>('/comptes/', fields)),
+  /** Attendu du backend, absent aujourd'hui. */
+  reorder: (ids: Id[]) => data(api.put('/comptes/ordre', { ids })),
   remove: (id: Id) => data(api.delete(`/comptes/${id}`)),
 };
 

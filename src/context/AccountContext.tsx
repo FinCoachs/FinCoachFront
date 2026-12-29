@@ -1,31 +1,51 @@
 import { type ReactNode, useCallback, useEffect, useMemo } from 'react';
-import { detectAccountKind } from '../constants/accounts';
+import { KIND_OF_TYPE, detectAccountKind } from '../constants/accounts';
 import { accountTint } from '../constants/operators';
 import { TINTS } from '../constants/theme';
 import { type Reload, useRemoteList } from '../hooks/useRemoteList';
+import { isRouteMissing } from '../services/api';
 import { type ApiAccount, type NewAccount, accountsApi } from '../services/resources';
+import { STORAGE_KEYS, readJson, writeJson } from '../services/storage';
 import type { Account, Id } from '../types';
+import { type AccountExtras, type SavedAccounts, sortByOrder, sumBalances } from '../utils/accounts';
+import { isTint } from '../utils/categoryStyle';
 import { isAutoAccountNumber } from '../utils/smsImport';
 import { createStrictContext } from './createStrictContext';
 
-const normalizeAccount = (acc: ApiAccount): Account => {
-  const tint = accountTint(acc.libelle);
+const NOTHING_SAVED: SavedAccounts = { order: [], extras: {} };
+const readSaved = () => readJson<SavedAccounts>(STORAGE_KEYS.ACCOUNT_EXTRAS, NOTHING_SAVED);
+
+// Le backend ne stocke pas encore le type, la couleur, l'ordre et l'archivage : ils
+// sont gardés sur l'appareil. Ses champs passent en premier dès qu'il les renvoie.
+const normalizeAccount = (acc: ApiAccount, saved: AccountExtras = {}): Account => {
+  const tint = isTint(acc.couleur) ? acc.couleur : (saved.tint ?? accountTint(acc.libelle));
   return {
     id: acc.id,
     name: acc.libelle,
     balance: acc.solde ?? 0,
     numero: acc.numero,
     displayNumber: isAutoAccountNumber(acc.numero) ? null : acc.numero,
-    kind: detectAccountKind(acc.libelle),
+    kind: acc.type ? KIND_OF_TYPE[acc.type] : (saved.kind ?? detectAccountKind(acc.libelle)),
     tint,
+    archived: acc.archive ?? saved.archived ?? false,
     bg: TINTS[tint].dark,
   };
 };
 
-const fetchAccounts = async () => (await accountsApi.list()).map(normalizeAccount);
+const fetchAccounts = async () => {
+  const [list, saved] = await Promise.all([accountsApi.list(), readSaved()]);
+  const accounts = list.map((acc) => normalizeAccount(acc, saved.extras[acc.id]));
+  const ranked = list.filter((acc) => typeof acc.ordre === 'number');
+  const remoteOrder = ranked.sort((a, b) => (a.ordre ?? 0) - (b.ordre ?? 0)).map((acc) => acc.id);
+  return sortByOrder(accounts, remoteOrder.length > 0 ? remoteOrder : saved.order);
+};
 
 type AccountValue = {
+  /** Comptes en service, dans l'ordre choisi. */
   accounts: Account[];
+  archived: Account[];
+  /** Comptes en service et archivés : pour retrouver celui d'une opération. */
+  allAccounts: Account[];
   loading: boolean;
   /** Liste reçue au moins une fois. */
   ready: boolean;
@@ -34,6 +54,8 @@ type AccountValue = {
   /** Renvoie l'identifiant du compte créé. */
   addAccount: (fields: NewAccount) => Promise<Id>;
   deleteAccount: (id: Id) => Promise<void>;
+  reorderAccounts: (order: Id[]) => Promise<void>;
+  /** Sans les comptes archivés. */
   totalBalance: number;
 };
 
@@ -68,19 +90,35 @@ export const AccountProvider = ({ children }: { children: ReactNode }) => {
     [mutate],
   );
 
-  const value = useMemo(
-    () => ({
-      accounts: items,
+  const reorderAccounts = useCallback(
+    async (order: Id[]) => {
+      try {
+        await accountsApi.reorder(order);
+      } catch (e) {
+        if (!isRouteMissing(e)) throw e;
+        await writeJson(STORAGE_KEYS.ACCOUNT_EXTRAS, { ...(await readSaved()), order });
+      }
+      mutate((prev) => sortByOrder(prev, order));
+    },
+    [mutate],
+  );
+
+  const value = useMemo(() => {
+    const accounts = items.filter((a) => !a.archived);
+    return {
+      accounts,
+      archived: items.filter((a) => a.archived),
+      allAccounts: items,
       loading,
       ready,
       error,
       reload,
       addAccount,
       deleteAccount,
-      totalBalance: items.reduce((sum, a) => sum + a.balance, 0),
-    }),
-    [items, loading, ready, error, reload, addAccount, deleteAccount],
-  );
+      reorderAccounts,
+      totalBalance: sumBalances(accounts),
+    };
+  }, [items, loading, ready, error, reload, addAccount, deleteAccount, reorderAccounts]);
 
   return <AccountContextProvider value={value}>{children}</AccountContextProvider>;
 };

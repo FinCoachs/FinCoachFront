@@ -20,7 +20,7 @@ export type TransferAmount = 'digits' | 'feesDigits';
 
 /** Saisie d'un transfert. Avec `edited`, modifie ce transfert au lieu d'en créer un. */
 export const useTransferForm = (start: Start, edited?: Transaction) => {
-  const { accounts, ready, error: loadError, reload } = useAccounts();
+  const { accounts, allAccounts, ready, error: loadError, reload } = useAccounts();
   const { transactions, addTransaction, updateTransaction } = useTransactions();
 
   const [initial] = useState<TransferDraft>(() =>
@@ -44,7 +44,7 @@ export const useTransferForm = (start: Start, edited?: Transaction) => {
 
   // Tant que rien n'est choisi, on propose les comptes habituels, sauf pour un compte supprimé
   const proposed = edited ? null : defaultSides(accounts, transactions, draft.fromId);
-  const find = (id?: Id | null) => accounts.find((a) => a.id === id);
+  const find = (id?: Id | null) => allAccounts.find((a) => a.id === id);
   const from = find(draft.fromId) ?? find(proposed?.fromId);
   const to = find(draft.toId) ?? find(proposed?.toId);
   const { same, short, ...balances } = transferBalances({ from, to, montant, fees }, edited);

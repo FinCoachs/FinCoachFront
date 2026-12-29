@@ -8,7 +8,7 @@ import type { StackProps } from '../navigation/types';
 
 export const SmsImportScreen = ({ navigation }: StackProps<'SmsImport'>) => {
   const importer = useSmsImport();
-  const { step, setStep, error, progress, result, read, acceptAndRead } = importer;
+  const { step, setStep, error, progress, result, retry, acceptAndRead } = importer;
 
   const close = () => navigation.goBack();
   const showSelect = () => setStep(IMPORT_STEP.SELECT);
@@ -29,7 +29,7 @@ export const SmsImportScreen = ({ navigation }: StackProps<'SmsImport'>) => {
       />
       {step === IMPORT_STEP.CONSENT && <ConsentStep onAccept={acceptAndRead} onDecline={close} />}
       {step === IMPORT_STEP.READING && <WaitingStep title="Analyse de vos SMS…" />}
-      {step === IMPORT_STEP.ERROR && <ErrorStep message={error} onRetry={read} />}
+      {step === IMPORT_STEP.ERROR && <ErrorStep message={error} onRetry={retry} />}
       {step === IMPORT_STEP.SELECT && (
         <SelectStep importer={importer} onContinue={() => setStep(IMPORT_STEP.REVIEW)} />
       )}

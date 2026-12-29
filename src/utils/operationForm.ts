@@ -1,4 +1,4 @@
-import { type EntryType, TX_TYPE } from '../constants/transactions';
+import { type EntryType, TX_TYPE, accountEffect } from '../constants/transactions';
 import type { Account, Budget, Category, Id, Transaction } from '../types';
 import { budgetState, computeMonthlyBudgets } from './budget';
 import { isSameDay } from './date';
@@ -43,6 +43,26 @@ export const suggested = (categories: Category[], chosenId: Id | null) => {
   const chosen = categories.find((c) => c.id === chosenId);
   if (!chosen || first.includes(chosen)) return first;
   return [chosen, ...first.slice(0, SUGGESTED_COUNT - 1)];
+};
+
+/** Saisie préremplie avec une opération existante. */
+export const draftOf = (tx: Transaction): OperationDraft => ({
+  type: tx.type === TX_TYPE.INCOME ? TX_TYPE.INCOME : TX_TYPE.EXPENSE,
+  digits: String(tx.montant),
+  categoryId: tx.categorie_id,
+  accountId: tx.compte_id,
+  date: tx.date,
+  description: tx.description,
+});
+
+/** Solde du compte avec cette saisie. L'opération modifiée ne compte plus que par ses nouvelles valeurs. */
+export const balanceAfter = (
+  account: Account,
+  draft: Pick<OperationDraft, 'type'> & { montant: number },
+  edited?: Transaction,
+) => {
+  const before = account.balance - (edited ? accountEffect(edited, account.id) : 0);
+  return before + (draft.type === TX_TYPE.EXPENSE ? -draft.montant : draft.montant);
 };
 
 /** Compte proposé d'office : le dernier utilisé, sinon le premier. */

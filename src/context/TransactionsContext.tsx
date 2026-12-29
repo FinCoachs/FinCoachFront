@@ -20,12 +20,14 @@ const SMS_PREFIX = 'SMS · ';
 const readVerified = () => readJson<Id[]>(STORAGE_KEYS.VERIFIED_OPERATIONS, []);
 
 const normalizeTransaction = (tx: ApiTransaction, verifiedIds: Id[] = []): Transaction => {
-  const description = tx.description || '';
-  const prefixed = description.startsWith(SMS_PREFIX);
+  const stored = tx.description || '';
+  const prefixed = stored.startsWith(SMS_PREFIX);
+  const description = prefixed ? stored.slice(SMS_PREFIX.length) : stored;
   const category = tx.categorie?.libelle ?? '';
   return {
     id: tx.id,
-    name: (prefixed ? description.slice(SMS_PREFIX.length) : description) || category || 'Sans description',
+    name: description || category || 'Sans description',
+    description,
     viaSms: prefixed || tx.origine === 'sms',
     verified: tx.verifiee ?? verifiedIds.includes(tx.id),
     montant: tx.montant,
@@ -49,13 +51,22 @@ const fetchTransactions = async () => {
   return list.map((tx) => normalizeTransaction(tx, verifiedIds)).sort(byDateDesc);
 };
 
-type NewTransaction = Pick<Transaction, 'montant' | 'date'> & {
+type OperationFields = Pick<Transaction, 'montant' | 'date'> & {
   type: EntryType;
   description: string;
   categorie_id: Id;
   compte_id: Id;
   viaSms?: boolean;
 };
+
+const toPayload = (fields: OperationFields) => ({
+  montant: fields.montant,
+  date: toApiDate(fields.date),
+  description: fields.viaSms ? `${SMS_PREFIX}${fields.description}` : fields.description || null,
+  type: fields.type,
+  categorie_id: fields.categorie_id,
+  compte_id: fields.compte_id,
+});
 
 type TransactionsValue = {
   transactions: Transaction[];
@@ -65,7 +76,9 @@ type TransactionsValue = {
   error: string;
   reload: Reload;
   /** Renvoie l'opération créée. */
-  addTransaction: (tx: NewTransaction, options?: { refreshBalances?: boolean }) => Promise<Transaction>;
+  addTransaction: (tx: OperationFields, options?: { refreshBalances?: boolean }) => Promise<Transaction>;
+  /** Remplace les valeurs d'une opération ; une origine SMS est conservée. */
+  updateTransaction: (id: Id, fields: OperationFields) => Promise<Transaction>;
   deleteTransaction: (id: Id) => Promise<void>;
   /** Confirme une opération lue dans un SMS. */
   verifyTransaction: (id: Id) => Promise<void>;
@@ -88,22 +101,22 @@ export const TransactionsProvider = ({ children }: { children: ReactNode }) => {
 
   /** `refreshBalances: false` évite un rechargement des comptes à chaque ligne d'un import. */
   const addTransaction = useCallback<TransactionsValue['addTransaction']>(
-    async (
-      { montant, date, description, type, categorie_id, compte_id, viaSms = false },
-      { refreshBalances = true } = {},
-    ) => {
-      const response = await transactionsApi.create({
-        montant,
-        date: toApiDate(date),
-        description: viaSms ? `${SMS_PREFIX}${description}` : description || null,
-        type,
-        categorie_id,
-        compte_id,
-      });
-      const created = normalizeTransaction(response);
+    async (fields, { refreshBalances = true } = {}) => {
+      const created = normalizeTransaction(await transactionsApi.create(toPayload(fields)));
       mutate((prev) => [created, ...prev].sort(byDateDesc));
       if (refreshBalances) reloadAccounts({ force: true });
       return created;
+    },
+    [mutate, reloadAccounts],
+  );
+
+  const updateTransaction = useCallback<TransactionsValue['updateTransaction']>(
+    async (id, fields) => {
+      const response = await transactionsApi.update(id, toPayload(fields));
+      const updated = normalizeTransaction(response, await readVerified());
+      mutate((prev) => prev.map((t) => (t.id === id ? updated : t)).sort(byDateDesc));
+      reloadAccounts({ force: true });
+      return updated;
     },
     [mutate, reloadAccounts],
   );
@@ -139,11 +152,22 @@ export const TransactionsProvider = ({ children }: { children: ReactNode }) => {
       error,
       reload,
       addTransaction,
+      updateTransaction,
       deleteTransaction,
       verifyTransaction,
       isHistoryTruncated: items.length >= HISTORY_LIMIT,
     }),
-    [items, loading, ready, error, reload, addTransaction, deleteTransaction, verifyTransaction],
+    [
+      items,
+      loading,
+      ready,
+      error,
+      reload,
+      addTransaction,
+      updateTransaction,
+      deleteTransaction,
+      verifyTransaction,
+    ],
   );
 
   return <TransactionsContextProvider value={value}>{children}</TransactionsContextProvider>;

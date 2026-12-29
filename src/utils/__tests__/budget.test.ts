@@ -19,6 +19,7 @@ const tx = (o: Partial<Transaction> = {}): Transaction => ({
   name: 'Marché',
   source: 'MTN MoMo',
   compte_id: 'mtn',
+  description: '',
   viaSms: false,
   type: 'depense',
   montant: 1000,

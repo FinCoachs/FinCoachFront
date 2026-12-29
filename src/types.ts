@@ -51,6 +51,8 @@ export type Budget = Category & { plafond: number; spent: number; pct: number };
 export type Transaction = {
   id: Id;
   name: string;
+  /** Texte saisi, vide si `name` vient de la catégorie. */
+  description: string;
   viaSms: boolean;
   /** Opération lue dans un SMS, puis confirmée par la personne. */
   verified?: boolean;

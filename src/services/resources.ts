@@ -116,7 +116,9 @@ export const transactionsApi = {
   list: (limit: number) =>
     unwrap(api.get<Envelope<ApiTransaction[]>>('/transactions/', { params: { limit } })),
   create: (fields: NewTransaction) => unwrap(api.post<Envelope<ApiTransaction>>('/transactions/', fields)),
-  /** Attendu du backend, absent aujourd'hui. */
+  // Les deux routes suivantes sont attendues du backend, absentes aujourd'hui
+  update: (id: Id, fields: NewTransaction) =>
+    unwrap(api.put<Envelope<ApiTransaction>>(`/transactions/${id}`, fields)),
   verify: (id: Id) => data(api.patch(`/transactions/${id}/verifier`)),
   remove: (id: Id) => data(api.delete(`/transactions/${id}`)),
 };

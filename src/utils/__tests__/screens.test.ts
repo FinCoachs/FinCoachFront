@@ -16,6 +16,7 @@ const tx = (o: Partial<Transaction> = {}): Transaction => ({
   categorie_id: 'c1',
   compte_id: 'a1',
   source: 'MTN',
+  description: '',
   viaSms: false,
   date: new Date(2026, 5, 15),
   ...o,

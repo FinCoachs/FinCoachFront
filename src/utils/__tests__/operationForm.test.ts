@@ -1,6 +1,8 @@
 import type { Account, Category, Transaction } from '../../types';
 import {
+  balanceAfter,
   budgetAfter,
+  draftOf,
   byUsage,
   categoriesFor,
   defaultAccountId,
@@ -23,6 +25,7 @@ const tx = (o: Partial<Transaction>): Transaction => ({
   name: '',
   source: '',
   compte_id: 'a1',
+  description: '',
   viaSms: false,
   type: 'depense',
   montant: 1000,
@@ -95,4 +98,32 @@ test('rechoisir la même date ne compte pas comme une modification', () => {
   };
   expect(isDraftChanged(draft, { ...draft, date: new Date(2026, 11, 14, 18) })).toBe(false);
   expect(isDraftChanged(draft, { ...draft, digits: '5' })).toBe(true);
+});
+
+describe('solde pendant une modification', () => {
+  const account = { id: 'a1', balance: 10_000 } as Account;
+  const edited = tx({ montant: 3000 });
+
+  test('sans changement, le solde ne bouge pas', () => {
+    expect(balanceAfter(account, { type: 'depense', montant: 3000 }, edited)).toBe(10_000);
+  });
+
+  test('l’ancien montant est repris avant de compter le nouveau', () => {
+    expect(balanceAfter(account, { type: 'depense', montant: 5000 }, edited)).toBe(8000);
+    expect(balanceAfter(account, { type: 'revenu', montant: 5000 }, edited)).toBe(18_000);
+  });
+
+  test('sur un autre compte, l’ancienne opération ne compte pas', () => {
+    const other = { id: 'a2', balance: 500 } as Account;
+    expect(balanceAfter(other, { type: 'depense', montant: 3000 }, edited)).toBe(-2500);
+  });
+});
+
+test('une opération sans texte se modifie sans reprendre le nom de sa catégorie', () => {
+  expect(draftOf(tx({ name: 'Alimentation', description: '' }))).toMatchObject({
+    digits: '1000',
+    description: '',
+    categoryId: 'food',
+    accountId: 'a1',
+  });
 });

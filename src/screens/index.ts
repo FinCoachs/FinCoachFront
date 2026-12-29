@@ -4,7 +4,7 @@ export { AccountsScreen } from './AccountsScreen';
 export { OperationFormScreen } from './OperationFormScreen';
 export { OperationScreen } from './OperationScreen';
 export { AlertsScreen } from './AlertsScreen';
-export { BudgetScreen } from './BudgetScreen';
+export { BudgetsScreen } from './BudgetsScreen';
 export { CoachIAScreen } from './CoachIAScreen';
 export { DashboardScreen } from './DashboardScreen';
 export { LoginScreen } from './LoginScreen';

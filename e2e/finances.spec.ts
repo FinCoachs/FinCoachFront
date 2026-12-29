@@ -281,12 +281,29 @@ test('panneau « Ajouter » : sans compte, il propose d’en créer un', async (
   await expect(app.getByLabel('Nom du compte')).toBeVisible();
 });
 
-test('budget : la suppression annonce les transactions perdues', async ({ app, api }) => {
+test('budgets : mois passé en lecture seule, plafond fixé', async ({ app, api }) => {
+  api.categories.push({ ...api.categories[2], id: 'c-fun', libelle: 'Loisirs' });
+  await app.reload();
   await openTab(app, 'Budgets');
-  await expect(text(app, 'Dépenses budgétées ce mois-ci')).toBeVisible();
+  await expect(text(app, 'Reste à dépenser')).toBeVisible();
+  await button(app, 'Mois précédent').click();
+  await expect(text(app, 'Mois terminé')).toBeVisible();
+  await expect(app.getByRole('button', { name: 'Nouvelle catégorie' })).toHaveCount(0);
+
+  await button(app, 'Mois suivant').click();
+  await button(app, 'Fixer un plafond pour Loisirs').click();
+  await app.getByLabel('Plafond mensuel').fill('25000');
+  await button(app, 'Enregistrer').click();
+  await expect(button(app, /^Loisirs, 0.% du plafond/)).toBeVisible();
+  expect(api.categories.at(-1)).toMatchObject({ libelle: 'Loisirs', plafond: 25_000 });
+});
+
+test('budget : la suppression annonce les opérations perdues', async ({ app, api }) => {
+  await openTab(app, 'Budgets');
+  await expect(text(app, 'Avec plafond')).toBeVisible();
   await button(app, /^Transport, .*95\s%/).click();
   await button(app, 'Supprimer la catégorie').click();
-  await expect(text(app, 'supprimera aussi 1 transaction')).toBeVisible();
+  await expect(text(app, 'supprimera aussi 1 opération')).toBeVisible();
 
   await app.getByRole('button', { name: 'Supprimer', exact: true }).click();
   await expect(app.getByRole('button', { name: /^Transport/ })).toHaveCount(0);

@@ -3,6 +3,7 @@ import { ConsentSection } from '../components/data/ConsentSection';
 import { ExportSheet } from '../components/data/ExportSheet';
 import { LegalSection } from '../components/data/LegalSection';
 import type { StackProps } from '../navigation/types';
+import { Button } from '../ui/Button';
 import { Card } from '../ui/Card';
 import { Header } from '../ui/Header';
 import { Body, Screen, Section } from '../ui/Screen';
@@ -26,6 +27,11 @@ export const PrivacyDataScreen = ({ navigation }: StackProps<'PrivacyData'>) => 
           </Card>
         </Section>
         <LegalSection />
+        <Button
+          label="Supprimer mon compte"
+          variant="danger"
+          onPress={() => navigation.navigate('DeleteAccount')}
+        />
       </Body>
       <ExportSheet
         visible={exporting}

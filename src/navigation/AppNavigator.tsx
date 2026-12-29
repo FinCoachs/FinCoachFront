@@ -6,6 +6,7 @@ import { AUTH_STATUS, type AuthStatus, useAuth } from '../context/AuthContext';
 import { SessionProviders } from '../context/SessionProviders';
 import { useTheme } from '../context/ThemeContext';
 import {
+  AccountDeletedScreen,
   AccountFormScreen,
   AccountScreen,
   AccountsScreen,
@@ -15,6 +16,8 @@ import {
   AlertsScreen,
   CategoryScreen,
   CoachConsentScreen,
+  ConfirmDeletionScreen,
+  DeleteAccountScreen,
   FinancialProfileScreen,
   ForgotPasswordScreen,
   LoginScreen,
@@ -96,6 +99,8 @@ const SIGNED_IN_SCREENS = (
     <Stack.Screen name="FinancialProfile" component={FinancialProfileScreen} />
     <Stack.Screen name="Security" component={SecurityScreen} />
     <Stack.Screen name="PrivacyData" component={PrivacyDataScreen} />
+    <Stack.Screen name="DeleteAccount" component={DeleteAccountScreen} />
+    <Stack.Screen name="ConfirmDeletion" component={ConfirmDeletionScreen} />
     <Stack.Screen
       name="CoachConsent"
       component={CoachConsentScreen}
@@ -114,6 +119,7 @@ const SCREENS: Partial<Record<AuthStatus, ReactElement>> = {
   [AUTH_STATUS.UNVERIFIED]: <Stack.Screen name="VerifyEmail" component={VerifyEmailScreen} />,
   [AUTH_STATUS.ONBOARDING]: ONBOARDING_SCREENS,
   [AUTH_STATUS.SIGNED_IN]: SIGNED_IN_SCREENS,
+  [AUTH_STATUS.DELETED]: <Stack.Screen name="AccountDeleted" component={AccountDeletedScreen} />,
 };
 
 const HAS_DATA = new Set<AuthStatus>([AUTH_STATUS.ONBOARDING, AUTH_STATUS.SIGNED_IN]);

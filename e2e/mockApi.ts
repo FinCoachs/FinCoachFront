@@ -108,6 +108,8 @@ const createState = () => {
     refusedCategory: '',
     /** Appareils connectés, si le serveur sait les lister. */
     devices: null as ApiDevice[] | null,
+    /** Compte supprimé par la personne. */
+    deleted: false,
     /** Autorisations reçues : coach, sms. */
     consents: {} as Record<string, boolean>,
     /** Dernier profil financier reçu. */
@@ -275,6 +277,13 @@ export const mockApi = async (page: Page) => {
         return body.password === state.password
           ? json({ success: true })
           : json({ message: 'Refusé', errors: { password: ['Mot de passe incorrect.'] } }, 422);
+      case 'DELETE /user':
+        if (body.password !== state.password) {
+          return json({ message: '', errors: { password: ['Mot de passe incorrect.'] } }, 422);
+        }
+        state.deleted = true;
+        state.sessionExpired = true;
+        return json({ success: true });
       case 'POST /user/consentements':
         state.consents[body.type] = body.accorde;
         return json({ success: true });

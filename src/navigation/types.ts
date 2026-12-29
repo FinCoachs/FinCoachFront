@@ -37,6 +37,9 @@ export type RootStackParamList = {
   Security: undefined;
   CoachConsent: undefined;
   PrivacyData: undefined;
+  DeleteAccount: undefined;
+  ConfirmDeletion: undefined;
+  AccountDeleted: undefined;
   Accounts: undefined;
   Account: { id: Id };
   AccountForm: AccountFormParams | undefined;

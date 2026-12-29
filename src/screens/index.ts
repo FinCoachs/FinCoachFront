@@ -1,3 +1,4 @@
+export { AccountDeletedScreen } from './AccountDeletedScreen';
 export { AccountFormScreen } from './AccountFormScreen';
 export { AccountScreen } from './AccountScreen';
 export { AccountsScreen } from './AccountsScreen';
@@ -6,7 +7,9 @@ export { BudgetsScreen } from './BudgetsScreen';
 export { CategoryScreen } from './CategoryScreen';
 export { CoachConsentScreen } from './CoachConsentScreen';
 export { CoachIAScreen } from './CoachIAScreen';
+export { ConfirmDeletionScreen } from './ConfirmDeletionScreen';
 export { DashboardScreen } from './DashboardScreen';
+export { DeleteAccountScreen } from './DeleteAccountScreen';
 export { FinancialProfileScreen } from './FinancialProfileScreen';
 export { ForgotPasswordScreen } from './ForgotPasswordScreen';
 export { LoginScreen } from './LoginScreen';

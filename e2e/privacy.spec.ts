@@ -2,6 +2,7 @@
 import { readFile } from 'node:fs/promises';
 import type { Page } from '@playwright/test';
 import { button, expect, openTab, signIn, test, text } from './fixtures';
+import { PASSWORD } from './mockApi';
 
 const openPrivacy = async (app: Page) => {
   await button(app, 'Ouvrir mon profil').click();
@@ -92,4 +93,62 @@ test('export : pas de fichier incomplet quand les opérations manquent', async (
   api.failing = '';
   await button(app, 'Réessayer').click();
   await expect(button(app, 'Exporter en CSV')).toBeEnabled();
+});
+
+test('supprimer mon compte : nombres réels, mot de passe, puis plus rien sur le téléphone', async ({
+  app,
+  api,
+}) => {
+  api.user.a_mot_de_passe = true;
+  await signIn(app);
+  await openPrivacy(app);
+  await button(app, 'Supprimer mon compte').click();
+  await expect(app.getByLabel(`Opérations, ${api.transactions.length}`)).toBeVisible();
+  await expect(app.getByLabel(`Conversations, ${api.conversations.length}`)).toBeVisible();
+  await button(app, 'Continuer').click();
+
+  // Changer d'avis ramène aux réglages
+  await expect(
+    text(app, `Vos ${api.transactions.length} opérations seront effacées aussitôt.`),
+  ).toBeVisible();
+  await button(app, 'Garder mon compte').click();
+  await expect(text(app, 'Consentements')).toBeVisible();
+  await button(app, 'Supprimer mon compte').click();
+  await button(app, 'Continuer').click();
+
+  const confirm = button(app, 'Supprimer définitivement');
+  await expect(confirm).toBeDisabled();
+  const password = app.getByRole('textbox', { name: 'Mot de passe' });
+  await password.fill('mauvais-mot-de-passe');
+  await confirm.click();
+  await expect(text(app, 'Mot de passe incorrect. Vérifiez-le.')).toBeVisible();
+
+  await password.fill(PASSWORD);
+  api.failing = 'DELETE /user';
+  await confirm.click();
+  await expect(text(app, 'Votre compte n’a pas été supprimé.')).toBeVisible();
+  expect(api.deleted).toBe(false);
+
+  api.failing = '';
+  await confirm.click();
+  await expect(text(app, 'Votre compte est supprimé.')).toBeVisible();
+  expect(api.deleted).toBe(true);
+  const left = await app.evaluate(() => Object.keys(localStorage));
+  expect(left.filter((key) => !['theme', 'hideAmounts'].includes(key))).toEqual([]);
+
+  await button(app, 'Revenir à l’accueil').click();
+  await expect(button(app, 'Créer un compte')).toBeVisible();
+  await expect(app.getByText('Votre session a expiré')).toHaveCount(0);
+});
+
+test('supprimer mon compte : le serveur actuel ne sait pas le faire, l’application le dit', async ({
+  app,
+  api,
+}) => {
+  await signIn(app);
+  await openPrivacy(app);
+  await button(app, 'Supprimer mon compte').click();
+  await expect(text(app, 'La suppression n’est pas encore possible depuis l’application.')).toBeVisible();
+  await expect(app.getByLabel(`Opérations, ${api.transactions.length}`)).toBeVisible();
+  await expect(button(app, 'Continuer')).toBeDisabled();
 });

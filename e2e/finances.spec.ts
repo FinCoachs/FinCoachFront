@@ -66,6 +66,9 @@ test('transaction : saisie, détail, suppression', async ({ app, api }) => {
   await app.getByLabel('Description (facultative)').fill('Pain');
   await button(app, 'Enregistrer la dépense').click();
 
+  // L'accueil mène à la liste, qui mène au détail
+  await button(app, /^Pain/).click();
+  await expect(app.getByLabel('Rechercher une transaction')).toBeVisible();
   await button(app, /^Pain/).click();
   expect(api.transactions[0]).toMatchObject({ montant: 2_500, date: '2026-06-15', type: 'depense' });
   await expect(text(app, 'Saisie manuelle')).toBeVisible();
@@ -80,8 +83,10 @@ test('panneau « Ajouter » : sans compte, il propose d’en créer un', async (
   api.accounts = [];
   await app.reload();
   await expect(text(app, 'Aucun compte.')).toBeVisible();
-  await button(app, 'Ajouter').click();
-  await expect(app.getByRole('button', { name: 'Dépense' })).toHaveCount(0);
+  // Noms exacts : l'accueil a aussi « Ajouter un compte » et « Reste à dépenser »
+  await app.getByRole('button', { name: 'Ajouter', exact: true }).click();
+  await expect(app.getByRole('button', { name: 'Fermer', exact: true })).toBeVisible();
+  await expect(app.getByRole('button', { name: 'Dépense', exact: true })).toHaveCount(0);
   await app.getByRole('button', { name: 'Ajouter un compte' }).last().click();
   await expect(app.getByLabel('Nom du compte')).toBeVisible();
 });

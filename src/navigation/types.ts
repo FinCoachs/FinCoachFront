@@ -2,6 +2,16 @@ import type { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
 import type { CompositeScreenProps, NavigatorScreenParams } from '@react-navigation/native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { EntryType } from '../constants/transactions';
+import type { Id } from '../types';
+
+/** Valeurs de départ d'une saisie : type choisi, ou copie d'une opération. */
+export type OperationFormParams = {
+  type?: EntryType;
+  montant?: number;
+  categoryId?: Id | null;
+  accountId?: Id | null;
+  description?: string;
+};
 
 export type RootStackParamList = {
   Welcome: undefined;
@@ -10,7 +20,8 @@ export type RootStackParamList = {
   ProfileSetup: undefined;
   Main: NavigatorScreenParams<TabParamList> | undefined;
   Profile: undefined;
-  OperationForm: { type?: EntryType } | undefined;
+  Operation: { id: Id };
+  OperationForm: OperationFormParams | undefined;
   SmsImport: undefined;
   Recommandations: undefined;
   Reports: undefined;

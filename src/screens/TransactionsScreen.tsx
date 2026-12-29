@@ -14,7 +14,6 @@ import { AppHeader, Button, EmptyState, ErrorBanner, IconButton, Screen } from '
 import { MonthPicker } from '../components/transactions/MonthPicker';
 import { PeriodSummary, TransactionFilters } from '../components/transactions/TransactionFilters';
 import { TransactionRow } from '../components/transactions/TransactionRow';
-import { TransactionSheet } from '../components/transactions/TransactionSheet';
 import { SPACING, getShadow } from '../constants/theme';
 import { sumExpenses, sumIncome } from '../constants/transactions';
 import { useCategories } from '../context/CategoriesContext';
@@ -54,7 +53,6 @@ export const TransactionsScreen = ({ navigation }: TabProps<'Operations'>) => {
 
   const [filters, setFilters] = useState(initialFilters);
   const [pickingMonth, setPickingMonth] = useState(false);
-  const [selected, setSelected] = useState<Transaction | null>(null);
   const [refreshing, setRefreshing] = useState(false);
 
   const updateFilters = useCallback(
@@ -92,11 +90,11 @@ export const TransactionsScreen = ({ navigation }: TabProps<'Operations'>) => {
         <TransactionRow
           tx={item}
           color={colorById.get(item.categorie_id) ?? colors.primary}
-          onPress={setSelected}
+          onPress={({ id }) => navigation.navigate('Operation', { id })}
         />
       </View>
     ),
-    [styles, colorById, colors],
+    [styles, colorById, colors, navigation],
   );
 
   const renderSectionHeader = useCallback(
@@ -184,7 +182,6 @@ export const TransactionsScreen = ({ navigation }: TabProps<'Operations'>) => {
         onSelect={(m, y) => updateFilters({ month: m, year: y })}
         onClose={() => setPickingMonth(false)}
       />
-      <TransactionSheet tx={selected} onClose={() => setSelected(null)} />
     </Screen>
   );
 };

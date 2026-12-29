@@ -66,17 +66,40 @@ test('transaction : saisie, détail, suppression', async ({ app, api }) => {
   await app.getByLabel('Description (facultative)').fill('Pain');
   await button(app, 'Enregistrer la dépense').click();
 
-  // L'accueil mène à la liste, qui mène au détail
-  await button(app, /^Pain/).click();
-  await expect(app.getByLabel('Rechercher une transaction')).toBeVisible();
   await button(app, /^Pain/).click();
   expect(api.transactions[0]).toMatchObject({ montant: 2_500, date: '2026-06-15', type: 'depense' });
+  await expect(text(app, 'Lundi 15 juin 2026')).toBeVisible();
   await expect(text(app, 'Saisie manuelle')).toBeVisible();
 
-  await button(app, 'Supprimer la transaction').click();
-  await app.getByRole('button', { name: 'Supprimer', exact: true }).click();
+  await button(app, 'Supprimer').click();
+  await app.getByRole('button', { name: 'Supprimer', exact: true }).last().click();
+  await expect(text(app, 'Opération supprimée.')).toBeVisible();
   await expect(app.getByRole('button', { name: /^Pain/ })).toHaveCount(0);
   expect(api.transactions.some((t) => t.description === 'Pain')).toBe(false);
+});
+
+test('opération lue dans un SMS : vérifiée, et gardée au rechargement', async ({ app, api }) => {
+  api.transactions[0].description = 'SMS · Marché Dantokpa';
+  await app.reload();
+  await button(app, /^Marché Dantokpa/).click();
+  await expect(text(app, 'Lue dans un SMS, non vérifiée')).toBeVisible();
+  await button(app, 'Marquer comme vérifiée').click();
+  await expect(text(app, 'Lue dans un SMS, vérifiée')).toBeVisible();
+
+  await app.reload();
+  await button(app, /^Marché Dantokpa/).click();
+  await expect(text(app, 'Lue dans un SMS, vérifiée')).toBeVisible();
+});
+
+test('opération : copie, puis annulation depuis le message', async ({ app, api }) => {
+  await button(app, /^Marché Dantokpa/).click();
+  await button(app, 'Dupliquer').click();
+  await expect(button(app, /^Montant, 12.000.FCFA/)).toBeVisible();
+  await button(app, 'Enregistrer la dépense').click();
+  await expect.poll(() => api.transactions.length).toBe(5);
+
+  await button(app, 'Annuler').click();
+  await expect.poll(() => api.transactions.length).toBe(4);
 });
 
 test('panneau « Ajouter » : sans compte, il propose d’en créer un', async ({ app, api }) => {

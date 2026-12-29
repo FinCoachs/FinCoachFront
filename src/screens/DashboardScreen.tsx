@@ -164,7 +164,12 @@ export const DashboardScreen = ({ navigation }: TabProps<'Home'>) => {
             }
           >
             {home.operationsPending && <ListSkeleton />}
-            {home.hasOperation && <OperationList sections={home.recent} onOpen={openOperations} />}
+            {home.hasOperation && (
+              <OperationList
+                sections={home.recent}
+                onOpen={({ id }) => navigation.navigate('Operation', { id })}
+              />
+            )}
             {home.operationsReady && !home.hasOperation && (
               <Card>
                 <EmptyState

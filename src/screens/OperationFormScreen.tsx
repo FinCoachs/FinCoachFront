@@ -35,10 +35,18 @@ export const OperationFormScreen = ({ navigation, route }: StackProps<'Operation
   const { showToast } = useToast();
   const { money } = useMoney();
   const { addCategory } = useCategories();
-  const form = useOperationForm({ type: route.params?.type ?? TX_TYPE.EXPENSE });
+  const start = route.params;
+  const form = useOperationForm({
+    type: start?.type ?? TX_TYPE.EXPENSE,
+    digits: start?.montant ? String(start.montant) : '',
+    categoryId: start?.categoryId ?? null,
+    accountId: start?.accountId ?? null,
+    description: start?.description ?? '',
+  });
   const { draft, patch, montant, expense, account, balance, saving } = form;
 
-  const [pad, setPad] = useState(true);
+  // Copie d'une opération : le montant est déjà là, on montre tout le formulaire
+  const [pad, setPad] = useState(!start?.montant);
   const [creating, setCreating] = useState<'account' | 'category' | null>(null);
   const [done, setDone] = useState(false);
   const [footerHeight, setFooterHeight] = useState(0);

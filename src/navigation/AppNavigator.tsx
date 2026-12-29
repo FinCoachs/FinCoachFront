@@ -7,6 +7,7 @@ import { SessionProviders } from '../context/SessionProviders';
 import { useTheme } from '../context/ThemeContext';
 import {
   OperationFormScreen,
+  OperationScreen,
   AlertsScreen,
   LoginScreen,
   ProfileScreen,
@@ -51,6 +52,7 @@ const SIGNED_OUT_SCREENS = (
 const SIGNED_IN_SCREENS = (
   <>
     <Stack.Screen name="Main" component={MainTabs} />
+    <Stack.Screen name="Operation" component={OperationScreen} />
     <Stack.Screen
       name="OperationForm"
       component={OperationFormScreen}

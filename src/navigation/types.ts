@@ -24,6 +24,7 @@ export type RootStackParamList = {
   ProfileSetup: undefined;
   Main: NavigatorScreenParams<TabParamList> | undefined;
   Profile: undefined;
+  Accounts: undefined;
   Operation: { id: Id };
   OperationForm: OperationFormParams | undefined;
   Transfer: TransferParams | undefined;

@@ -39,7 +39,7 @@ export const DashboardScreen = ({ navigation }: TabProps<'Home'>) => {
     setRefreshing(false);
   };
 
-  const openAccounts = () => navigation.navigate('Profile');
+  const openAccounts = () => navigation.navigate('Accounts');
   const openBudgets = () => navigation.navigate('Budgets');
   const openOperations = () => navigation.navigate('Operations');
   const addOperation = () => navigation.navigate('OperationForm');

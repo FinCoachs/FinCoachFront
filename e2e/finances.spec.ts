@@ -172,6 +172,33 @@ test('transfert : un serveur qui ne les connaît pas garde la saisie et le dit',
   expect(api.transactions).toHaveLength(4);
 });
 
+test('comptes : sous-totaux, et ordre changé en glissant', async ({ app, api }) => {
+  api.accounts.push({ id: 'a-moov', libelle: 'Moov Money', numero: '22901000003', solde: 15_000 });
+  await app.reload();
+  await button(app, 'Voir tous mes comptes').click();
+  await expect(text(app, 'Mobile Money')).toBeVisible();
+  await expect(text(app, /^100.000/)).toBeVisible();
+
+  const rowsTop = async (name: RegExp) => (await button(app, name).boundingBox())!.y;
+  expect(await rowsTop(/^MTN MoMo/)).toBeLessThan(await rowsTop(/^Moov Money/));
+
+  await button(app, 'Changer l’ordre').click();
+  const box = (await button(app, /^MTN MoMo/).boundingBox())!;
+  await app.mouse.move(box.x + 100, box.y + box.height / 2);
+  await app.mouse.down();
+  await app.waitForTimeout(400);
+  await app.mouse.move(box.x + 100, box.y + box.height, { steps: 5 });
+  await app.mouse.move(box.x + 100, box.y + box.height * 1.5, { steps: 5 });
+  await app.mouse.up();
+  await button(app, 'Enregistrer l’ordre').click();
+  await expect(text(app, 'Ordre enregistré.')).toBeVisible();
+
+  await app.reload();
+  await button(app, 'Voir tous mes comptes').click();
+  await expect(text(app, 'Mes comptes')).toBeVisible();
+  expect(await rowsTop(/^Moov Money/)).toBeLessThan(await rowsTop(/^MTN MoMo/));
+});
+
 test('panneau « Ajouter » : sans compte, il propose d’en créer un', async ({ app, api }) => {
   api.accounts = [];
   await app.reload();

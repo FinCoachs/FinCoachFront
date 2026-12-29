@@ -1,3 +1,4 @@
+export { AccountsScreen } from './AccountsScreen';
 export { OperationFormScreen } from './OperationFormScreen';
 export { OperationScreen } from './OperationScreen';
 export { AlertsScreen } from './AlertsScreen';

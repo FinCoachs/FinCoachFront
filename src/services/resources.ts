@@ -10,7 +10,14 @@ import api from './api';
 
 type Envelope<T> = { data: T };
 
-export type ApiUser = { id: Id; name: string | null; email: string | null; profil: unknown };
+export type ApiUser = {
+  id: Id;
+  name: string | null;
+  email: string | null;
+  profil: unknown;
+  /** Attendu du backend : `false` tant que le code reçu par e-mail n'est pas saisi. */
+  email_verifie?: boolean;
+};
 export type ApiSession = { token: string; user: ApiUser };
 export type ApiAccount = {
   id: Id;
@@ -111,6 +118,9 @@ export const authApi = {
   updateInfo: (fields: { name: string; email: string }) =>
     unwrap(api.patch<Envelope<ApiUser>>('/user', fields)),
   updatePassword: (fields: PasswordFields) => data(api.patch('/user/password', fields)),
+  // Les deux routes suivantes sont attendues du backend, absentes aujourd'hui
+  sendEmailCode: () => data(api.post('/user/email/code')),
+  verifyEmail: (code: string) => unwrap(api.post<Envelope<ApiUser>>('/user/email/verifier', { code })),
   // Le backend attend une chaîne, pas un objet
   updateProfile: (profile: FinancialProfile) =>
     data(api.patch('/user/profil', { profil: JSON.stringify(profile) })),

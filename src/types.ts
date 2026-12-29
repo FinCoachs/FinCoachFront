@@ -15,6 +15,7 @@ export type User = {
   email: string;
   fullName: string;
   hasProfile: boolean;
+  emailVerified: boolean;
 };
 
 export type Account = {

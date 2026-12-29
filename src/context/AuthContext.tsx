@@ -19,6 +19,7 @@ export const AUTH_STATUS = {
   LOADING: 'loading',
   UNREACHABLE: 'unreachable', // jeton présent, mais serveur injoignable
   SIGNED_OUT: 'signedOut',
+  UNVERIFIED: 'unverified', // compte créé, adresse e-mail à vérifier
   ONBOARDING: 'onboarding', // compte créé, profil financier à compléter
   SIGNED_IN: 'signedIn',
 } as const;
@@ -38,6 +39,8 @@ type AuthValue = Session & {
   restore: () => Promise<void>;
   signIn: (session: ApiSession, options?: { onboarding?: boolean }) => Promise<void>;
   signOut: () => Promise<void>;
+  /** L'adresse est vérifiée : passe à l'étape suivante. */
+  confirmEmail: (data: ApiUser) => Promise<void>;
   finishOnboarding: () => Promise<void>;
   updateUser: (data: ApiUser) => void;
 };
@@ -49,7 +52,18 @@ const toUser = (data: ApiUser): User => ({
   email: data.email || '',
   fullName: data.name || '',
   hasProfile: Boolean(data.profil),
+  // Le serveur actuel ne vérifie pas les adresses et n'envoie pas ce champ
+  emailVerified: data.email_verifie !== false,
 });
+
+/** Ce que la personne doit encore faire avant d'entrer dans l'application. */
+const openStatus = (user: User, onboarding: boolean) => {
+  if (!user.emailVerified) return AUTH_STATUS.UNVERIFIED;
+  return onboarding ? AUTH_STATUS.ONBOARDING : AUTH_STATUS.SIGNED_IN;
+};
+
+const isOnboarding = async (user: User) =>
+  (await readJson<Id | null>(STORAGE_KEYS.ONBOARDING, null)) === user.id;
 
 const SIGNED_OUT: Session = { status: AUTH_STATUS.SIGNED_OUT, user: null, notice: '' };
 
@@ -70,8 +84,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     }
     try {
       const user = toUser(await authApi.me());
-      const pending = (await readJson<Id | null>(STORAGE_KEYS.ONBOARDING, null)) === user.id;
-      setSession({ status: pending ? AUTH_STATUS.ONBOARDING : AUTH_STATUS.SIGNED_IN, user, notice: '' });
+      setSession({ status: openStatus(user, await isOnboarding(user)), user, notice: '' });
     } catch (e) {
       logError('auth', e);
       // Un 401 a déjà fermé la session. Toute autre panne ne prouve pas que le
@@ -98,11 +111,13 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     const nextUser = toUser(user);
     await setToken(token);
     if (onboarding) await writeJson(STORAGE_KEYS.ONBOARDING, nextUser.id);
-    setSession({
-      status: onboarding ? AUTH_STATUS.ONBOARDING : AUTH_STATUS.SIGNED_IN,
-      user: nextUser,
-      notice: '',
-    });
+    setSession({ status: openStatus(nextUser, onboarding), user: nextUser, notice: '' });
+  }, []);
+
+  const confirmEmail = useCallback(async (data: ApiUser) => {
+    const user = toUser({ ...data, email_verifie: true });
+    const status = openStatus(user, await isOnboarding(user));
+    setSession({ status, user, notice: '' });
   }, []);
 
   const finishOnboarding = useCallback(async () => {
@@ -135,10 +150,11 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       restore,
       signIn,
       signOut,
+      confirmEmail,
       finishOnboarding,
       updateUser,
     };
-  }, [session, restore, signIn, signOut, finishOnboarding, updateUser]);
+  }, [session, restore, signIn, signOut, confirmEmail, finishOnboarding, updateUser]);
 
   return <AuthContextProvider value={value}>{children}</AuthContextProvider>;
 };

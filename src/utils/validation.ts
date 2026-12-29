@@ -28,12 +28,6 @@ export const validateLogin = ({ email, password }: LoginValues) =>
     password: password ? undefined : 'Indiquez votre mot de passe.',
   });
 
-export const validateNewPassword = (password: string, confirmation: string) =>
-  present<'password' | 'confirmation'>({
-    password: passwordError(password),
-    confirmation: confirmation === password ? undefined : 'Les mots de passe ne correspondent pas.',
-  });
-
 export const validateSignup = (
   { fullName, email, password, acceptTerms }: SignupValues,
   { termsRequired }: { termsRequired: boolean },

@@ -51,6 +51,11 @@ export const ProfileScreen = ({ navigation }: StackProps<'Profile'>) => {
                 label="Mes informations"
                 onPress={() => navigation.navigate('ProfileInfo')}
               />
+              <SettingRow
+                icon="briefcase"
+                label="Mon profil financier"
+                onPress={() => navigation.navigate('FinancialProfile')}
+              />
               <SettingRow icon="card" label="Mes comptes" onPress={() => navigation.navigate('Accounts')} />
             </Rows>
           </Card>

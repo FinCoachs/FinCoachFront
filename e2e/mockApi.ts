@@ -251,7 +251,8 @@ export const mockApi = async (page: Page) => {
         state.pendingEmail = '';
         return ok(state.user);
       case 'PATCH /user/profil':
-        state.profile = JSON.parse(body.profil);
+        state.profile = body.profil && JSON.parse(body.profil);
+        state.user.profil = body.profil;
         return json({ success: true });
       case 'POST /logout':
         return json({});

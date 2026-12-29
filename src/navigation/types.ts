@@ -33,6 +33,7 @@ export type RootStackParamList = {
   Main: NavigatorScreenParams<TabParamList> | undefined;
   Profile: undefined;
   ProfileInfo: undefined;
+  FinancialProfile: undefined;
   Accounts: undefined;
   Account: { id: Id };
   AccountForm: AccountFormParams | undefined;

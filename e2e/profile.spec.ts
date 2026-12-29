@@ -76,3 +76,34 @@ test('mes informations : la nouvelle adresse attend le mot de passe, puis le cod
   await expect(button(app, 'Enregistrer')).toBeDisabled();
   expect(api.user).toMatchObject({ name: 'Awa Dossou', email: 'awa.dossou@test.dev' });
 });
+
+test('profil financier : réponse modifiée, précisée, puis tout effacé', async ({ app, api }) => {
+  api.user.profil = JSON.stringify({ status: 'salarie', income: '50_150', goal: null, household: null });
+  await signIn(app);
+  await button(app, 'Ouvrir mon profil').click();
+  await button(app, 'Mon profil financier').click();
+  await expect(button(app, 'Votre situation, Salarié')).toBeVisible();
+
+  await button(app, 'Objectif principal, Non renseigné').click();
+  api.failing = 'PATCH /user/profil';
+  await app.getByRole('radio', { name: 'Épargner' }).click();
+  await expect(text(app, 'Le service ne répond pas. Réessayez dans un instant.')).toBeVisible();
+  api.failing = '';
+  await app.getByRole('radio', { name: 'Épargner' }).click();
+  await expect(text(app, 'Réponse enregistrée.')).toBeVisible();
+  await expect(button(app, 'Objectif principal, Épargner')).toBeVisible();
+
+  await button(app, 'Votre situation, Salarié').click();
+  await app.getByRole('radio', { name: 'Autre' }).click();
+  await expect(button(app, 'Enregistrer')).toBeDisabled();
+  await app.getByLabel('Précisez votre situation').fill('Couturière');
+  await button(app, 'Enregistrer').click();
+  await expect(button(app, 'Votre situation, Couturière')).toBeVisible();
+  expect(api.profile).toEqual({ status: 'Couturière', income: '50_150', goal: 'save', household: null });
+
+  await button(app, 'Effacer mes réponses').click();
+  await app.getByRole('button', { name: 'Effacer', exact: true }).click();
+  await expect(text(app, 'Réponses effacées.')).toBeVisible();
+  await expect(button(app, 'Effacer mes réponses')).toBeDisabled();
+  expect(api.profile).toBeNull();
+});

@@ -91,7 +91,8 @@ export const useStartAccounts = (onDone: () => void) => {
     otherName,
     setOtherName,
     nameError: checked ? noName : undefined,
-    empty: picked.length === 0,
+    /** Aucun compte, coché ou déjà créé. */
+    empty: picked.length === 0 && allAccounts.length === 0,
     retry: failed.length > 0,
     busy,
     error,

@@ -21,6 +21,84 @@ export const addDays = (date: Date, n: number) =>
 export const isInMonth = (date: Date, month: number, year: number) =>
   date.getMonth() === month && date.getFullYear() === year;
 
+const MONTHS = [
+  'janvier',
+  'février',
+  'mars',
+  'avril',
+  'mai',
+  'juin',
+  'juillet',
+  'août',
+  'septembre',
+  'octobre',
+  'novembre',
+  'décembre',
+];
+const SHORT_MONTHS = [
+  'janv.',
+  'févr.',
+  'mars',
+  'avr.',
+  'mai',
+  'juin',
+  'juil.',
+  'août',
+  'sept.',
+  'oct.',
+  'nov.',
+  'déc.',
+];
+const WEEKDAYS = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'];
+
+const ordinal = (day: number) => (day === 1 ? '1er' : String(day));
+
+export const startOfMonth = (date: Date, offset = 0) =>
+  new Date(date.getFullYear(), date.getMonth() + offset, 1);
+
+export const daysInMonth = (date: Date) => new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate();
+
+/** « décembre ». */
+export const monthName = (date: Date) => MONTHS[date.getMonth()];
+
+/** « décembre 2026 ». */
+export const monthLabel = (date: Date) => `${monthName(date)} ${date.getFullYear()}`;
+
+/** « déc. ». */
+export const shortMonth = (date: Date) => SHORT_MONTHS[date.getMonth()];
+
+/** « 14 déc. ». */
+export const shortDay = (date: Date) => `${ordinal(date.getDate())} ${shortMonth(date)}`;
+
+/** « 12 décembre », avec l'année si ce n'est pas celle en cours. */
+export const fullDay = (date: Date, now = new Date()) => {
+  const year = date.getFullYear() === now.getFullYear() ? '' : ` ${date.getFullYear()}`;
+  return `${ordinal(date.getDate())} ${monthName(date)}${year}`;
+};
+
+/** « Aujourd’hui », « Hier », sinon la date en toutes lettres. */
+export const recentDay = (date: Date, now = new Date()) => {
+  if (isSameDay(date, now)) return 'Aujourd’hui';
+  if (isSameDay(date, addDays(now, -1))) return 'Hier';
+  return fullDay(date, now);
+};
+
+/** « Lundi 14 décembre ». */
+export const weekdayLabel = (date: Date, now = new Date()) =>
+  `${WEEKDAYS[date.getDay()]} ${fullDay(date, now)}`;
+
+/** « 18:40 ». */
+export const timeLabel = (date: Date) => `${pad(date.getHours())}:${pad(date.getMinutes())}`;
+
+/** « Il y a 3 h » jusqu'à 24 h, puis la date. */
+export const alertTime = (date: Date, now = new Date()) => {
+  const minutes = Math.floor((now.getTime() - date.getTime()) / 60_000);
+  if (minutes < 1) return 'À l’instant';
+  if (minutes < 60) return `Il y a ${minutes} min`;
+  if (minutes < 24 * 60) return `Il y a ${Math.floor(minutes / 60)} h`;
+  return recentDay(date, now);
+};
+
 /** « Aujourd'hui », « Hier », sinon la date formatée. */
 export const dayLabel = (
   date: Date,

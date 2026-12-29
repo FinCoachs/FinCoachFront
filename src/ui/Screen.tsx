@@ -38,6 +38,8 @@ type BodyProps = {
   form?: boolean;
   /** Le contenu se centre s'il ne remplit pas l'écran. */
   center?: boolean;
+  /** Faux pendant un geste qui déplace un élément de la page. */
+  scrollEnabled?: boolean;
   refreshing?: boolean;
   onRefresh?: () => void;
 };
@@ -47,6 +49,7 @@ export const Body = ({
   children,
   form = false,
   center = false,
+  scrollEnabled = true,
   refreshing = false,
   onRefresh,
 }: BodyProps) => {
@@ -55,6 +58,7 @@ export const Body = ({
     <ScrollView
       contentContainerStyle={[styles.body, form && styles.form, center && styles.center]}
       keyboardShouldPersistTaps="handled"
+      scrollEnabled={scrollEnabled}
       refreshControl={
         onRefresh && (
           <RefreshControl

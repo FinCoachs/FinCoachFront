@@ -22,6 +22,7 @@ Les valeurs par défaut sont dans `src/config.ts`. Pour les changer en local, co
 | `EXPO_PUBLIC_API_URL` | Adresse de l'API |
 | `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` | Client OAuth Google de type « Web » |
 | `EXPO_PUBLIC_TERMS_URL`, `EXPO_PUBLIC_PRIVACY_URL` | Pages légales ; les liens et la case d'acceptation n'apparaissent que si elles sont définies |
+| `EXPO_PUBLIC_LEGAL_NOTICE_URL` | Mentions légales, dans Profil › Confidentialité et données ; la ligne n'apparaît que si l'adresse est définie |
 | `EXPO_PUBLIC_SENTRY_DSN` | Clé d'envoi des rapports de plantage. Vide : rien n'est envoyé |
 | `SENTRY_ORG`, `SENTRY_PROJECT`, `SENTRY_AUTH_TOKEN` | Source maps envoyées à Sentry pendant un build EAS. Le jeton est un secret : à définir dans EAS uniquement |
 | `GOOGLE_SERVICES_JSON` | Fichier Firebase, en variable EAS de type « file ». Nécessaire aux notifications Android |

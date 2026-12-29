@@ -1,6 +1,7 @@
 import { type ReactNode, useCallback, useEffect, useMemo, useState } from 'react';
 import { getErrorStatus, setUnauthorizedHandler } from '../services/api';
 import { clearLock } from '../services/lockStorage';
+import { clearExports } from '../services/exportFile';
 import { logError } from '../services/logger';
 import { unregisterFromPush } from '../services/push';
 import { type ApiSession, type ApiUser, authApi } from '../services/resources';
@@ -86,6 +87,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const endSession = useCallback(async (notice = '') => {
     await clearToken();
     await clearSessionStorage();
+    clearExports();
     await clearLock();
     setSession({ ...SIGNED_OUT, notice });
   }, []);

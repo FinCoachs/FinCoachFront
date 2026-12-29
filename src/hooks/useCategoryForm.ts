@@ -5,7 +5,7 @@ import { useCategories } from '../context/CategoriesContext';
 import { useTransactions } from '../context/TransactionsContext';
 import { getErrorMessage, isRouteMissing } from '../services/api';
 import { logError } from '../services/logger';
-import type { Category, Id } from '../types';
+import type { Category, CategoryFields, Id } from '../types';
 import {
   type CategoryDraft,
   averageSpending,
@@ -20,8 +20,15 @@ import {
 
 const FAILURE = 'Le service ne répond pas. Réessayez dans un instant.';
 
-/** Création d'une catégorie. Avec `edited`, modification ou suppression de celle-ci. */
-export const useCategoryForm = (edited?: Category, type: EntryType = TX_TYPE.EXPENSE) => {
+type Options = {
+  /** Catégorie à modifier ou à supprimer. Sans elle, le formulaire en crée une. */
+  edited?: Category;
+  type?: EntryType;
+  /** Noms déjà pris en plus de ceux du serveur. */
+  names?: string[];
+};
+
+export const useCategoryForm = ({ edited, type = TX_TYPE.EXPENSE, names = [] }: Options) => {
   const { categories, addCategory, updateCategory, moveOperations, deleteCategory } = useCategories();
   const { transactions, isHistoryTruncated, reload: reloadOperations } = useTransactions();
   const { reload: reloadAccounts } = useAccounts();
@@ -31,10 +38,14 @@ export const useCategoryForm = (edited?: Category, type: EntryType = TX_TYPE.EXP
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
-  const errors = categoryErrors(
-    draft,
-    categories.filter((c) => c.id !== edited?.id),
-  );
+  const errors = categoryErrors(draft, [
+    ...categories.filter((c) => c.id !== edited?.id),
+    ...names.map((libelle) => ({ libelle })),
+  ]);
+  const check = (): CategoryFields | null => {
+    setChecked(true);
+    return Object.keys(errors).length > 0 ? null : categoryFieldsOf(draft);
+  };
   const average = useMemo(
     () => (edited ? averageSpending(edited, transactions) : null),
     [edited, transactions],
@@ -79,12 +90,14 @@ export const useCategoryForm = (edited?: Category, type: EntryType = TX_TYPE.EXP
     mustMove: count > 0 || isHistoryTruncated,
     targets,
 
+    /** Montre les erreurs de saisie, ou renvoie la catégorie sans l'enregistrer. */
+    check,
+
     /** Renvoie l'identifiant de la catégorie enregistrée. */
     save: async (): Promise<Id | null> => {
-      setChecked(true);
-      if (Object.keys(errors).length > 0) return null;
+      const fields = check();
+      if (!fields) return null;
       return run(async () => {
-        const fields = categoryFieldsOf(draft);
         if (!edited) return (await addCategory(fields)).id;
         await updateCategory(edited.id, fields);
         return edited.id;

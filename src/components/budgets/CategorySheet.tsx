@@ -5,7 +5,7 @@ import { GUTTER } from '../../constants/theme';
 import { type EntryType, TX_TYPE } from '../../constants/transactions';
 import { useMoney } from '../../context/PrivacyContext';
 import { useCategoryForm } from '../../hooks/useCategoryForm';
-import type { Category, Id } from '../../types';
+import type { Category, CategoryFields, Id } from '../../types';
 import { Banner } from '../../ui/Banner';
 import { Button } from '../../ui/Button';
 import { CategoryIcon } from '../../ui/CategoryIcon';
@@ -35,6 +35,8 @@ type Props = {
   limitOnly?: boolean;
   /** Type imposé par la saisie en cours. */
   type?: EntryType;
+  /** Premiers pas : la catégorie rejoint une liste, enregistrée plus tard. */
+  draftOnly?: { names: string[]; onAdd: (fields: CategoryFields) => void };
   onClose: () => void;
   onSaved?: (id: Id) => void;
   /** Appelé juste avant la suppression, puis après. */
@@ -46,9 +48,9 @@ type Step = 'form' | 'leave' | 'delete';
 
 const Panels = ({ visible, onClose, onSaved, onDelete, onDeleted = onClose, ...opened }: Props) => {
   // Le panneau garde son contenu pendant qu'il redescend
-  const [{ category, limitOnly = false, type }] = useState(opened);
+  const [{ category, limitOnly = false, type, draftOnly }] = useState(opened);
   const edited = category ?? undefined;
-  const form = useCategoryForm(edited, type);
+  const form = useCategoryForm({ edited, type, names: draftOnly?.names });
   const { draft, patch, errors, average, busy } = form;
   const { showToast } = useToast();
   const { money } = useMoney();
@@ -61,6 +63,13 @@ const Panels = ({ visible, onClose, onSaved, onDelete, onDeleted = onClose, ...o
   };
 
   const submit = async () => {
+    if (draftOnly) {
+      const fields = form.check();
+      if (!fields) return;
+      draftOnly.onAdd(fields);
+      onClose();
+      return;
+    }
     const id = await form.save();
     if (!id) return;
     if (limitOnly) showToast({ text: 'Plafond enregistré.' });
@@ -83,7 +92,7 @@ const Panels = ({ visible, onClose, onSaved, onDelete, onDeleted = onClose, ...o
     return limitOnly ? 'Fixer un plafond' : 'Modifier la catégorie';
   };
   const label = () => {
-    if (!edited) return 'Créer la catégorie';
+    if (!edited) return draftOnly ? 'Ajouter' : 'Créer la catégorie';
     return limitOnly ? 'Enregistrer le plafond' : 'Enregistrer';
   };
 

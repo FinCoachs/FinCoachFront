@@ -82,14 +82,13 @@ const styles = StyleSheet.create({
   screen: { flex: 1 },
   body: { flexGrow: 1, paddingHorizontal: GUTTER, paddingTop: 24, paddingBottom: 32, gap: BLOCK_GAP },
   section: { gap: 16 },
-  // Hauteur du titre : la zone d'appui de l'action déborde sans pousser le contenu
+  // La zone d'appui de l'action (48) déborde sur les espaces, sans pousser le contenu
   sectionHead: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    minHeight: 24,
+    minHeight: 48,
     marginVertical: -12,
-    paddingVertical: 12,
     gap: 8,
   },
   sectionTitle: { flexShrink: 1 },

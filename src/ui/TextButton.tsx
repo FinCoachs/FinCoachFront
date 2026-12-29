@@ -8,6 +8,8 @@ type Props = {
   onPress: () => void;
   color?: ColorName;
   disabled?: boolean;
+  /** Aligne le texte sur le bord droit du bloc. */
+  flush?: boolean;
   /** À préciser quand le libellé seul ne dit pas où il mène : « Voir tout ». */
   accessibilityLabel?: string;
 };
@@ -18,6 +20,7 @@ export const TextButton = ({
   onPress,
   color = 'primary',
   disabled = false,
+  flush = false,
   accessibilityLabel,
 }: Props) => (
   <Press
@@ -25,7 +28,7 @@ export const TextButton = ({
     disabled={disabled}
     accessibilityLabel={accessibilityLabel ?? label}
     accessibilityState={{ disabled }}
-    style={styles.button}
+    style={[styles.button, flush && styles.flush]}
   >
     <Txt type="smallStrong" color={disabled ? 'textSecondary' : color}>
       {label}
@@ -35,4 +38,5 @@ export const TextButton = ({
 
 const styles = StyleSheet.create({
   button: { minHeight: 48, justifyContent: 'center', paddingHorizontal: 12 },
+  flush: { marginRight: -12 },
 });

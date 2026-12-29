@@ -61,6 +61,10 @@ api.interceptors.response.use(
 export const getErrorStatus = (error: unknown) =>
   axios.isAxiosError(error) ? error.response?.status : undefined;
 
+/** Contenu de la réponse d'erreur, s'il y en a une. */
+export const getErrorData = <T>(error: unknown): T | undefined =>
+  axios.isAxiosError<T>(error) ? error.response?.data : undefined;
+
 /** Route absente du serveur : l'application est plus récente que lui. */
 export const isRouteMissing = (error: unknown) => [404, 405].includes(getErrorStatus(error) ?? 0);
 

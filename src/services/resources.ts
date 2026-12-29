@@ -137,6 +137,9 @@ export const categoriesApi = {
     ).then((r) => r.data ?? []),
   create: (fields: CategoryPayload) => unwrap(api.post<Envelope<ApiCategory>>('/budgets/', fields)),
   update: (id: Id, fields: CategoryPayload) => data(api.put(`/budgets/${id}`, fields)),
+  /** Déplace toutes les opérations vers une autre catégorie. Route attendue par la refonte. */
+  moveOperations: (id: Id, vers: Id) => data(api.post(`/budgets/${id}/reclasser`, { vers })),
+  /** Le serveur efface aussi les opérations restées dans la catégorie. */
   remove: (id: Id) => data(api.delete(`/budgets/${id}`)),
 };
 

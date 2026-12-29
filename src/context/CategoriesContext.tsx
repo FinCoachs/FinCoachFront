@@ -20,6 +20,8 @@ type CategoriesValue = {
   styleOf: (id: Id | null) => CategoryStyle;
   addCategory: (fields: CategoryFields) => Promise<Category>;
   updateCategory: (id: Id, fields: CategoryFields) => Promise<void>;
+  /** Range les opérations d'une catégorie dans une autre. */
+  moveOperations: (fromId: Id, toId: Id) => Promise<void>;
   deleteCategory: (id: Id) => Promise<void>;
 };
 
@@ -116,6 +118,10 @@ export const CategoriesProvider = ({ children }: { children: ReactNode }) => {
     [mutate],
   );
 
+  const moveOperations = useCallback(async (fromId: Id, toId: Id) => {
+    await categoriesApi.moveOperations(fromId, toId);
+  }, []);
+
   const deleteCategory = useCallback(
     async (id: Id) => {
       await categoriesApi.remove(id);
@@ -135,9 +141,10 @@ export const CategoriesProvider = ({ children }: { children: ReactNode }) => {
       styleOf: (id: Id | null) => styles.get(id) ?? FALLBACK_STYLE,
       addCategory,
       updateCategory,
+      moveOperations,
       deleteCategory,
     };
-  }, [items, loading, ready, error, reload, addCategory, updateCategory, deleteCategory]);
+  }, [items, loading, ready, error, reload, addCategory, updateCategory, moveOperations, deleteCategory]);
 
   return <CategoriesContextProvider value={value}>{children}</CategoriesContextProvider>;
 };

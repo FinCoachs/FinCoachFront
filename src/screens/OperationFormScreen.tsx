@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { BottomSheet, CategoryForm } from '../components';
-import { AddAccountSheet } from '../components/dashboard/AddAccountSheet';
 import { LeaveSheet } from '../components/LeaveSheet';
 import { AccountPicker } from '../components/operations/AccountPicker';
 import { CategoryPicker } from '../components/operations/CategoryPicker';
@@ -54,11 +53,19 @@ export const OperationFormScreen = ({ navigation, route }: StackProps<'Operation
 
   // Modification ou copie : le montant est déjà là, on montre tout le formulaire
   const [pad, setPad] = useState(!edited && !start?.montant);
-  const [creating, setCreating] = useState<'account' | 'category' | null>(null);
+  const [creating, setCreating] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [done, setDone] = useState<'saved' | 'deleted' | null>(null);
   const guard = useLeaveGuard(form.changed && !done);
   const closePad = () => setPad(false);
+
+  // Compte qui vient d'être créé depuis cette saisie
+  const accountId = start?.accountId;
+  const [seenAccount, setSeenAccount] = useState(accountId);
+  if (accountId !== seenAccount) {
+    setSeenAccount(accountId);
+    patch({ accountId });
+  }
 
   // Le garde-fou doit être levé avant de quitter l'écran
   useEffect(() => {
@@ -145,7 +152,7 @@ export const OperationFormScreen = ({ navigation, route }: StackProps<'Operation
           all={form.choices}
           value={draft.categoryId}
           onChange={(categoryId) => patch({ categoryId })}
-          onCreate={() => setCreating('category')}
+          onCreate={() => setCreating(true)}
           onOpen={closePad}
           pending={form.pending}
           error={form.missingCategory ? 'Choisissez une catégorie.' : null}
@@ -155,7 +162,7 @@ export const OperationFormScreen = ({ navigation, route }: StackProps<'Operation
           accounts={form.accounts}
           account={account}
           onChange={(accountId) => patch({ accountId })}
-          onCreate={() => setCreating('account')}
+          onCreate={() => navigation.navigate('AccountForm', { returnTo: 'OperationForm' })}
           onOpen={closePad}
           help={account && balance >= 0 ? balanceText : null}
           warning={account && balance < 0 ? balanceText : null}
@@ -183,20 +190,15 @@ export const OperationFormScreen = ({ navigation, route }: StackProps<'Operation
         />
       )}
       <LeaveSheet guard={guard} />
-      <BottomSheet
-        visible={creating === 'category'}
-        title="Nouvelle catégorie"
-        onClose={() => setCreating(null)}
-      >
+      <BottomSheet visible={creating} title="Nouvelle catégorie" onClose={() => setCreating(false)}>
         <CategoryForm
           onSubmit={async (fields) => {
             const created = await addCategory({ ...fields, type: draft.type });
             patch({ categoryId: created.id });
-            setCreating(null);
+            setCreating(false);
           }}
         />
       </BottomSheet>
-      <AddAccountSheet visible={creating === 'account'} onClose={() => setCreating(null)} />
     </Screen>
   );
 };

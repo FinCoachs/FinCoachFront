@@ -36,8 +36,10 @@ test('premiers pas : ajout d’un compte', async ({ app, api }) => {
   await app.reload();
   await expect(text(app, '0 sur 3')).toBeVisible();
   await button(app, 'Ajouter un compte').click();
+  await app.getByRole('radio', { name: 'Espèces' }).click();
+  await expect(app.getByLabel('Nom du compte')).toHaveValue('Espèces');
   await app.getByLabel('Nom du compte').fill('Caisse');
-  await app.getByLabel('Solde actuel (facultatif)').fill('7500');
+  await app.getByLabel('Solde actuel').fill('7500');
   await button(app, 'Ajouter ce compte').click();
 
   await expect(button(app, /^Caisse, 7\s500\sFCFA/)).toBeVisible();
@@ -227,6 +229,43 @@ test('compte : détail, archivage annulable, puis suppression', async ({ app, ap
   await app.getByRole('button', { name: 'Supprimer', exact: true }).last().click();
   await expect(text(app, 'Compte supprimé.')).toBeVisible();
   expect(api.accounts.map((a) => a.libelle)).toEqual(['MTN MoMo']);
+});
+
+test('nouveau compte depuis une saisie : il est choisi au retour', async ({ app, api }) => {
+  await app.getByRole('button', { name: 'Ajouter', exact: true }).click();
+  await button(app, 'Dépense').click();
+  await app.getByRole('button', { name: '9', exact: true }).click();
+  await button(app, /^Compte :/).click();
+  await app.getByRole('button', { name: 'Ajouter un compte' }).last().click();
+
+  await button(app, /^Opérateur/).click();
+  await app.getByRole('radio', { name: 'Moov Money' }).click();
+  await expect(app.getByLabel('Nom du compte')).toHaveValue('Moov Money');
+  await app.getByLabel('Numéro (facultatif)').fill('0140');
+  await button(app, 'Ajouter ce compte').click();
+  await expect(text(app, /au moins 8 caractères/)).toBeVisible();
+  await app.getByLabel('Numéro (facultatif)').fill('0140607080');
+  await button(app, 'Ajouter ce compte').click();
+
+  await expect(button(app, 'Compte : Moov Money')).toBeVisible();
+  await expect(button(app, /^Montant, 9.FCFA/)).toBeVisible();
+  expect(api.accounts.at(-1)).toMatchObject({ libelle: 'Moov Money', numero: '0140607080' });
+});
+
+test('compte : couleur gardée sur l’appareil, nom refusé par l’ancien serveur', async ({ app, api }) => {
+  api.oldServer = true;
+  await button(app, /^BOA Bénin/).click();
+  await button(app, 'Menu du compte').click();
+  await button(app, 'Modifier').click();
+  await expect(button(app, 'Enregistrer')).toBeDisabled();
+  await app.getByLabel('Nom du compte').fill('BOA courant');
+  await button(app, 'Enregistrer').click();
+  await expect(text(app, /ne permet pas encore de changer le nom/)).toBeVisible();
+
+  await app.getByLabel('Nom du compte').fill('BOA Bénin');
+  await app.getByRole('radio', { name: 'Mauve' }).click();
+  await button(app, 'Enregistrer').click();
+  await expect(text(app, 'Modifications enregistrées.')).toBeVisible();
 });
 
 test('panneau « Ajouter » : sans compte, il propose d’en créer un', async ({ app, api }) => {

@@ -1,7 +1,6 @@
 import { usePreventRemove } from '@react-navigation/native';
 import { useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { AddAccountSheet } from '../components/dashboard/AddAccountSheet';
 import { useAccounts } from '../context/AccountContext';
 import type { StackProps } from '../navigation/types';
 import { getErrorMessage } from '../services/api';
@@ -35,7 +34,6 @@ const GroupTitle = ({ title, total }: Pick<AccountGroup, 'title' | 'total'>) => 
 export const AccountsScreen = ({ navigation }: StackProps<'Accounts'>) => {
   const { accounts, archived, totalBalance, ready, error, reload, reorderAccounts } = useAccounts();
   const { showToast } = useToast();
-  const [creating, setCreating] = useState(false);
   const [showArchived, setShowArchived] = useState(false);
   const [dragging, setDragging] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -83,7 +81,11 @@ export const AccountsScreen = ({ navigation }: StackProps<'Accounts'>) => {
           {ordering ? (
             <Button label="Enregistrer l’ordre" onPress={saveOrder} loading={saving} />
           ) : (
-            <Button label="Ajouter un compte" onPress={() => setCreating(true)} disabled={loading} />
+            <Button
+              label="Ajouter un compte"
+              onPress={() => navigation.navigate('AccountForm')}
+              disabled={loading}
+            />
           )}
         </Footer>
       }
@@ -172,7 +174,6 @@ export const AccountsScreen = ({ navigation }: StackProps<'Accounts'>) => {
           </Card>
         )}
       </Body>
-      <AddAccountSheet visible={creating} onClose={() => setCreating(false)} />
     </Screen>
   );
 };

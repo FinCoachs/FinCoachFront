@@ -1,7 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
-import { AddAccountSheet } from '../components/dashboard/AddAccountSheet';
 import { AdviceCard } from '../components/dashboard/AdviceCard';
 import { BalanceSkeleton, BalanceSummary } from '../components/dashboard/BalanceSummary';
 import { FirstSteps } from '../components/dashboard/FirstSteps';
@@ -22,7 +21,6 @@ import { TextButton } from '../ui/TextButton';
 import { monthName } from '../utils/date';
 
 export const DashboardScreen = ({ navigation }: TabProps<'Home'>) => {
-  const [addingAccount, setAddingAccount] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const { reload, ...home } = useDashboard();
 
@@ -46,7 +44,11 @@ export const DashboardScreen = ({ navigation }: TabProps<'Home'>) => {
 
   const steps = useMemo(
     () => [
-      { label: 'Ajouter un compte', done: home.hasAccount, onPress: () => setAddingAccount(true) },
+      {
+        label: 'Ajouter un compte',
+        done: home.hasAccount,
+        onPress: () => navigation.navigate('AccountForm'),
+      },
       {
         label: 'Enregistrer une opération',
         done: home.hasOperation,
@@ -197,8 +199,6 @@ export const DashboardScreen = ({ navigation }: TabProps<'Home'>) => {
           </Section>
         )}
       </Body>
-
-      <AddAccountSheet visible={addingAccount} onClose={() => setAddingAccount(false)} />
     </Screen>
   );
 };

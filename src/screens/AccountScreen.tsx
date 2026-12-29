@@ -194,6 +194,15 @@ export const AccountScreen = ({ navigation, route }: StackProps<'Account'>) => {
 
       <Sheet visible={panel === 'menu'} title={name} onClose={close}>
         <Rows>
+          <SettingRow
+            icon="create"
+            label="Modifier"
+            arrow="none"
+            onPress={() => {
+              close();
+              navigation.navigate('AccountForm', { id });
+            }}
+          />
           {!archived && (
             <SettingRow
               icon="checkmark-done"

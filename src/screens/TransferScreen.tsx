@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { AddAccountSheet } from '../components/dashboard/AddAccountSheet';
 import { LeaveSheet } from '../components/LeaveSheet';
 import { AccountSheet } from '../components/operations/AccountSheet';
 import { TransferAccounts } from '../components/operations/TransferAccounts';
@@ -35,10 +34,18 @@ export const TransferScreen = ({ navigation, route }: StackProps<'Transfer'>) =>
 
   const [pad, setPad] = useState<TransferAmount | null>(edited || start?.montant ? null : 'digits');
   const [picking, setPicking] = useState<'from' | 'to' | null>(null);
-  const [creating, setCreating] = useState(false);
   const [done, setDone] = useState(false);
   const guard = useLeaveGuard(form.changed && !done);
   const closePad = () => setPad(null);
+
+  // Compte qui vient d'être créé depuis cette saisie
+  const { fromId, toId } = start ?? {};
+  const [seen, setSeen] = useState({ fromId, toId });
+  if (seen.fromId !== fromId || seen.toId !== toId) {
+    setSeen({ fromId, toId });
+    if (seen.fromId !== fromId) patch({ fromId });
+    if (seen.toId !== toId) patch({ toId });
+  }
 
   // Le garde-fou doit être levé avant de quitter l'écran
   useEffect(() => {
@@ -120,11 +127,12 @@ export const TransferScreen = ({ navigation, route }: StackProps<'Transfer'>) =>
         accounts={form.accounts}
         selectedId={picking === 'to' ? form.to?.id : form.from?.id}
         onChange={(id) => patch(picking === 'to' ? { toId: id } : { fromId: id })}
-        onCreate={() => setCreating(true)}
+        onCreate={() =>
+          navigation.navigate('AccountForm', { returnTo: picking === 'to' ? 'toId' : 'fromId' })
+        }
         onClose={() => setPicking(null)}
       />
       <LeaveSheet guard={guard} />
-      <AddAccountSheet visible={creating} onClose={() => setCreating(false)} />
     </Screen>
   );
 };

@@ -2,7 +2,6 @@ import { useCallback, useState } from 'react';
 import { type BottomTabBarProps, createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { AddAccountSheet } from '../components/dashboard/AddAccountSheet';
 import { BudgetScreen, CoachIAScreen, DashboardScreen, TransactionsScreen } from '../screens';
 import { TAB_BAR_HEIGHT } from '../constants/theme';
 import { useToastInset } from '../ui/Toast';
@@ -15,7 +14,6 @@ const Tab = createBottomTabNavigator<TabParamList>();
 
 export const MainTabs = ({ navigation }: StackProps<'Main'>) => {
   const [adding, setAdding] = useState(false);
-  const [addingAccount, setAddingAccount] = useState(false);
   const insets = useSafeAreaInsets();
   useToastInset(TAB_BAR_HEIGHT + insets.bottom);
   const close = useCallback(() => setAdding(false), []);
@@ -55,11 +53,10 @@ export const MainTabs = ({ navigation }: StackProps<'Main'>) => {
           }}
           onAddAccount={() => {
             close();
-            setAddingAccount(true);
+            navigation.navigate('AccountForm');
           }}
         />
       </AddPanel>
-      <AddAccountSheet visible={addingAccount} onClose={() => setAddingAccount(false)} />
     </View>
   );
 };

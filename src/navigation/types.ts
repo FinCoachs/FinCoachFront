@@ -17,6 +17,9 @@ export type OperationFormParams = {
 /** Départ d'un transfert : transfert à modifier, ou comptes et montant déjà connus. */
 export type TransferParams = { id?: Id; fromId?: Id | null; toId?: Id | null; montant?: number };
 
+/** Compte à modifier, ou saisie en cours qui attend le nouveau compte. */
+export type AccountFormParams = { id?: Id; returnTo?: 'OperationForm' | 'fromId' | 'toId' };
+
 export type RootStackParamList = {
   Welcome: undefined;
   Signup: undefined;
@@ -26,6 +29,7 @@ export type RootStackParamList = {
   Profile: undefined;
   Accounts: undefined;
   Account: { id: Id };
+  AccountForm: AccountFormParams | undefined;
   Operation: { id: Id };
   OperationForm: OperationFormParams | undefined;
   Transfer: TransferParams | undefined;

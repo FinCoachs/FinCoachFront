@@ -68,6 +68,13 @@ export type FinancialProfile = {
   goal: string | null;
   household: string | null;
 };
+type AccountPayload = {
+  libelle: string;
+  numero: string;
+  type: AccountType;
+  couleur: string;
+  archive: boolean;
+};
 export type NewAccount = { libelle: string; numero: string; solde_initial: number };
 type CategoryPayload = {
   libelle: string;
@@ -111,7 +118,9 @@ export const authApi = {
 export const accountsApi = {
   list: () => unwrap(api.get<Envelope<ApiAccount[]>>('/comptes/')),
   create: (fields: NewAccount) => unwrap(api.post<Envelope<ApiAccount>>('/comptes/', fields)),
-  /** Attendu du backend, absent aujourd'hui. */
+  // Les deux routes suivantes sont attendues du backend, absentes aujourd'hui
+  update: (id: Id, fields: Partial<AccountPayload>) =>
+    unwrap(api.patch<Envelope<ApiAccount>>(`/comptes/${id}`, fields)),
   reorder: (ids: Id[]) => data(api.put('/comptes/ordre', { ids })),
   remove: (id: Id) => data(api.delete(`/comptes/${id}`)),
 };

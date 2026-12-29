@@ -15,6 +15,14 @@ import { createStrictContext } from './createStrictContext';
 const NOTHING_SAVED: SavedAccounts = { order: [], extras: {} };
 const readSaved = () => readJson<SavedAccounts>(STORAGE_KEYS.ACCOUNT_EXTRAS, NOTHING_SAVED);
 
+const saveExtras = async (id: Id, extras: AccountExtras) => {
+  const { order, extras: all } = await readSaved();
+  await writeJson(STORAGE_KEYS.ACCOUNT_EXTRAS, {
+    order,
+    extras: { ...all, [id]: { ...all[id], ...extras } },
+  });
+};
+
 // Le backend ne stocke pas encore le type, la couleur, l'ordre et l'archivage : ils
 // sont gardés sur l'appareil. Ses champs passent en premier dès qu'il les renvoie.
 const normalizeAccount = (acc: ApiAccount, saved: AccountExtras = {}): Account => {
@@ -55,6 +63,8 @@ type AccountValue = {
   addAccount: (fields: NewAccount) => Promise<Id>;
   deleteAccount: (id: Id) => Promise<void>;
   reorderAccounts: (order: Id[]) => Promise<void>;
+  /** Sort un compte du total sans perdre son historique, ou l'y remet. */
+  archiveAccount: (id: Id, archived: boolean) => Promise<void>;
   /** Sans les comptes archivés. */
   totalBalance: number;
 };
@@ -103,6 +113,19 @@ export const AccountProvider = ({ children }: { children: ReactNode }) => {
     [mutate],
   );
 
+  const archiveAccount = useCallback(
+    async (id: Id, archived: boolean) => {
+      try {
+        await accountsApi.update(id, { archive: archived });
+      } catch (e) {
+        if (!isRouteMissing(e)) throw e;
+        await saveExtras(id, { archived });
+      }
+      mutate((prev) => prev.map((a) => (a.id === id ? { ...a, archived } : a)));
+    },
+    [mutate],
+  );
+
   const value = useMemo(() => {
     const accounts = items.filter((a) => !a.archived);
     return {
@@ -116,9 +139,10 @@ export const AccountProvider = ({ children }: { children: ReactNode }) => {
       addAccount,
       deleteAccount,
       reorderAccounts,
+      archiveAccount,
       totalBalance: sumBalances(accounts),
     };
-  }, [items, loading, ready, error, reload, addAccount, deleteAccount, reorderAccounts]);
+  }, [items, loading, ready, error, reload, addAccount, deleteAccount, reorderAccounts, archiveAccount]);
 
   return <AccountContextProvider value={value}>{children}</AccountContextProvider>;
 };

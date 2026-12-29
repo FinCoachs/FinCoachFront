@@ -5,6 +5,7 @@ import { DeleteOperationSheet } from '../components/operations/DeleteOperationSh
 import { useCategories } from '../context/CategoriesContext';
 import { useMoney } from '../context/PrivacyContext';
 import { useTransactions } from '../context/TransactionsContext';
+import { useClosingCopy } from '../hooks/useClosingCopy';
 import type { StackProps } from '../navigation/types';
 import { logError } from '../services/logger';
 import type { Transaction } from '../types';
@@ -105,12 +106,7 @@ export const OperationScreen = ({ navigation, route }: StackProps<'Operation'>) 
   const { showToast } = useToast();
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
-  // Copie affichée pendant que l'écran se ferme, une fois l'opération supprimée
-  const found = transactions.find((t) => t.id === route.params.id);
-  const [last, setLast] = useState(found);
-  if (found && found !== last) setLast(found);
-  const [deleted, setDeleted] = useState(false);
-  const tx = found ?? (deleted ? last : undefined);
+  const { shown: tx, markClosing } = useClosingCopy(transactions.find((t) => t.id === route.params.id));
 
   const verify = async () => {
     if (!tx) return;
@@ -185,7 +181,7 @@ export const OperationScreen = ({ navigation, route }: StackProps<'Operation'>) 
           visible={confirming}
           onOpen={() => setConfirming(true)}
           onClose={() => setConfirming(false)}
-          onDeleting={() => setDeleted(true)}
+          onDeleting={markClosing}
           onDeleted={() => navigation.goBack()}
         />
       )}

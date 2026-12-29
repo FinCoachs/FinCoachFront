@@ -67,7 +67,24 @@ const createState = () => {
       tx('t-4', '2026-05-06', 'depense', 8_000, 'Vieille course', 0, 0),
     ],
     alerts: [
-      { id: 'n-1', message: 'Budget Transport presque atteint', lue: false, date: '2026-06-15' },
+      {
+        id: 'n-1',
+        type: 'alerte',
+        message: 'Budget « Transport » à 95%. Il reste 1 000 FCFA.',
+        lue: false,
+        date: '2026-06-15',
+        created_at: '2026-06-15T06:00:00Z',
+        categorie_id: 'c-bus',
+      },
+      {
+        id: 'n-2',
+        type: 'alerte',
+        message: 'Budget « Ancienne catégorie » dépassé ! Vous avez dépensé 12 000 FCFA sur 10 000 FCFA.',
+        lue: true,
+        date: '2026-05-20',
+        created_at: '2026-05-20T10:00:00Z',
+        categorie_id: 'c-disparue',
+      },
     ] as ApiAlert[],
     recommendations: [
       {

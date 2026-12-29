@@ -359,14 +359,38 @@ test('nouvelle catégorie : nom déjà pris, icône et type', async ({ app, api 
   expect(api.categories.at(-1)).toMatchObject({ libelle: 'Primes', plafond: null });
 });
 
-test('statistiques et alertes', async ({ app, api }) => {
+test('statistiques', async ({ app }) => {
   await button(app, /^Solde total/).click();
   await expect(text(app, 'Répartition des dépenses')).toBeVisible();
-  await button(app, 'Retour').click();
+});
 
+test('alertes : un appui ouvre le budget et marque l’alerte comme lue', async ({ app }) => {
   await button(app, 'Alertes, 1 non lue').click();
-  await expect(text(app, 'Budget Transport presque atteint')).toBeVisible();
-  await button(app, 'Tout marquer lu').click();
-  await expect(app.getByRole('button', { name: 'Tout marquer lu' })).toHaveCount(0);
+  await expect(text(app, 'Nouvelles')).toBeVisible();
+  await button(app, /^Non lue, Transport.: 95.% du plafond/).click();
+  await expect(app.getByRole('heading', { name: 'Transport' })).toBeVisible();
+  await button(app, 'Retour').click();
+  await expect(text(app, 'Plus anciennes')).toBeVisible();
+  await expect(app.getByText('Nouvelles')).toHaveCount(0);
+
+  // Le serveur ne sait pas la marquer seule : elle reste lue sur ce téléphone
+  await app.reload();
+  await expect(text(app, 'Bonjour, Awa')).toBeVisible();
+  await button(app, /^Alertes/).click();
+  await expect(button(app, /^Transport.: 95.% du plafond/)).toBeVisible();
+
+  // Catégorie supprimée depuis : la liste des budgets
+  await button(app, /^Ancienne catégorie.: plafond dépassé/).click();
+  await expect(app.getByRole('tab', { name: 'Budgets', selected: true })).toBeVisible();
+});
+
+test('alertes : tout marquer comme lu, avec un service en panne puis rétabli', async ({ app, api }) => {
+  await button(app, 'Alertes, 1 non lue').click();
+  api.failing = 'POST /alertes/lire';
+  await button(app, 'Tout marquer comme lu').click();
+  await expect(text(app, 'Le service ne répond pas. Réessayez dans un instant.')).toBeVisible();
+  api.failing = '';
+  await button(app, 'Tout marquer comme lu').click();
+  await expect(app.getByRole('button', { name: 'Tout marquer comme lu' })).toHaveCount(0);
   expect(api.alerts.every((a) => a.lue)).toBe(true);
 });

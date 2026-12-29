@@ -7,13 +7,15 @@ const FRESH_MS = 30_000;
 export type Reload = (options?: { force?: boolean }) => Promise<void>;
 
 /**
- * Liste chargée depuis l'API, avec états `loading` et `error`.
+ * Liste chargée depuis l'API, avec états `loading` et `error`. `ready` reste
+ * vrai après un premier succès : la page garde ses données pendant une actualisation.
  * `reload()` ne refait pas une requête en cours ou réussie il y a moins de 30 s ;
  * `reload({ force: true })` la refait toujours.
  */
 export const useRemoteList = <T>(fetchItems: () => Promise<T[]>, errorText: string) => {
   const [items, setItems] = useState<T[]>([]);
   const [loading, setLoading] = useState(true);
+  const [ready, setReady] = useState(false);
   const [error, setError] = useState('');
 
   const requestId = useRef(0);
@@ -35,6 +37,7 @@ export const useRemoteList = <T>(fetchItems: () => Promise<T[]>, errorText: stri
           const next = await fetchItems();
           if (id !== requestId.current) return;
           setItems(next);
+          setReady(true);
           setError('');
           loadedAt.current = Date.now();
         } catch (e) {
@@ -62,5 +65,8 @@ export const useRemoteList = <T>(fetchItems: () => Promise<T[]>, errorText: stri
     [reload],
   );
 
-  return useMemo(() => ({ items, loading, error, reload, mutate }), [items, loading, error, reload, mutate]);
+  return useMemo(
+    () => ({ items, loading, ready, error, reload, mutate }),
+    [items, loading, ready, error, reload, mutate],
+  );
 };

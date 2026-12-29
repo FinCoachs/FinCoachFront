@@ -7,6 +7,8 @@ import { type Glyph, Icon } from './Icon';
 import { Press } from './Press';
 import { Txt } from './Txt';
 
+const ARROWS = { forward: 'chevron-forward', down: 'chevron-down', up: 'chevron-up' } as const;
+
 type Props = {
   label: string;
   detail?: string;
@@ -17,8 +19,8 @@ type Props = {
   value?: string;
   /** Présent : la ligne est un interrupteur. */
   on?: boolean;
-  /** Flèche vers un autre écran, vers le bas pour un contenu repliable, ou rien. */
-  arrow?: 'forward' | 'down' | 'none';
+  /** Flèche vers un autre écran, bas ou haut pour un contenu à déplier ou replier, ou rien. */
+  arrow?: keyof typeof ARROWS | 'none';
   onPress?: () => void;
   disabled?: boolean;
 };
@@ -100,7 +102,7 @@ export const SettingRow = ({
       )}
       {isSwitch && <Switch on={on} />}
       {!isSwitch && onPress && arrow !== 'none' && (
-        <Icon name={arrow === 'down' ? 'chevron-down' : 'chevron-forward'} size={20} color="textSecondary" />
+        <Icon name={ARROWS[arrow]} size={20} color="textSecondary" />
       )}
     </Press>
   );

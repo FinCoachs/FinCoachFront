@@ -27,6 +27,8 @@ export type Account = {
   kind: string;
   /** Teinte de la pastille. */
   tint: Tint;
+  /** Hors du solde total et des choix de compte ; son historique reste. */
+  archived: boolean;
   /** Couleur des écrans pas encore refaits. */
   bg: string;
 };

@@ -16,7 +16,7 @@ import { PeriodSummary, TransactionFilters } from '../components/transactions/Tr
 import { TransactionRow } from '../components/transactions/TransactionRow';
 import { TransactionSheet } from '../components/transactions/TransactionSheet';
 import { SPACING, getShadow } from '../constants/theme';
-import { isExpense, isIncome, sumAmounts } from '../constants/transactions';
+import { sumExpenses, sumIncome } from '../constants/transactions';
 import { useCategories } from '../context/CategoriesContext';
 import { useTheme } from '../context/ThemeContext';
 import { HISTORY_LIMIT, useTransactions } from '../context/TransactionsContext';
@@ -46,7 +46,7 @@ const initialFilters = (): Filters => {
   };
 };
 
-export const TransactionsScreen = ({ navigation }: TabProps<'Transactions'>) => {
+export const TransactionsScreen = ({ navigation }: TabProps<'Operations'>) => {
   const { colors, isDark } = useTheme();
   const styles = getStyles(colors);
   const { transactions, loading, error, reload, isHistoryTruncated } = useTransactions();
@@ -153,11 +153,7 @@ export const TransactionsScreen = ({ navigation }: TabProps<'Transactions'>) => 
                 plus anciens sont incomplets.
               </Text>
             )}
-            <PeriodSummary
-              title={periodLabel}
-              income={sumAmounts(inPeriod.filter(isIncome))}
-              expense={sumAmounts(inPeriod.filter(isExpense))}
-            />
+            <PeriodSummary title={periodLabel} income={sumIncome(inPeriod)} expense={sumExpenses(inPeriod)} />
             <TransactionFilters filters={filters} onChange={updateFilters} categories={categories} />
           </View>
         }

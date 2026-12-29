@@ -1,7 +1,9 @@
 import type { ComponentProps } from 'react';
 import type { Ionicons } from '@expo/vector-icons';
+import type { CategoryStyle } from './constants/categories';
 import type { Operator } from './constants/operators';
-import type { TxType } from './constants/transactions';
+import type { Tint } from './constants/theme';
+import type { EntryType, TxType } from './constants/transactions';
 
 /** Identifiants de l'API : des UUID. */
 export type Id = string;
@@ -23,22 +25,25 @@ export type Account = {
   /** Null quand le numéro a été généré par l'application. */
   displayNumber: string | null;
   kind: string;
-  abbr: string;
-  /** Couleurs de la carte. */
+  /** Teinte de la pastille. */
+  tint: Tint;
+  /** Couleur des écrans pas encore refaits. */
   bg: string;
-  textColor: string;
 };
 
-export type Category = {
+export type Category = CategoryStyle & {
   id: Id;
   libelle: string;
   /** Plafond mensuel ; 0 ou null : sans limite. */
   plafond: number | null;
+  /** Null si on ne le sait pas : la catégorie est alors proposée partout. */
+  type: EntryType | null;
+  /** Couleur des écrans pas encore refaits. */
   color: string;
 };
 
 /** Saisie du formulaire de catégorie. */
-export type CategoryFields = Omit<Category, 'id'>;
+export type CategoryFields = Omit<Category, 'id' | 'color'>;
 
 /** Catégorie plafonnée et ses dépenses du mois. */
 export type Budget = Category & { plafond: number; spent: number; pct: number };
@@ -47,8 +52,13 @@ export type Transaction = {
   id: Id;
   name: string;
   viaSms: boolean;
+  /** Toujours positif, sauf pour une correction de solde. */
   montant: number;
   type: TxType;
+  /** Frais d'un transfert, en plus du montant. */
+  fees?: number;
+  /** Compte qui reçoit un transfert. */
+  toAccount?: { id: Id; name: string } | null;
   categorie: string;
   categorie_id: Id | null;
   source: string;
@@ -60,7 +70,7 @@ export type Transaction = {
 export type SmsTransaction = {
   /** Empreinte du SMS, qui sert d'identifiant. */
   hash: string;
-  type: TxType;
+  type: EntryType;
   montant: number;
   operator: Operator;
   source: string;

@@ -1,7 +1,8 @@
 import { signedAmount } from '../constants/transactions';
 import type { TxType } from '../constants/transactions';
 import type { Id, Transaction } from '../types';
-import { dayLabel, filterByRange, getPeriodRanges, isInMonth, toApiDate } from './date';
+import { filterByRange, getPeriodRanges, isInMonth, recentDay, toApiDate } from './date';
+import { normalize } from './text';
 
 export const PERIOD = { WEEK: 'Semaine', MONTH: 'Mois' } as const;
 
@@ -16,12 +17,6 @@ export const filterByPeriod = (txs: Transaction[], { mode, month, year }: Period
   return filterByRange(txs, getPeriodRanges(mode, now).current);
 };
 
-const normalize = (s: string) =>
-  s
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase();
-
 export const filterTransactions = (txs: Transaction[], { type, categoryId, search }: ContentFilter) => {
   const query = normalize(search.trim());
   return txs.filter(
@@ -32,14 +27,14 @@ export const filterTransactions = (txs: Transaction[], { type, categoryId, searc
   );
 };
 
-/** Sections par jour pour une SectionList. `txs` est déjà trié du plus récent au plus ancien. */
+/** Opérations par jour, avec le total du jour hors transferts et corrections. `txs` est déjà trié du plus récent au plus ancien. */
 export const groupByDay = (txs: Transaction[]) => {
   const sections = new Map<string, DaySection>();
   txs.forEach((t) => {
     const key = toApiDate(t.date);
     let section = sections.get(key);
     if (!section) {
-      section = { key, title: dayLabel(t.date, { day: 'numeric', month: 'long' }), total: 0, data: [] };
+      section = { key, title: recentDay(t.date), total: 0, data: [] };
       sections.set(key, section);
     }
     section.data.push(t);

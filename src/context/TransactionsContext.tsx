@@ -1,4 +1,5 @@
 import { type ReactNode, useCallback, useEffect, useMemo } from 'react';
+import type { EntryType } from '../constants/transactions';
 import { type Reload, useRemoteList } from '../hooks/useRemoteList';
 import { type ApiTransaction, transactionsApi } from '../services/resources';
 import type { Id, Transaction } from '../types';
@@ -24,6 +25,10 @@ const normalizeTransaction = (tx: ApiTransaction): Transaction => {
     viaSms,
     montant: tx.montant,
     type: tx.type,
+    fees: tx.frais ?? 0,
+    toAccount: tx.compte_destination
+      ? { id: tx.compte_destination.id, name: tx.compte_destination.libelle }
+      : null,
     categorie: category,
     categorie_id: tx.categorie?.id ?? null,
     source: tx.compte?.libelle ?? '',
@@ -37,7 +42,8 @@ const byDateDesc = (a: Transaction, b: Transaction) => b.date.getTime() - a.date
 const fetchTransactions = async () =>
   (await transactionsApi.list(HISTORY_LIMIT)).map(normalizeTransaction).sort(byDateDesc);
 
-type NewTransaction = Pick<Transaction, 'montant' | 'date' | 'type'> & {
+type NewTransaction = Pick<Transaction, 'montant' | 'date'> & {
+  type: EntryType;
   description: string;
   categorie_id: Id;
   compte_id: Id;
@@ -47,6 +53,8 @@ type NewTransaction = Pick<Transaction, 'montant' | 'date' | 'type'> & {
 type TransactionsValue = {
   transactions: Transaction[];
   loading: boolean;
+  /** Liste reçue au moins une fois. */
+  ready: boolean;
   error: string;
   reload: Reload;
   addTransaction: (tx: NewTransaction, options?: { refreshBalances?: boolean }) => Promise<void>;
@@ -59,9 +67,9 @@ const [TransactionsContextProvider, useTransactionsValue] =
 
 export const TransactionsProvider = ({ children }: { children: ReactNode }) => {
   const { reload: reloadAccounts } = useAccounts();
-  const { items, loading, error, reload, mutate } = useRemoteList(
+  const { items, loading, ready, error, reload, mutate } = useRemoteList(
     fetchTransactions,
-    'Impossible de charger vos transactions.',
+    'Impossible de charger vos opérations.',
   );
 
   useEffect(() => {
@@ -101,13 +109,14 @@ export const TransactionsProvider = ({ children }: { children: ReactNode }) => {
     () => ({
       transactions: items,
       loading,
+      ready,
       error,
       reload,
       addTransaction,
       deleteTransaction,
       isHistoryTruncated: items.length >= HISTORY_LIMIT,
     }),
-    [items, loading, error, reload, addTransaction, deleteTransaction],
+    [items, loading, ready, error, reload, addTransaction, deleteTransaction],
   );
 
   return <TransactionsContextProvider value={value}>{children}</TransactionsContextProvider>;

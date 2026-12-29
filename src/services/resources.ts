@@ -1,6 +1,6 @@
 // Toutes les routes de l'API utilisées par l'application, regroupées par ressource.
 import type { AxiosResponse } from 'axios';
-import type { TxType } from '../constants/transactions';
+import type { EntryType, TxType } from '../constants/transactions';
 import type { Id } from '../types';
 import api from './api';
 
@@ -11,7 +11,15 @@ type Envelope<T> = { data: T };
 export type ApiUser = { id: Id; name: string | null; email: string | null; profil: unknown };
 export type ApiSession = { token: string; user: ApiUser };
 export type ApiAccount = { id: Id; libelle: string; numero: string; solde: number | null };
-export type ApiCategory = { id: Id; libelle: string; plafond: number | null };
+export type ApiCategory = {
+  id: Id;
+  libelle: string;
+  plafond: number | null;
+  // Attendus du backend, absents aujourd'hui (voir docs/contrat-api-refonte.md)
+  type?: EntryType | null;
+  icone?: string | null;
+  couleur?: string | null;
+};
 export type ApiTransaction = {
   id: Id;
   montant: number;
@@ -20,6 +28,9 @@ export type ApiTransaction = {
   date: string;
   categorie?: { id: Id; libelle: string } | null;
   compte?: { id: Id; libelle: string } | null;
+  // Attendus du backend, absents aujourd'hui
+  frais?: number | null;
+  compte_destination?: { id: Id; libelle: string } | null;
 };
 export type ApiAlert = { id: Id; message: string; lue: boolean; date: string; created_at?: string | null };
 export type ApiRecommendation = {
@@ -45,7 +56,13 @@ export type FinancialProfile = {
   household: string | null;
 };
 export type NewAccount = { libelle: string; numero: string; solde_initial: number };
-type CategoryPayload = { libelle: string; plafond: number | null };
+type CategoryPayload = {
+  libelle: string;
+  plafond: number | null;
+  type?: EntryType | null;
+  icone?: string;
+  couleur?: string;
+};
 type NewTransaction = {
   montant: number;
   date: string;

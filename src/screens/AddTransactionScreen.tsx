@@ -17,7 +17,7 @@ import { AddAccountSheet } from '../components/dashboard/AddAccountSheet';
 import { DatePicker } from '../components/transactions/DatePicker';
 import { NumPad } from '../components/transactions/NumPad';
 import { BORDER_RADIUS, SPACING } from '../constants/theme';
-import { TX_TYPE, type TxType } from '../constants/transactions';
+import { type EntryType, TX_TYPE } from '../constants/transactions';
 import { useAccounts } from '../context/AccountContext';
 import { useCategories } from '../context/CategoriesContext';
 import { useTheme } from '../context/ThemeContext';
@@ -51,7 +51,7 @@ export const AddTransactionScreen = ({ navigation }: StackProps<'AddTransaction'
   const { categories, error: categoriesError, reload: reloadCategories, addCategory } = useCategories();
   const { accounts, error: accountsError, reload: reloadAccounts } = useAccounts();
 
-  const [type, setType] = useState<TxType>(TX_TYPE.EXPENSE);
+  const [type, setType] = useState<EntryType>(TX_TYPE.EXPENSE);
   const [digits, setDigits] = useState('');
   const [date, setDate] = useState(() => new Date());
   const [description, setDescription] = useState('');

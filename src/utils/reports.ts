@@ -1,4 +1,4 @@
-import { isExpense, isIncome, sumAmounts } from '../constants/transactions';
+import { isExpense, sumExpenses, sumIncome } from '../constants/transactions';
 import type { Category, Transaction } from '../types';
 import { type Period, filterByRange, getPeriodRanges } from './date';
 
@@ -6,8 +6,8 @@ type Slice = { id: string; label: string; color: string | null; value: number };
 export type ReportSlice = Slice & { pct: number };
 
 const totals = (txs: Transaction[]) => ({
-  expense: sumAmounts(txs.filter(isExpense)),
-  income: sumAmounts(txs.filter(isIncome)),
+  expense: sumExpenses(txs),
+  income: sumIncome(txs),
 });
 
 /** Variation en %, ou null quand la période précédente est vide : le pourcentage n'aurait pas de sens. */

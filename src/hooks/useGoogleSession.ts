@@ -32,5 +32,5 @@ export const useGoogleSession = (getAccessToken: () => Promise<string | null>) =
     setLoading(false);
   }, [getAccessToken, signIn]);
 
-  return { signInWithGoogle, loading, error };
+  return { signInWithGoogle, getAccessToken, loading, error };
 };

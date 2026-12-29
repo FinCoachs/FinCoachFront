@@ -121,6 +121,9 @@ type NewTransaction = {
 const data = <T>(promise: Promise<AxiosResponse<T>>) => promise.then((res) => res.data);
 const unwrap = <T>(promise: Promise<AxiosResponse<Envelope<T>>>) => promise.then((res) => res.data.data);
 
+/** Mot de passe, ou jeton d'accès Google comme pour `google`. */
+export type DeletionProof = { password: string } | { token: string };
+
 export const authApi = {
   login: (email: string, password: string) =>
     data(api.post<ApiSession>('/login', { email, password, appareil: deviceName() })),
@@ -134,7 +137,8 @@ export const authApi = {
     unwrap(api.patch<Envelope<ApiUser>>('/user', fields)),
   /** Ferme aussi les sessions des autres appareils. */
   updatePassword: (fields: PasswordFields) => data(api.patch('/user/password', fields)),
-  /** Attendue du backend, absente aujourd'hui. */
+  /** Efface le compte et tout son contenu. Attendue du backend, absente aujourd'hui, comme la suivante. */
+  deleteAccount: (proof: DeletionProof) => data(api.delete('/user', { data: proof })),
   checkPassword: (password: string) => data(api.post('/user/password/verifier', { password })),
   // Les trois routes suivantes sont attendues du backend, absentes aujourd'hui
   /** Envoie un code à la nouvelle adresse. L'ancienne reste active tant qu'il n'est pas saisi. */

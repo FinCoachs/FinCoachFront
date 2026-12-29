@@ -75,5 +75,7 @@ const hashesKey = (userId: Id) => `smsImported:${userId}`;
 export const loadImportedHashes = async (userId: Id) =>
   new Set(await readJson<string[]>(hashesKey(userId), []));
 
+export const forgetImportedHashes = (userId: Id) => removeKeys(hashesKey(userId));
+
 export const saveImportedHashes = (userId: Id, hashes: Set<string>) =>
   writeJson(hashesKey(userId), [...hashes].slice(-MAX_HASHES));

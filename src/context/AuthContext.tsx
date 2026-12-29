@@ -1,13 +1,14 @@
 import { type ReactNode, useCallback, useEffect, useMemo, useState } from 'react';
 import { getErrorStatus, setUnauthorizedHandler } from '../services/api';
-import { clearLock } from '../services/lockStorage';
 import { clearExports } from '../services/exportFile';
+import { clearLock } from '../services/lockStorage';
 import { logError } from '../services/logger';
 import { unregisterFromPush } from '../services/push';
-import { type ApiSession, type ApiUser, authApi } from '../services/resources';
+import { type ApiSession, type ApiUser, type DeletionProof, authApi } from '../services/resources';
 import {
   STORAGE_KEYS,
   clearSessionStorage,
+  forgetImportedHashes,
   purgeLegacySms,
   readJson,
   removeKeys,
@@ -26,6 +27,7 @@ export const AUTH_STATUS = {
   UNVERIFIED: 'unverified', // compte créé, adresse e-mail à vérifier
   ONBOARDING: 'onboarding', // compte créé, profil financier à compléter
   SIGNED_IN: 'signedIn',
+  DELETED: 'deleted', // compte supprimé : plus rien sur le téléphone, message final
 } as const;
 
 export type AuthStatus = (typeof AUTH_STATUS)[keyof typeof AUTH_STATUS];
@@ -43,6 +45,10 @@ type AuthValue = Session & {
   restore: () => Promise<void>;
   signIn: (session: ApiSession, options?: { onboarding?: boolean }) => Promise<void>;
   signOut: () => Promise<void>;
+  /** Échoue sans rien changer si le serveur refuse. */
+  deleteAccount: (proof: DeletionProof) => Promise<void>;
+  /** Quitte le message final d'une suppression. */
+  backToWelcome: () => void;
   /** L'adresse est vérifiée : passe à l'étape suivante. */
   confirmEmail: (data: ApiUser) => Promise<void>;
   finishOnboarding: () => Promise<void>;
@@ -84,12 +90,12 @@ const SIGNED_OUT: Session = { status: AUTH_STATUS.SIGNED_OUT, user: null, notice
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [session, setSession] = useState<Session>({ status: AUTH_STATUS.LOADING, user: null, notice: '' });
 
-  const endSession = useCallback(async (notice = '') => {
+  const endSession = useCallback(async (notice = '', status: AuthStatus = AUTH_STATUS.SIGNED_OUT) => {
     await clearToken();
     await clearSessionStorage();
     clearExports();
     await clearLock();
-    setSession({ ...SIGNED_OUT, notice });
+    setSession({ status, user: null, notice });
   }, []);
 
   const restore = useCallback(async () => {
@@ -153,6 +159,20 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     await endSession();
   }, [endSession]);
 
+  const userId = session.user?.id;
+  const deleteAccount = useCallback(
+    async (proof: DeletionProof) => {
+      await authApi.deleteAccount(proof);
+      // Le jeton ne vaut plus rien : les requêtes en cours ne doivent pas annoncer une session expirée
+      await clearToken();
+      if (userId) await forgetImportedHashes(userId);
+      await unregisterFromPush();
+      await endSession('', AUTH_STATUS.DELETED);
+    },
+    [endSession, userId],
+  );
+  const backToWelcome = useCallback(() => setSession(SIGNED_OUT), []);
+
   const updateUser = useCallback((data: ApiUser) => {
     setSession((prev) => ({ ...prev, user: toUser(data) }));
   }, []);
@@ -171,12 +191,25 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       restore,
       signIn,
       signOut,
+      deleteAccount,
+      backToWelcome,
       confirmEmail,
       finishOnboarding,
       updateUser,
       saveProfile,
     };
-  }, [session, restore, signIn, signOut, confirmEmail, finishOnboarding, updateUser, saveProfile]);
+  }, [
+    session,
+    restore,
+    signIn,
+    signOut,
+    deleteAccount,
+    backToWelcome,
+    confirmEmail,
+    finishOnboarding,
+    updateUser,
+    saveProfile,
+  ]);
 
   return <AuthContextProvider value={value}>{children}</AuthContextProvider>;
 };

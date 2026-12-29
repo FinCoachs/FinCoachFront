@@ -66,7 +66,13 @@ type TransferFields = Pick<Transaction, 'montant' | 'date'> & {
   compte_destination_id: Id;
   frais: number;
 };
-type OperationFields = EntryFields | TransferFields;
+/** Écart entre le solde affiché et le solde réel : `montant` est signé. */
+type CorrectionFields = Pick<Transaction, 'montant' | 'date'> & {
+  type: typeof TX_TYPE.CORRECTION;
+  description: string;
+  compte_id: Id;
+};
+type OperationFields = EntryFields | TransferFields | CorrectionFields;
 
 const toPayload = ({ viaSms, ...fields }: OperationFields & { viaSms?: boolean }) => ({
   ...fields,

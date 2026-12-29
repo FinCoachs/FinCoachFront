@@ -92,6 +92,8 @@ const SCREENS: Partial<Record<AuthStatus, ReactElement>> = {
   [AUTH_STATUS.SIGNED_IN]: SIGNED_IN_SCREENS,
 };
 
+const HAS_DATA = new Set<AuthStatus>([AUTH_STATUS.ONBOARDING, AUTH_STATUS.SIGNED_IN]);
+
 export const AppNavigator = () => {
   const { isDark, colors } = useTheme();
   const { status, user } = useAuth();
@@ -113,7 +115,8 @@ export const AppNavigator = () => {
     </NavigationContainer>
   );
 
-  return status === AUTH_STATUS.SIGNED_IN && user ? (
+  // Les premiers pas créent déjà des comptes et des catégories
+  return HAS_DATA.has(status) && user ? (
     <SessionProviders key={user.id}>{navigator}</SessionProviders>
   ) : (
     navigator

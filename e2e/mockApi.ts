@@ -99,6 +99,8 @@ const createState = () => {
     chatFails: false,
     password: PASSWORD,
     emailTaken: false,
+    /** Dernier profil financier reçu. */
+    profile: null as Record<string, string | null> | null,
     /** Secondes d'attente imposées après trop d'essais. */
     loginBlockedFor: 0,
     /** Serveur qui vérifie les adresses avec un code. */
@@ -229,6 +231,7 @@ export const mockApi = async (page: Page) => {
         state.user.email_verifie = true;
         return ok(state.user);
       case 'PATCH /user/profil':
+        state.profile = JSON.parse(body.profil);
         return json({ success: true });
       case 'POST /logout':
         return json({});

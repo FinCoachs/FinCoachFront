@@ -1,7 +1,7 @@
 import { button, expect, signIn, submitLogin, test, text } from './fixtures';
 import { CODE, PASSWORD } from './mockApi';
 
-test('inscription : erreurs, puis profil financier, puis tableau de bord', async ({ app, api }) => {
+test('inscription : erreurs, puis premiers pas, puis tableau de bord', async ({ app, api }) => {
   await button(app, 'Créer un compte').click();
   await button(app, 'Créer mon compte').click();
   await expect(text(app, 'Indiquez votre nom complet.')).toBeVisible();
@@ -11,15 +11,27 @@ test('inscription : erreurs, puis profil financier, puis tableau de bord', async
   await app.getByLabel('Mot de passe', { exact: true }).fill(PASSWORD);
   await button(app, 'Créer mon compte').click();
 
-  await expect(text(app, 'Votre profil financier')).toBeVisible();
-  for (const answer of ['Salarié', '50 000 – 150 000 FCFA', 'Suivre mes dépenses', 'Seul(e)']) {
-    await app.getByRole('radio', { name: answer }).click();
-  }
-  await app.getByRole('checkbox', { name: 'Espèces' }).click();
-  await button(app, 'Commencer avec FinCoach').click();
+  // Un choix fait avancer tout seul ; la flèche revient à la question d'avant
+  await expect(text(app, 'Étape 1 sur 6')).toBeVisible();
+  await app.getByRole('radio', { name: 'Autre' }).click();
+  await app.getByLabel('Précisez votre situation').fill('Couturière à domicile');
+  await button(app, 'Continuer').click();
+  await app.getByRole('radio', { name: /^50.000 à 150.000.FCFA/ }).click();
+  await expect(text(app, 'Objectif principal')).toBeVisible();
+  await button(app, 'Retour').click();
+  await expect(text(app, 'Revenu mensuel')).toBeVisible();
+  await button(app, 'Passer').click();
+  await app.getByRole('radio', { name: 'Épargner' }).click();
+  await app.getByRole('radio', { name: 'Avec enfants' }).click();
 
   await expect(text(app, 'Bonjour, Awa')).toBeVisible();
-  expect(api.accounts.map((a) => a.libelle)).toContain('Espèces');
+  expect(api.profile).toEqual({
+    status: 'Couturière à domicile',
+    income: null,
+    goal: 'save',
+    household: 'family',
+  });
+  expect(api.categories.map((c) => c.libelle)).toContain('Aide reçue');
 });
 
 test('inscription : adresse déjà prise, puis sortie confirmée', async ({ app, api }) => {
@@ -64,7 +76,7 @@ test('adresse à vérifier : code faux, renvoi, correction, puis profil', async 
   await app.reload();
   await code.fill(CODE);
   await expect(text(app, 'Adresse vérifiée')).toBeVisible();
-  await expect(text(app, 'Votre profil financier')).toBeVisible();
+  await expect(text(app, 'Votre situation')).toBeVisible();
 });
 
 test('connexion : refus, blocage, puis succès conservé au rechargement', async ({ app, api }) => {

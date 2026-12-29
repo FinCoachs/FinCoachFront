@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useState } from 'react';
+import { useFocusEffect } from '@react-navigation/native';
 import {
   ActivityIndicator,
   Animated,
@@ -11,15 +12,19 @@ import {
   View,
 } from 'react-native';
 import { AppHeader, EmptyState, ErrorBanner, IconButton, Screen } from '../components';
+import { CoachOff } from '../components/coach/CoachOff';
 import { Composer } from '../components/coach/Composer';
 import { HistorySheet } from '../components/coach/HistorySheet';
 import { MessageBubble } from '../components/coach/MessageBubble';
 import { SPACING } from '../constants/theme';
+import { useConsents } from '../context/ConsentContext';
 import { useTheme } from '../context/ThemeContext';
 import { useChat } from '../hooks/useChat';
 import { usePulse } from '../hooks/usePulse';
 import type { ChatMessage, Id } from '../types';
 import type { TabProps } from '../navigation/types';
+import { Header } from '../ui/Header';
+import { Body, Screen as PageScreen } from '../ui/Screen';
 
 const BackgroundPulse = () => {
   const { colors } = useTheme();
@@ -37,7 +42,31 @@ const BackgroundPulse = () => {
 
 const renderMessage = ({ item }: ListRenderItemInfo<ChatMessage>) => <MessageBubble message={item} />;
 
-export const CoachIAScreen = ({ navigation }: TabProps<'Coach'>) => {
+export const CoachIAScreen = (props: TabProps<'Coach'>) => {
+  const { navigation } = props;
+  const { consents, ready } = useConsents();
+  const undecided = ready && !consents.coach;
+  const ask = useCallback(() => navigation.navigate('CoachConsent'), [navigation]);
+
+  useFocusEffect(
+    useCallback(() => {
+      if (undecided) ask();
+    }, [undecided, ask]),
+  );
+
+  // Sans accord, la conversation est démontée : une réponse en cours est coupée
+  if (consents.coach?.granted) return <Conversation {...props} />;
+  return (
+    <PageScreen tab>
+      <Header title="Coach" />
+      <Body form center>
+        {ready && <CoachOff onActivate={ask} />}
+      </Body>
+    </PageScreen>
+  );
+};
+
+const Conversation = ({ navigation }: TabProps<'Coach'>) => {
   const { colors } = useTheme();
   const { conversationId, messages, loading, loadError, sending, openConversation, send } = useChat();
   const [draft, setDraft] = useState('');

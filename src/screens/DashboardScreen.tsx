@@ -1,264 +1,227 @@
-import { type ReactNode, useCallback, useMemo, useState } from 'react';
-import { RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useCallback, useMemo, useState } from 'react';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
-import {
-  AlertsButton,
-  AppHeader,
-  Button,
-  EmptyState,
-  ErrorBanner,
-  IconButton,
-  ProgressBar,
-  Screen,
-} from '../components';
-import { AddAccountSheet } from '../components/dashboard/AddAccountSheet';
-import { BalanceCard } from '../components/dashboard/BalanceCard';
-import { TransactionRow } from '../components/transactions/TransactionRow';
-import { BORDER_RADIUS, SPACING, getShadow } from '../constants/theme';
-import { useAccounts } from '../context/AccountContext';
-import { useAuth } from '../context/AuthContext';
-import { useCategories } from '../context/CategoriesContext';
-import { useTheme } from '../context/ThemeContext';
-import { useTransactions } from '../context/TransactionsContext';
-import type { Reload } from '../hooks/useRemoteList';
+import { AdviceCard } from '../components/dashboard/AdviceCard';
+import { BalanceSkeleton, BalanceSummary } from '../components/dashboard/BalanceSummary';
+import { FirstSteps } from '../components/dashboard/FirstSteps';
+import { HomeHeader } from '../components/dashboard/HomeHeader';
+import { RemainingCard, RemainingSkeleton } from '../components/dashboard/RemainingCard';
+import { GUTTER, RADIUS } from '../constants/theme';
+import { useBalanceReminder } from '../hooks/useBalanceReminder';
+import { useDashboard } from '../hooks/useDashboard';
 import type { TabProps } from '../navigation/types';
-import type { Account, Budget, Id } from '../types';
-import { computeMonthTotals, computeMonthlyBudgets, getBudgetColor } from '../utils/budget';
-import { dayLabel } from '../utils/date';
-import { capitalize, formatAmount } from '../utils/format';
-import { createThemedStyles } from '../utils/themedStyles';
+import type { Id } from '../types';
+import { AccountCard } from '../ui/AccountCard';
+import { Banner } from '../ui/Banner';
+import { BudgetRow } from '../ui/BudgetRow';
+import { Card, Rows } from '../ui/Card';
+import { EmptyState } from '../ui/EmptyState';
+import { OperationList } from '../ui/OperationList';
+import { Body, Screen, Section } from '../ui/Screen';
+import { ListSkeleton, Skeleton } from '../ui/Skeleton';
+import { TextButton } from '../ui/TextButton';
+import { monthName } from '../utils/date';
 
-const RECENT_COUNT = 4;
-const BUDGET_COUNT = 3;
-
-const Section = ({ title, children }: { title: string; children: ReactNode }) => {
-  const { colors } = useTheme();
-  const styles = getStyles(colors);
-  return (
-    <View style={styles.section}>
-      <Text style={styles.sectionTitle} accessibilityRole="header">
-        {title}
-      </Text>
-      {children}
-    </View>
-  );
-};
-
-const AccountCard = ({ account }: { account: Account }) => {
-  const { colors, isDark } = useTheme();
-  const styles = getStyles(colors);
-  return (
-    <View style={[styles.account, getShadow(isDark).sm]} accessible>
-      <View style={[styles.accountBadge, { backgroundColor: account.bg }]}>
-        <Text style={[styles.accountAbbr, { color: account.textColor }]}>{account.abbr}</Text>
-      </View>
-      <View style={styles.flex}>
-        <Text style={styles.accountName} numberOfLines={1}>
-          {account.name}
-        </Text>
-        <Text style={styles.caption}>{account.kind}</Text>
-      </View>
-      <Text style={styles.accountBalance}>
-        {formatAmount(account.balance)} <Text style={styles.caption}>FCFA</Text>
-      </Text>
-    </View>
-  );
-};
-
-const BudgetCard = ({ budget }: { budget: Budget }) => {
-  const { colors, isDark } = useTheme();
-  const styles = getStyles(colors);
-  const color = getBudgetColor(budget.pct, colors);
-  return (
-    <View style={[styles.budget, getShadow(isDark).sm]}>
-      <View style={styles.budgetTop}>
-        <View style={[styles.budgetDot, { backgroundColor: budget.color }]} />
-        <Text style={styles.budgetName} numberOfLines={1}>
-          {budget.libelle}
-        </Text>
-        <Text style={[styles.budgetPct, { color }]}>{budget.pct}%</Text>
-      </View>
-      <ProgressBar pct={budget.pct} color={color} label={`Budget ${budget.libelle}`} />
-      <Text style={styles.caption}>
-        {formatAmount(budget.spent)} / {formatAmount(budget.plafond)} FCFA
-      </Text>
-    </View>
-  );
-};
-
-export const DashboardScreen = ({ navigation }: TabProps<'Dashboard'>) => {
-  const { colors, isDark, toggleTheme } = useTheme();
-  const styles = getStyles(colors);
-  const { firstName } = useAuth();
-  const transactionsCtx = useTransactions();
-  const categoriesCtx = useCategories();
-  const accountsCtx = useAccounts();
-  const { transactions } = transactionsCtx;
-  const { categories } = categoriesCtx;
-  const { accounts, totalBalance } = accountsCtx;
-
-  const [addingAccount, setAddingAccount] = useState(false);
+export const DashboardScreen = ({ navigation }: TabProps<'Home'>) => {
   const [refreshing, setRefreshing] = useState(false);
-
-  const reloadTransactions = transactionsCtx.reload;
-  const reloadCategories = categoriesCtx.reload;
-  const reloadAccounts = accountsCtx.reload;
-  const reloadAll = useCallback<Reload>(
-    async (options) => {
-      await Promise.all([reloadTransactions(options), reloadCategories(options), reloadAccounts(options)]);
-    },
-    [reloadTransactions, reloadCategories, reloadAccounts],
-  );
+  const { reload, ...home } = useDashboard();
+  const reminder = useBalanceReminder();
 
   // Sans effet si les données ont moins de 30 s (voir useRemoteList)
   useFocusEffect(
     useCallback(() => {
-      reloadAll();
-    }, [reloadAll]),
+      reload();
+    }, [reload]),
   );
 
-  const handleRefresh = async () => {
+  const refresh = async () => {
     setRefreshing(true);
-    await reloadAll({ force: true });
+    await reload({ force: true });
     setRefreshing(false);
   };
 
-  const totals = useMemo(() => computeMonthTotals(transactions), [transactions]);
-  const budgets = useMemo(
-    () =>
-      computeMonthlyBudgets(categories, transactions)
-        .sort((a, b) => b.pct - a.pct)
-        .slice(0, BUDGET_COUNT),
-    [categories, transactions],
-  );
-  const colorById = useMemo(
-    () => new Map<Id | null, string>(categories.map((c) => [c.id, c.color])),
-    [categories],
-  );
+  const openAccounts = () => navigation.navigate('Accounts');
+  const openBudgets = () => navigation.navigate('Budgets');
+  const { advice } = home;
+  const openCategory = (id: Id) => navigation.navigate('Category', { id });
+  const openOperations = () => navigation.navigate('Operations');
+  const addOperation = () => navigation.navigate('OperationForm');
 
-  const loadError = transactionsCtx.error || accountsCtx.error || categoriesCtx.error;
-  const loading = transactionsCtx.loading || accountsCtx.loading;
-  const today = new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+  const steps = useMemo(
+    () => [
+      {
+        label: 'Ajouter un compte',
+        done: home.hasAccount,
+        onPress: () => navigation.navigate('AccountForm'),
+      },
+      {
+        label: 'Enregistrer une opération',
+        done: home.hasOperation,
+        onPress: () => navigation.navigate('OperationForm'),
+      },
+      { label: 'Fixer un plafond', done: home.hasBudget, onPress: () => navigation.navigate('Budgets') },
+    ],
+    [home.hasAccount, home.hasOperation, home.hasBudget, navigation],
+  );
+  const firstSteps = home.ready && <FirstSteps steps={steps} />;
 
   return (
-    <Screen>
-      <AppHeader title={firstName ? `Bonjour, ${firstName} 👋` : 'Bonjour 👋'} subtitle={capitalize(today)}>
-        <IconButton
-          icon={isDark ? 'sunny-outline' : 'moon-outline'}
-          label={isDark ? 'Passer en mode clair' : 'Passer en mode sombre'}
-          color={isDark ? colors.secondary : colors.primary}
-          onPress={toggleTheme}
+    <Screen tab>
+      <HomeHeader
+        onProfile={() => navigation.navigate('Profile')}
+        onAlerts={() => navigation.navigate('Alerts')}
+      />
+      <Banner variant="error" text={home.error} action="Réessayer" onAction={refresh} busy={refreshing} />
+      {reminder.visible && home.hasAccount && !home.error && (
+        <Banner
+          text="Vos soldes de départ sont à 0."
+          action="Corriger"
+          onAction={() => {
+            reminder.dismiss();
+            openAccounts();
+          }}
         />
-        <AlertsButton navigation={navigation} />
-      </AppHeader>
+      )}
 
-      <ScrollView
-        contentContainerStyle={styles.content}
-        refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={handleRefresh} tintColor={colors.primary} />
-        }
-      >
-        <ErrorBanner message={loadError} onRetry={handleRefresh} loading={refreshing} />
+      <Body refreshing={refreshing} onRefresh={refresh}>
+        {!home.hasAccount && firstSteps}
 
-        <BalanceCard
-          totalBalance={totalBalance}
-          income={totals.income}
-          expense={totals.expense}
-          transactions={transactions}
-          onStatsPress={() => navigation.navigate('Reports')}
-        />
-
-        <Section title="Mes comptes">
-          {accounts.map((account) => (
-            <AccountCard key={account.id} account={account} />
-          ))}
-          {accounts.length === 0 && !loadError && (
-            <EmptyState
-              icon="card-outline"
-              title={loading ? 'Chargement…' : 'Aucun compte'}
-              hint={loading ? undefined : 'Ajoutez un compte pour commencer à suivre vos opérations.'}
+        <View style={styles.summary}>
+          {home.summaryPending && <BalanceSkeleton />}
+          {home.accountsReady && !home.summaryPending && (
+            <BalanceSummary
+              balance={home.balance}
+              movements={home.movements}
+              onPress={() => navigation.navigate('Reports')}
             />
           )}
-          <Button title="Ajouter un compte" icon="add" onPress={() => setAddingAccount(true)} />
-        </Section>
+          {home.budgetsPending && <RemainingSkeleton />}
+          {home.hasBudget && <RemainingCard budgets={home.budgets} onPress={openBudgets} />}
+        </View>
 
-        {budgets.length > 0 && (
-          <Section title="Budgets du mois">
-            {budgets.map((budget) => (
-              <BudgetCard key={budget.id} budget={budget} />
-            ))}
+        {home.hasAccount && firstSteps}
+
+        {home.budgetsPending && (
+          <Section title="À surveiller">
+            <ListSkeleton count={3} budget />
+          </Section>
+        )}
+        {home.hasBudget && (
+          <Section title="À surveiller">
+            <Card>
+              <Rows>
+                {home.watched.map((budget) => (
+                  <BudgetRow key={budget.id} budget={budget} onPress={() => openCategory(budget.id)} />
+                ))}
+              </Rows>
+            </Card>
           </Section>
         )}
 
-        <Section title="Transactions récentes">
-          {transactions.length > 0 ? (
-            <View style={[styles.list, getShadow(isDark).sm]}>
-              {transactions.slice(0, RECENT_COUNT).map((tx, i) => (
-                <View key={tx.id} style={i > 0 && styles.separator}>
-                  <TransactionRow
-                    tx={tx}
-                    color={colorById.get(tx.categorie_id) ?? colors.primary}
-                    detail={[dayLabel(tx.date), tx.source].filter(Boolean).join(' · ')}
-                  />
-                </View>
+        <Section
+          title="Mes comptes"
+          action={
+            home.hasAccount && (
+              <TextButton
+                label="Voir tout"
+                flush
+                accessibilityLabel="Voir tous mes comptes"
+                onPress={openAccounts}
+              />
+            )
+          }
+        >
+          {home.hasAccount && (
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              style={styles.accounts}
+              contentContainerStyle={styles.accountsRow}
+            >
+              {home.accounts.map((account) => (
+                <AccountCard
+                  key={account.id}
+                  account={account}
+                  onPress={() => navigation.navigate('Account', { id: account.id })}
+                />
+              ))}
+            </ScrollView>
+          )}
+          {home.accountsPending && (
+            <View style={styles.accountsSkeleton}>
+              {[0, 1, 2].map((i) => (
+                <Skeleton key={i} width={148} height={96} radius={RADIUS.card} />
               ))}
             </View>
-          ) : (
-            !loadError && (
-              <EmptyState icon="receipt-outline" title={loading ? 'Chargement…' : 'Aucune transaction'} />
-            )
+          )}
+          {home.accountsReady && !home.hasAccount && (
+            <Card>
+              <EmptyState
+                icon="card"
+                text="Aucun compte. Ajoutez-en un pour commencer à suivre vos opérations."
+              />
+            </Card>
           )}
         </Section>
-      </ScrollView>
 
-      <AddAccountSheet visible={addingAccount} onClose={() => setAddingAccount(false)} />
+        {advice && (
+          <Section title="Conseil">
+            <AdviceCard budget={advice} onPress={() => openCategory(advice.id)} />
+          </Section>
+        )}
+
+        {(home.hasAccount || home.operationsPending) && (
+          <Section
+            title="Opérations récentes"
+            action={
+              home.hasOperation && (
+                <TextButton
+                  label="Voir tout"
+                  flush
+                  accessibilityLabel="Voir toutes les opérations"
+                  onPress={openOperations}
+                />
+              )
+            }
+          >
+            {home.operationsPending && <ListSkeleton />}
+            {home.hasOperation && (
+              <OperationList
+                sections={home.recent}
+                onOpen={({ id }) => navigation.navigate('Operation', { id })}
+              />
+            )}
+            {home.operationsReady && !home.hasOperation && (
+              <Card>
+                <EmptyState
+                  icon="swap-vertical"
+                  text={`Aucune opération en ${monthName(new Date())}`}
+                  action="Ajouter une opération"
+                  onAction={addOperation}
+                />
+              </Card>
+            )}
+            {!!home.operationsError && (
+              <Card>
+                <EmptyState
+                  icon="alert-circle"
+                  text={home.operationsError}
+                  action="Réessayer"
+                  onAction={refresh}
+                />
+              </Card>
+            )}
+          </Section>
+        )}
+      </Body>
     </Screen>
   );
 };
 
-const getStyles = createThemedStyles((colors) =>
-  StyleSheet.create({
-    flex: { flex: 1 },
-    content: { paddingHorizontal: SPACING.marginX, paddingVertical: SPACING.stackMd, gap: SPACING.stackLg },
-    caption: { fontSize: 12, fontWeight: '400', color: colors.textSecondary },
-
-    section: { gap: 10 },
-    sectionTitle: { fontSize: 18, fontWeight: '700', color: colors.textPrimary },
-
-    account: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: 12,
-      padding: SPACING.md,
-      borderRadius: BORDER_RADIUS.lg,
-      borderWidth: 1,
-      borderColor: colors.border,
-      backgroundColor: colors.cardBg,
-    },
-    accountBadge: { width: 44, height: 44, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
-    accountAbbr: { fontSize: 12, fontWeight: '800' },
-    accountName: { fontSize: 15, fontWeight: '700', color: colors.textPrimary },
-    accountBalance: { fontSize: 16, fontWeight: '700', color: colors.textPrimary },
-
-    budget: {
-      gap: 8,
-      padding: SPACING.md,
-      borderRadius: BORDER_RADIUS.lg,
-      borderWidth: 1,
-      borderColor: colors.border,
-      backgroundColor: colors.cardBg,
-    },
-    budgetTop: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-    budgetDot: { width: 12, height: 12, borderRadius: 6 },
-    budgetName: { flex: 1, fontSize: 14, fontWeight: '700', color: colors.textPrimary },
-    budgetPct: { fontSize: 13, fontWeight: '700' },
-
-    list: {
-      borderRadius: BORDER_RADIUS.lg,
-      borderWidth: 1,
-      borderColor: colors.border,
-      backgroundColor: colors.cardBg,
-    },
-    separator: { borderTopWidth: 1, borderTopColor: colors.divider },
-  }),
-);
+const styles = StyleSheet.create({
+  summary: { gap: 24 },
+  // La rangée va jusqu'aux bords de l'écran, ombres comprises
+  accounts: { marginHorizontal: -GUTTER, marginVertical: -4 },
+  accountsRow: { gap: 12, paddingHorizontal: GUTTER, paddingVertical: 4 },
+  accountsSkeleton: { flexDirection: 'row', gap: 12, marginRight: -GUTTER, overflow: 'hidden' },
+});

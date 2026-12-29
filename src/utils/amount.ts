@@ -19,10 +19,11 @@ export const parseAmountInput = (str: string | null | undefined) => {
 };
 
 export const BACKSPACE = 'backspace';
-const MAX_DIGITS = 10;
+export const MAX_DIGITS = 10;
 
-/** Nouvelle saisie après une touche du pavé numérique, sans zéro en tête. */
+/** Nouvelle saisie après une touche du pavé numérique, sans zéro en tête. Une touche de trop est ignorée. */
 export const applyNumPadKey = (digits: string, key: string) => {
   if (key === BACKSPACE) return digits.slice(0, -1);
-  return (digits + key).replace(/^0+/, '').slice(0, MAX_DIGITS);
+  const next = (digits + key).replace(/^0+/, '');
+  return next.length > MAX_DIGITS ? digits : next;
 };

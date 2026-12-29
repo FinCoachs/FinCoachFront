@@ -1,90 +1,89 @@
-import { useRef, useState } from 'react';
-import { StyleSheet, Text, type TextInput, View } from 'react-native';
-import { AuthLayout, Button, FormError, GoogleButton, Input } from '../components';
-import { SPACING } from '../constants/theme';
-import { useAuth } from '../context/AuthContext';
-import { useTheme } from '../context/ThemeContext';
-import { useForm } from '../hooks/useForm';
+import { useRef } from 'react';
+import { StyleSheet, type TextInput, View } from 'react-native';
+import { EmailField } from '../components/auth/EmailField';
+import { GoogleSignIn } from '../components/auth/GoogleSignIn';
+import { useGoogleAuth } from '../hooks/useGoogleAuth';
+import { useLogin } from '../hooks/useLogin';
 import type { StackProps } from '../navigation/types';
-import { getErrorMessage } from '../services/api';
-import { logError } from '../services/logger';
-import { authApi } from '../services/resources';
-import { validateLogin } from '../utils/validation';
+import { Banner } from '../ui/Banner';
+import { Button } from '../ui/Button';
+import { Field } from '../ui/Field';
+import { Header } from '../ui/Header';
+import { Body, Footer, Screen } from '../ui/Screen';
+import { TextButton } from '../ui/TextButton';
 
 export const LoginScreen = ({ navigation }: StackProps<'Login'>) => {
-  const { colors } = useTheme();
-  const { signIn } = useAuth();
-  const { values, bind, check } = useForm({ email: '', password: '' });
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
-  const passwordRef = useRef<TextInput>(null);
-
-  const handleLogin = async () => {
-    if (loading || !check(validateLogin(values))) return;
-    setLoading(true);
-    setError('');
-    try {
-      // En cas de succès, l'état de la session change et cet écran est démonté
-      await signIn(await authApi.login(values.email.trim(), values.password));
-    } catch (e) {
-      logError('login', e);
-      setError(getErrorMessage(e, 'Connexion impossible. Réessayez dans un instant.'));
-      setLoading(false);
-    }
-  };
+  const form = useLogin();
+  const google = useGoogleAuth();
+  const { values, patch, errors, saving } = form;
+  const password = useRef<TextInput>(null);
+  const error = form.error || google.error;
 
   return (
-    <AuthLayout
-      title="Bon retour parmi nous"
-      subtitle="Connectez-vous pour suivre vos finances"
-      onBack={() => navigation.goBack()}
+    <Screen
+      footer={
+        <Footer raised>
+          <Button
+            label="Se connecter"
+            onPress={form.submit}
+            loading={saving}
+            disabled={form.blocked || google.loading}
+          />
+          <Button
+            label="Créer un compte"
+            onPress={() => navigation.replace('Signup')}
+            variant="text"
+            disabled={saving}
+          />
+        </Footer>
+      }
     >
-      <View style={styles.form}>
-        <Input
-          label="E-mail"
-          placeholder="jean.dupont@email.com"
-          icon="mail-outline"
-          keyboardType="email-address"
-          autoComplete="email"
-          textContentType="username"
+      <Header title="Bon retour parmi nous" onBack={() => navigation.goBack()} />
+      {error ? (
+        <Banner variant="error" text={error} />
+      ) : (
+        form.doubtful && google.available && <Banner text="Vous vous êtes peut-être inscrit avec Google." />
+      )}
+      <Body form>
+        <GoogleSignIn google={google} disabled={saving} />
+        <EmailField
+          value={values.email}
+          onChange={(email) => patch({ email })}
+          error={errors.email}
+          invalid={form.refused}
           returnKeyType="next"
           submitBehavior="submit"
-          onSubmitEditing={() => passwordRef.current?.focus()}
-          {...bind('email')}
+          onSubmitEditing={() => password.current?.focus()}
         />
-        <Input
-          ref={passwordRef}
-          label="Mot de passe"
-          placeholder="••••••••"
-          icon="lock-closed-outline"
-          secureTextEntry
-          autoComplete="current-password"
-          textContentType="password"
-          returnKeyType="go"
-          onSubmitEditing={handleLogin}
-          {...bind('password')}
-        />
-        <FormError>{error}</FormError>
-        <Button title="Se connecter" onPress={handleLogin} loading={loading} />
-      </View>
-
-      <GoogleButton />
-
-      <Text style={[styles.footer, { color: colors.textSecondary }]}>
-        Nouveau sur FinCoach ?{' '}
-        <Text
-          style={{ color: colors.primary, fontWeight: '700' }}
-          onPress={() => navigation.replace('Signup')}
-          accessibilityRole="link"
-        >
-          Créer un compte
-        </Text>
-      </Text>
-    </AuthLayout>
+        <View>
+          <Field
+            ref={password}
+            label="Mot de passe"
+            value={values.password}
+            onChangeText={(text) => patch({ password: text })}
+            error={errors.password}
+            secret
+            autoCapitalize="none"
+            autoCorrect={false}
+            autoComplete="current-password"
+            textContentType="password"
+            returnKeyType="go"
+            onSubmitEditing={form.submit}
+          />
+          <View style={styles.forgot}>
+            <TextButton
+              label="Mot de passe oublié ?"
+              onPress={() => navigation.navigate('ForgotPassword', { email: values.email })}
+              disabled={saving}
+            />
+          </View>
+        </View>
+      </Body>
+    </Screen>
   );
 };
 
 const styles = StyleSheet.create({
-  form: { gap: SPACING.stackMd },
-  footer: { fontSize: 14, textAlign: 'center' },
+  // Le texte du lien s'aligne sur le champ
+  forgot: { alignSelf: 'flex-start', marginLeft: -12 },
 });

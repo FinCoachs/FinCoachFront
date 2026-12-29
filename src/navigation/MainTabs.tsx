@@ -1,58 +1,64 @@
-import {
-  type MaterialTopTabBarProps,
-  createMaterialTopTabNavigator,
-} from '@react-navigation/material-top-tabs';
-import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
-import { BudgetScreen, CoachIAScreen, DashboardScreen, ProfileScreen, TransactionsScreen } from '../screens';
+import { useCallback, useState } from 'react';
+import { type BottomTabBarProps, createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { BudgetsScreen, CoachIAScreen, DashboardScreen, OperationsScreen } from '../screens';
+import { TAB_BAR_HEIGHT } from '../constants/theme';
+import { useToastInset } from '../ui/Toast';
+import { AddMenu } from './AddMenu';
+import { AddPanel } from './AddPanel';
 import { TabBar } from './TabBar';
-import type { TabParamList } from './types';
+import type { StackProps, TabParamList } from './types';
 
-const Tab = createMaterialTopTabNavigator<TabParamList>();
+const Tab = createBottomTabNavigator<TabParamList>();
 
-type TabIconProps = { focused: boolean; color: string };
+export const MainTabs = ({ navigation }: StackProps<'Main'>) => {
+  const [adding, setAdding] = useState(false);
+  const insets = useSafeAreaInsets();
+  useToastInset(TAB_BAR_HEIGHT + insets.bottom);
+  const close = useCallback(() => setAdding(false), []);
 
-const tabIcon = (name: 'home' | 'swap-horizontal' | 'wallet' | 'person') =>
-  function TabIcon({ focused, color }: TabIconProps) {
-    return <Ionicons name={focused ? name : `${name}-outline`} size={22} color={color} />;
-  };
+  const renderTabBar = (props: BottomTabBarProps) => (
+    <TabBar {...props} adding={adding} onAdd={() => setAdding(!adding)} onLeave={close} />
+  );
 
-const CoachIcon = ({ focused, color }: TabIconProps) => (
-  <MaterialCommunityIcons name={focused ? 'robot' : 'robot-outline'} size={22} color={color} />
-);
+  return (
+    <View style={styles.fill}>
+      <Tab.Navigator
+        backBehavior="history"
+        tabBar={renderTabBar}
+        // Derrière le panneau ouvert, l'écran n'est plus lu
+        screenLayout={({ children }) => (
+          <View
+            style={styles.fill}
+            aria-hidden={adding}
+            importantForAccessibility={adding ? 'no-hide-descendants' : 'auto'}
+          >
+            {children}
+          </View>
+        )}
+        screenOptions={{ headerShown: false, animation: 'fade' }}
+      >
+        <Tab.Screen name="Home" component={DashboardScreen} />
+        <Tab.Screen name="Operations" component={OperationsScreen} />
+        <Tab.Screen name="Budgets" component={BudgetsScreen} />
+        <Tab.Screen name="Coach" component={CoachIAScreen} />
+      </Tab.Navigator>
 
-const renderTabBar = (props: MaterialTopTabBarProps) => <TabBar {...props} />;
+      <AddPanel visible={adding} onClose={close}>
+        <AddMenu
+          onNavigate={(...args) => {
+            close();
+            (navigation.navigate as (...a: unknown[]) => void)(...args);
+          }}
+          onAddAccount={() => {
+            close();
+            navigation.navigate('AccountForm');
+          }}
+        />
+      </AddPanel>
+    </View>
+  );
+};
 
-export const MainTabs = () => (
-  <Tab.Navigator
-    tabBarPosition="bottom"
-    backBehavior="history"
-    tabBar={renderTabBar}
-    screenOptions={{ lazy: true }}
-  >
-    <Tab.Screen
-      name="Dashboard"
-      component={DashboardScreen}
-      options={{ title: 'Accueil', tabBarIcon: tabIcon('home') }}
-    />
-    <Tab.Screen
-      name="Transactions"
-      component={TransactionsScreen}
-      options={{ title: 'Transactions', tabBarIcon: tabIcon('swap-horizontal') }}
-    />
-    <Tab.Screen
-      name="Budget"
-      component={BudgetScreen}
-      options={{ title: 'Budget', tabBarIcon: tabIcon('wallet') }}
-    />
-    <Tab.Screen
-      name="Coach"
-      component={CoachIAScreen}
-      options={{ title: 'Coach IA', tabBarIcon: CoachIcon }}
-    />
-    <Tab.Screen
-      name="Profile"
-      component={ProfileScreen}
-      options={{ title: 'Profil', tabBarIcon: tabIcon('person') }}
-    />
-  </Tab.Navigator>
-);
+const styles = StyleSheet.create({ fill: { flex: 1 } });

@@ -1,193 +1,113 @@
-import { type ReactNode, useState } from 'react';
-import {
-  KeyboardAvoidingView,
-  Platform,
-  ScrollView,
-  StyleSheet,
-  Switch,
-  Text,
-  TouchableOpacity,
-  View,
-} from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
-import {
-  AlertsButton,
-  AppHeader,
-  Button,
-  ConfirmBox,
-  LegalLinks,
-  Screen,
-  hasLegalPages,
-} from '../components';
-import { AccountsList } from '../components/profile/AccountsList';
-import { EditProfileForm } from '../components/profile/EditProfileForm';
-import { PasswordForm } from '../components/profile/PasswordForm';
-import { BORDER_RADIUS, SPACING } from '../constants/theme';
+import { useState } from 'react';
+import { StyleSheet, View } from 'react-native';
+import { APPEARANCE_NAMES, AppearanceSheet } from '../components/profile/AppearanceSheet';
+import { APP_VERSION } from '../config';
 import { useAuth, useUser } from '../context/AuthContext';
+import { usePrivacy } from '../context/PrivacyContext';
 import { useTheme } from '../context/ThemeContext';
-import type { TabProps } from '../navigation/types';
-import { createThemedStyles } from '../utils/themedStyles';
+import type { StackProps } from '../navigation/types';
+import { Avatar } from '../ui/Avatar';
+import { Button } from '../ui/Button';
+import { Card, Rows } from '../ui/Card';
+import { ConfirmSheet } from '../ui/ConfirmSheet';
+import { Header } from '../ui/Header';
+import { Body, Screen, Section } from '../ui/Screen';
+import { SettingRow } from '../ui/SettingRow';
+import { Txt } from '../ui/Txt';
 
-type Panel = 'edit' | 'password' | 'logout';
+type Panel = 'appearance' | 'signOut';
 
-const Card = ({ title, children }: { title: string; children: ReactNode }) => {
-  const { colors } = useTheme();
-  const styles = getStyles(colors);
-  return (
-    <View style={styles.section}>
-      <Text style={styles.sectionTitle} accessibilityRole="header">
-        {title}
-      </Text>
-      <View style={styles.card}>{children}</View>
-    </View>
-  );
-};
-
-export const ProfileScreen = ({ navigation }: TabProps<'Profile'>) => {
-  const { colors, isDark, toggleTheme } = useTheme();
+export const ProfileScreen = ({ navigation }: StackProps<'Profile'>) => {
   const { initial, signOut } = useAuth();
-  const user = useUser();
-  const styles = getStyles(colors);
-
+  const { fullName, email, photo } = useUser();
+  const { appearance } = useTheme();
+  const { hidden, toggleHidden } = usePrivacy();
   const [panel, setPanel] = useState<Panel | null>(null);
-  const toggle = (name: Panel) => setPanel((current) => (current === name ? null : name));
+  const close = () => setPanel(null);
 
   return (
     <Screen>
-      <AppHeader title="Profil">
-        <AlertsButton navigation={navigation} />
-      </AppHeader>
-
-      <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
-        <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-          <View style={styles.hero}>
-            <View style={styles.avatar}>
-              <Text style={styles.avatarText}>{initial}</Text>
-            </View>
-            <Text style={styles.name}>{user.fullName || 'Mon profil'}</Text>
-            <Text style={styles.email}>{user.email}</Text>
-            <Button
-              title={panel === 'edit' ? 'Annuler' : 'Modifier le profil'}
-              size="sm"
-              variant="secondary"
-              onPress={() => toggle('edit')}
-            />
+      <Header title="Profil" onBack={() => navigation.goBack()} />
+      <Body form>
+        <View style={styles.person}>
+          <Avatar initial={initial} photo={photo} />
+          <View style={styles.names}>
+            <Txt type="heading">{fullName || 'Mon profil'}</Txt>
+            <Txt type="small" color="textSecondary">
+              {email}
+            </Txt>
           </View>
-          {panel === 'edit' && (
-            <View style={[styles.card, styles.form]}>
-              <EditProfileForm onDone={() => setPanel(null)} />
-            </View>
-          )}
+        </View>
 
-          <Card title="Vos comptes">
-            <AccountsList />
+        <Section title="Mon compte">
+          <Card>
+            <Rows>
+              <SettingRow
+                icon="person"
+                label="Mes informations"
+                onPress={() => navigation.navigate('ProfileInfo')}
+              />
+              <SettingRow
+                icon="briefcase"
+                label="Mon profil financier"
+                onPress={() => navigation.navigate('FinancialProfile')}
+              />
+              <SettingRow icon="card" label="Mes comptes" onPress={() => navigation.navigate('Accounts')} />
+            </Rows>
           </Card>
+        </Section>
 
-          <Card title="Paramètres">
-            <View style={styles.setting}>
-              <Ionicons name="moon-outline" size={20} color={colors.textSecondary} />
-              <Text style={styles.settingLabel}>Mode sombre</Text>
-              <Switch
-                value={isDark}
-                onValueChange={toggleTheme}
-                trackColor={{ true: colors.primary, false: colors.surfaceContainerHigh }}
-                accessibilityLabel="Mode sombre"
+        <Section title="Réglages">
+          <Card>
+            <Rows>
+              <SettingRow
+                icon="lock-closed"
+                label="Sécurité"
+                onPress={() => navigation.navigate('Security')}
               />
-            </View>
-            <TouchableOpacity
-              style={[styles.setting, styles.separator]}
-              onPress={() => toggle('password')}
-              activeOpacity={0.7}
-              accessibilityRole="button"
-              accessibilityState={{ expanded: panel === 'password' }}
-            >
-              <Ionicons name="lock-closed-outline" size={20} color={colors.textSecondary} />
-              <Text style={styles.settingLabel}>Changer le mot de passe</Text>
-              <Ionicons
-                name={panel === 'password' ? 'chevron-up' : 'chevron-down'}
-                size={18}
-                color={colors.textSecondary}
+              <SettingRow
+                icon="contrast"
+                label="Apparence"
+                value={APPEARANCE_NAMES[appearance]}
+                onPress={() => setPanel('appearance')}
               />
-            </TouchableOpacity>
-            {panel === 'password' && (
-              <View style={styles.form}>
-                <PasswordForm />
-              </View>
-            )}
+              <SettingRow icon="eye-off" label="Masquer les montants" on={hidden} onPress={toggleHidden} />
+            </Rows>
           </Card>
+        </Section>
 
-          {hasLegalPages && <LegalLinks prefix="Consulter : " style={styles.legal} />}
-
-          {panel === 'logout' ? (
-            <View style={styles.card}>
-              <ConfirmBox
-                message="Se déconnecter de FinCoach sur cet appareil ?"
-                confirmLabel="Se déconnecter"
-                onConfirm={signOut}
-                onCancel={() => setPanel(null)}
-              />
-            </View>
-          ) : (
-            <Button
-              title="Se déconnecter"
-              icon="log-out-outline"
-              variant="secondary"
-              onPress={() => setPanel('logout')}
+        <Section title="Assistance">
+          <Card>
+            <SettingRow
+              icon="shield-checkmark"
+              label="Confidentialité et données"
+              onPress={() => navigation.navigate('PrivacyData')}
             />
-          )}
-        </ScrollView>
-      </KeyboardAvoidingView>
+          </Card>
+          <Txt type="small" color="textSecondary">
+            Version {APP_VERSION}
+          </Txt>
+        </Section>
+
+        <Button label="Se déconnecter" variant="danger" onPress={() => setPanel('signOut')} />
+      </Body>
+
+      <AppearanceSheet visible={panel === 'appearance'} onClose={close} />
+      <ConfirmSheet
+        visible={panel === 'signOut'}
+        title="Se déconnecter ?"
+        text="Vos données restent enregistrées. Vous les retrouverez en vous reconnectant."
+        keep="Rester connecté"
+        onKeep={close}
+        keepFirst
+        confirm="Se déconnecter"
+        onConfirm={signOut}
+      />
     </Screen>
   );
 };
 
-const getStyles = createThemedStyles((colors) =>
-  StyleSheet.create({
-    flex: { flex: 1 },
-    content: { paddingHorizontal: SPACING.marginX, paddingVertical: SPACING.stackLg, gap: SPACING.stackLg },
-
-    hero: { alignItems: 'center', gap: 6 },
-    avatar: {
-      width: 84,
-      height: 84,
-      borderRadius: 42,
-      borderWidth: 2,
-      marginBottom: 6,
-      alignItems: 'center',
-      justifyContent: 'center',
-      borderColor: `${colors.primary}40`,
-      backgroundColor: `${colors.primary}20`,
-    },
-    avatarText: { fontSize: 32, fontWeight: '800', color: colors.primary },
-    name: { fontSize: 20, fontWeight: '600', color: colors.textPrimary },
-    email: { fontSize: 13, color: colors.textSecondary, marginBottom: 6 },
-
-    section: { gap: SPACING.stackSm },
-    sectionTitle: {
-      fontSize: 12,
-      fontWeight: '700',
-      letterSpacing: 1,
-      textTransform: 'uppercase',
-      color: colors.textSecondary,
-    },
-    card: {
-      borderRadius: BORDER_RADIUS.lg,
-      borderWidth: 1,
-      overflow: 'hidden',
-      borderColor: colors.border,
-      backgroundColor: colors.cardBg,
-    },
-    form: { padding: SPACING.md, gap: SPACING.stackMd },
-
-    setting: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: 14,
-      minHeight: 54,
-      paddingHorizontal: SPACING.md,
-    },
-    settingLabel: { flex: 1, fontSize: 15, color: colors.textPrimary },
-    separator: { borderTopWidth: 1, borderTopColor: colors.divider },
-    legal: { textAlign: 'center' },
-  }),
-);
+const styles = StyleSheet.create({
+  person: { flexDirection: 'row', alignItems: 'center', gap: 16 },
+  names: { flex: 1, minWidth: 0 },
+});

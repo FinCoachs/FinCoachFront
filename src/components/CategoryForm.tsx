@@ -7,6 +7,7 @@ import { getErrorMessage } from '../services/api';
 import type { Category, CategoryFields } from '../types';
 import { parseAmountInput } from '../utils/amount';
 import { hasLimit } from '../utils/budget';
+import { categoryLook, tintOfHex } from '../utils/categoryStyle';
 import { Button } from './Button';
 import { ColorPicker } from './ColorPicker';
 import { FormError } from './Feedback';
@@ -30,7 +31,7 @@ export const CategoryForm = ({ initialValues, onSubmit, withLimit = true }: Prop
   const [plafond, setPlafond] = useState(
     initialValues && hasLimit(initialValues) ? String(initialValues.plafond) : '',
   );
-  const [color, setColor] = useState(initialValues?.color ?? COLOR_OPTIONS[0]);
+  const [color, setColor] = useState(initialValues?.color.toLowerCase() ?? COLOR_OPTIONS[0]);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
 
@@ -41,7 +42,13 @@ export const CategoryForm = ({ initialValues, onSubmit, withLimit = true }: Prop
     setSaving(true);
     setError('');
     try {
-      await onSubmit({ libelle: name, plafond: parseAmountInput(plafond) || null, color });
+      const look = categoryLook(name, initialValues);
+      await onSubmit({
+        ...look,
+        libelle: name,
+        plafond: parseAmountInput(plafond) || null,
+        tint: tintOfHex(color) ?? look.tint,
+      });
     } catch (e) {
       setError(getErrorMessage(e, "Impossible d'enregistrer la catégorie."));
       setSaving(false);

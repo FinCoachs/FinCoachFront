@@ -4,18 +4,13 @@ import { OPERATORS, type Operator } from '../constants/operators';
 import { useAccounts } from '../context/AccountContext';
 import { useUser } from '../context/AuthContext';
 import { useCategories } from '../context/CategoriesContext';
+import { useConsents } from '../context/ConsentContext';
 import { useTransactions } from '../context/TransactionsContext';
 import { getErrorMessage, getErrorStatus } from '../services/api';
 import { ExpectedError } from '../services/errors';
 import { logError } from '../services/logger';
 import { readSmsTransactions, requestSmsPermission } from '../services/smsReader';
-import {
-  STORAGE_KEYS,
-  loadImportedHashes,
-  readJson,
-  saveImportedHashes,
-  writeJson,
-} from '../services/storage';
+import { loadImportedHashes, saveImportedHashes } from '../services/storage';
 import type { Account, Category, Id, SmsTransaction } from '../types';
 import { addDays } from '../utils/date';
 import {
@@ -63,6 +58,7 @@ export const useSmsImport = () => {
   const { transactions, error: historyError, reload: reloadTransactions, addTransaction } = useTransactions();
   const { accounts, addAccount, reload: reloadAccounts } = useAccounts();
   const { categories } = useCategories();
+  const { consents, ready: consentsReady, give } = useConsents();
 
   const [step, setStep] = useState<ImportStep>(IMPORT_STEP.READING);
   const [error, setError] = useState('');
@@ -113,19 +109,28 @@ export const useSmsImport = () => {
   }, [user.id, reloadTransactions]);
 
   useEffect(() => {
-    readJson<string | null>(STORAGE_KEYS.SMS_CONSENT, null).then((consent) => {
-      if (!mounted.current) return;
-      if (consent) read();
-      else setStep(IMPORT_STEP.CONSENT);
-    });
-    // Au montage seulement : `read` ne doit pas relancer une lecture en cours d'import
+    if (!consentsReady) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- première étape, une fois l'accord connu
+    if (consents.sms?.granted) read();
+    else setStep(IMPORT_STEP.CONSENT);
+    // Une seule fois : `read` ne doit pas relancer une lecture en cours d'import
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [consentsReady]);
 
   const acceptAndRead = useCallback(async () => {
-    await writeJson(STORAGE_KEYS.SMS_CONSENT, new Date().toISOString());
+    try {
+      await give('sms');
+    } catch (e) {
+      logError('consent', e);
+      setError(getErrorMessage(e, 'Le service ne répond pas. Réessayez dans un instant.'));
+      setStep(IMPORT_STEP.ERROR);
+      return;
+    }
     await read();
-  }, [read]);
+  }, [give, read]);
+
+  /** Sans accord enregistré, réessayer redemande d'abord de l'enregistrer. */
+  const retry = consents.sms?.granted ? read : acceptAndRead;
 
   // ── Sélection ──────────────────────────────────────────────────────────────
 
@@ -264,7 +269,7 @@ export const useSmsImport = () => {
     rows,
     targets,
     acceptAndRead,
-    read,
+    retry,
     toggle,
     toggleAll,
     chooseCategory,

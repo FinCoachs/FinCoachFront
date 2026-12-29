@@ -3,7 +3,7 @@ import { BACKSPACE, applyNumPadKey } from '../amount';
 import { buildTrendPath, dailyRunningNet, donutSegment } from '../chart';
 import { monthGrid } from '../date';
 import { buildReport, percentChange } from '../reports';
-import { PERIOD, filterByPeriod, filterTransactions, groupByDay } from '../transactions';
+import { filterByType, groupByDay, searchOperations } from '../transactions';
 import { validateLogin, validateSignup } from '../validation';
 
 const NOW = new Date(2026, 5, 15, 10);
@@ -16,6 +16,7 @@ const tx = (o: Partial<Transaction> = {}): Transaction => ({
   categorie_id: 'c1',
   compte_id: 'a1',
   source: 'MTN',
+  description: '',
   viaSms: false,
   date: new Date(2026, 5, 15),
   ...o,
@@ -86,18 +87,12 @@ describe('liste des transactions', () => {
     tx({ id: 't3', date: new Date(2026, 5, 9) }),
     tx({ id: 't4', date: new Date(2026, 5, 8) }),
   ];
-  test('période', () => {
-    expect(filterByPeriod(list, { mode: PERIOD.WEEK, month: 5, year: 2026 }, NOW).map((t) => t.id)).toEqual([
-      't1',
-      't2',
-      't3',
-    ]);
-    expect(filterByPeriod(list, { mode: PERIOD.MONTH, month: 4, year: 2026 }, NOW)).toEqual([]);
-  });
-  test('recherche sans accents, type et catégorie', () => {
-    expect(filterTransactions(list, { search: 'marche' })).toHaveLength(4);
-    expect(filterTransactions(list, { search: '', type: 'revenu' }).map((t) => t.id)).toEqual(['t2']);
-    expect(filterTransactions(list, { search: '', categoryId: 'c9' })).toEqual([]);
+  test('recherche sans accents et type', () => {
+    expect(searchOperations(list, 'marche')).toHaveLength(4);
+    expect(filterByType(list, 'revenu').map((t) => t.id)).toEqual(['t2']);
+    expect(searchOperations(list, 'REPAS mtn')).toHaveLength(4);
+    expect(searchOperations(list, 'loyer')).toEqual([]);
+    expect(searchOperations(list, ' ')).toBe(list);
   });
   test('groupes par jour avec total', () => {
     const sections = groupByDay(list);
@@ -114,7 +109,6 @@ describe('formulaires', () => {
     fullName: 'Awa',
     email: 'a@b.co',
     password: 'motdepasse',
-    confirmation: 'motdepasse',
     acceptTerms: false,
   };
   test('connexion', () => {
@@ -124,8 +118,10 @@ describe('formulaires', () => {
   test('inscription', () => {
     expect(validateSignup(valid, { termsRequired: false })).toEqual({});
     expect(Object.keys(validateSignup(valid, { termsRequired: true }))).toEqual(['acceptTerms']);
+    const short = validateSignup({ ...valid, password: 'dantokp' }, { termsRequired: false });
+    expect(short.password).toBe('Il manque 1\u00a0caractère\u00a0: 8 au moins.');
     expect(
-      Object.keys(validateSignup({ ...valid, confirmation: 'autre' }, { termsRequired: false })),
-    ).toEqual(['confirmation']);
+      Object.keys(validateSignup({ ...valid, fullName: ' ', email: 'a@b.c' }, { termsRequired: false })),
+    ).toEqual(['fullName', 'email']);
   });
 });

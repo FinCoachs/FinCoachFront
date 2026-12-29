@@ -1,36 +1,40 @@
+import { plural } from './format';
+
 export const MIN_PASSWORD = 8;
 
 type Errors<K extends string> = Partial<Record<K, string>>;
 type LoginValues = { email: string; password: string };
-type SignupValues = LoginValues & { fullName: string; confirmation: string; acceptTerms: boolean };
+export type SignupValues = LoginValues & { fullName: string; acceptTerms: boolean };
 
-export const isEmail = (value: string) => /^\S+@\S+\.\S+$/.test(value.trim());
+export const isEmail = (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value.trim());
 
-export const validateLogin = ({ email, password }: LoginValues) => {
-  const errors: Errors<'email' | 'password'> = {};
-  if (!email.trim()) errors.email = "L'adresse e-mail est requise";
-  else if (!isEmail(email)) errors.email = "L'adresse e-mail n'est pas valide";
-  if (!password) errors.password = 'Le mot de passe est requis';
-  return errors;
+export const emailError = (email: string) =>
+  isEmail(email) ? undefined : 'Indiquez une adresse complète, comme nom@exemple.com.';
+
+/** Nouveau mot de passe trop court : ce qu'il manque, pas seulement la règle. */
+export const passwordError = (password: string) => {
+  const missing = MIN_PASSWORD - password.length;
+  if (missing <= 0) return undefined;
+  return `Il manque ${plural(missing, 'caractère')}\u00a0: ${MIN_PASSWORD} au moins.`;
 };
 
-export const validateNewPassword = (password: string, confirmation: string) => {
-  const errors: Errors<'password' | 'confirmation'> = {};
-  if (password.length < MIN_PASSWORD) errors.password = `Au moins ${MIN_PASSWORD} caractères`;
-  if (confirmation !== password) errors.confirmation = 'Les mots de passe ne correspondent pas';
-  return errors;
-};
+/** Ne garde que les champs en erreur. */
+const present = <K extends string>(errors: Partial<Record<K, string | undefined>>) =>
+  Object.fromEntries(Object.entries(errors).filter(([, message]) => message)) as Errors<K>;
+
+export const validateLogin = ({ email, password }: LoginValues) =>
+  present<keyof LoginValues>({
+    email: emailError(email),
+    password: password ? undefined : 'Indiquez votre mot de passe.',
+  });
 
 export const validateSignup = (
-  { fullName, email, password, confirmation, acceptTerms }: SignupValues,
+  { fullName, email, password, acceptTerms }: SignupValues,
   { termsRequired }: { termsRequired: boolean },
-) => {
-  const errors: Errors<keyof SignupValues> = {
-    ...validateLogin({ email, password }),
-    ...validateNewPassword(password, confirmation),
-  };
-  if (!password) errors.password = 'Le mot de passe est requis';
-  if (!fullName.trim()) errors.fullName = 'Le nom complet est requis';
-  if (termsRequired && !acceptTerms) errors.acceptTerms = 'Vous devez accepter ces documents pour continuer';
-  return errors;
-};
+) =>
+  present<keyof SignupValues>({
+    fullName: fullName.trim() ? undefined : 'Indiquez votre nom complet.',
+    email: emailError(email),
+    password: passwordError(password),
+    acceptTerms: termsRequired && !acceptTerms ? 'Acceptez ces textes pour créer votre compte.' : undefined,
+  });

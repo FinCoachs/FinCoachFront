@@ -30,6 +30,7 @@ const tx = (o: Partial<SmsTransaction> = {}): SmsTransaction => ({
 const saved = (o: Partial<Transaction> = {}): Transaction => ({
   ...common,
   id: 't1',
+  description: '',
   viaSms: true,
   categorie: 'Repas',
   categorie_id: 'c1',

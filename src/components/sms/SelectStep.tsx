@@ -46,7 +46,7 @@ export const SelectStep = ({ importer, onContinue }: { importer: SmsImporter; on
     selectedHashes,
     allSelected,
     historyError,
-    read,
+    retry,
     toggle,
     toggleAll,
   } = importer;
@@ -78,7 +78,7 @@ export const SelectStep = ({ importer, onContinue }: { importer: SmsImporter; on
                 historyError &&
                 "Impossible de vérifier les doublons : votre historique n'a pas pu être chargé."
               }
-              onRetry={read}
+              onRetry={retry}
             />
             {found.length > 0 && (
               <View style={styles.counts}>

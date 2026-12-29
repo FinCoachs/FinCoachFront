@@ -61,6 +61,25 @@ api.interceptors.response.use(
 export const getErrorStatus = (error: unknown) =>
   axios.isAxiosError(error) ? error.response?.status : undefined;
 
+/** Contenu de la réponse d'erreur, s'il y en a une. */
+export const getErrorData = <T>(error: unknown): T | undefined =>
+  axios.isAxiosError<T>(error) ? error.response?.data : undefined;
+
+/** Trop d'essais : secondes à attendre, d'après le serveur. */
+export const getRetryDelay = (error: unknown) => {
+  if (!axios.isAxiosError(error) || error.response?.status !== 429) return 0;
+  return Number(error.response.headers['retry-after']) || 60;
+};
+
+/** Route absente du serveur : l'application est plus récente que lui. */
+export const isRouteMissing = (error: unknown) => [404, 405].includes(getErrorStatus(error) ?? 0);
+
+/** Le serveur refuse la valeur de ce champ. */
+export const hasFieldError = (error: unknown, field: string) =>
+  axios.isAxiosError<{ errors?: Record<string, string[]> }>(error) &&
+  error.response?.status === 422 &&
+  !!error.response.data?.errors?.[field];
+
 /** Message lisible par l'utilisateur. Le détail d'une erreur 5xx n'est jamais affiché. */
 export const getErrorMessage = (error: unknown, fallback: string) => {
   if (!axios.isAxiosError<{ message?: string; errors?: Record<string, string[]> }>(error)) return fallback;

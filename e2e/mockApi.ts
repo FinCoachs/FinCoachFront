@@ -4,12 +4,17 @@ import type {
   ApiAlert,
   ApiCategory,
   ApiConversation,
+  ApiDevice,
   ApiRecommendation,
   ApiTransaction,
   ApiUser,
 } from '../src/services/resources';
 
 export const PASSWORD = 'motdepasse';
+/** Code reçu par e-mail. */
+export const CODE = '482915';
+/** Adresse qui appartient à un autre compte. */
+export const TAKEN_EMAIL = 'pris@test.dev';
 /** Horloge du navigateur : les écrans dépendent du mois en cours. */
 export const NOW = new Date('2026-06-15T10:00:00+01:00');
 const TOKEN = 'jeton-de-test';
@@ -62,7 +67,24 @@ const createState = () => {
       tx('t-4', '2026-05-06', 'depense', 8_000, 'Vieille course', 0, 0),
     ],
     alerts: [
-      { id: 'n-1', message: 'Budget Transport presque atteint', lue: false, date: '2026-06-15' },
+      {
+        id: 'n-1',
+        type: 'alerte',
+        message: 'Budget « Transport » à 95%. Il reste 1 000 FCFA.',
+        lue: false,
+        date: '2026-06-15',
+        created_at: '2026-06-15T06:00:00Z',
+        categorie_id: 'c-bus',
+      },
+      {
+        id: 'n-2',
+        type: 'alerte',
+        message: 'Budget « Ancienne catégorie » dépassé ! Vous avez dépensé 12 000 FCFA sur 10 000 FCFA.',
+        lue: true,
+        date: '2026-05-20',
+        created_at: '2026-05-20T10:00:00Z',
+        categorie_id: 'c-disparue',
+      },
     ] as ApiAlert[],
     recommendations: [
       {
@@ -89,8 +111,34 @@ const createState = () => {
     crashReports: [] as string[],
     /** Pannes à simuler. */
     down: false,
+    /** Une seule route en panne : « GET /transactions ». */
+    failing: '',
+    /** Serveur actuel, sans les routes attendues par la refonte. */
+    oldServer: false,
     sessionExpired: false,
     chatFails: false,
+    password: PASSWORD,
+    emailTaken: false,
+    /** Nom d'un compte que le serveur n'arrive pas à créer. */
+    refusedAccount: '',
+    /** Même chose pour une catégorie. */
+    refusedCategory: '',
+    /** Appareils connectés, si le serveur sait les lister. */
+    devices: null as ApiDevice[] | null,
+    /** Compte supprimé par la personne. */
+    deleted: false,
+    /** Autorisations reçues : coach, sms. */
+    consents: {} as Record<string, boolean>,
+    /** Dernier profil financier reçu. */
+    profile: null as Record<string, string | null> | null,
+    /** Secondes d'attente imposées après trop d'essais. */
+    loginBlockedFor: 0,
+    /** Serveur qui vérifie les adresses avec un code. */
+    asksEmailCode: false,
+    /** Nouvelle adresse, active une fois son code saisi. */
+    pendingEmail: '',
+    codeTries: 3,
+    codesSent: 0,
   };
 };
 
@@ -119,19 +167,60 @@ export const mockApi = async (page: Page) => {
     const json = (data: object, status = 200) => route.fulfill({ status, json: data });
     const ok = (data: unknown) => json({ success: true, data });
 
-    if (state.down) return json({ message: 'Service indisponible' }, 503);
+    if (state.down || state.failing === key) return json({ message: 'Service indisponible' }, 503);
 
     if (key === 'POST /login') {
-      return body.password === PASSWORD
+      if (state.loginBlockedFor) {
+        const headers = { 'retry-after': String(state.loginBlockedFor) };
+        return route.fulfill({ status: 429, headers, json: { message: 'Too Many Attempts.' } });
+      }
+      return body.password === state.password
         ? json({ token: TOKEN, user: state.user })
         : json({ message: 'Identifiants incorrects.', errors: { email: ['Identifiants incorrects.'] } }, 422);
     }
+    if (key.startsWith('POST /forgot-password/') && state.oldServer) return json({ message: '' }, 404);
+    if (key === 'POST /forgot-password/code') {
+      state.codesSent += 1;
+      return json({ success: true });
+    }
+    if (key === 'POST /forgot-password/verifier') {
+      if (body.code === CODE) return json({ token: 'jeton-reset' });
+      return json({ message: '', errors: { code: ['Code incorrect.'] }, essais_restants: 2 }, 422);
+    }
+    if (key === 'POST /reset-password') {
+      state.password = body.password;
+      return json({ message: 'ok' });
+    }
     if (key === 'POST /register') {
+      if (state.emailTaken) {
+        return json({ message: 'Adresse déjà utilisée', errors: { email: ['Adresse déjà utilisée'] } }, 422);
+      }
       state.user = { ...state.user, name: body.name, email: body.email, profil: null };
+      if (state.asksEmailCode) state.user.email_verifie = false;
       return json({ token: TOKEN, user: state.user }, 201);
     }
     if (state.sessionExpired || request.headers().authorization !== `Bearer ${TOKEN}`) {
       return json({ message: 'Unauthenticated.' }, 401);
+    }
+
+    const operationOf = (fields: typeof body): Omit<ApiTransaction, 'id'> => ({
+      date: fields.date,
+      type: fields.type,
+      montant: fields.montant,
+      description: fields.description,
+      frais: fields.frais,
+      categorie: state.categories.find((c) => c.id === fields.categorie_id),
+      compte: state.accounts.find((a) => a.id === fields.compte_id),
+      compte_destination: state.accounts.find((a) => a.id === fields.compte_destination_id),
+    });
+
+    // Routes attendues par la refonte : absentes tant que `devices` est vide
+    if (path.startsWith('/user/appareils')) {
+      if (!state.devices) return json({ message: '' }, 404);
+      if (request.method() === 'GET') return ok(state.devices);
+      const gone = path.split('/')[3];
+      state.devices = state.devices.filter((d) => (gone ? d.id !== gone : d.actuel));
+      return json({ success: true });
     }
 
     const [, resource, id] =
@@ -147,6 +236,18 @@ export const mockApi = async (page: Page) => {
       }
       return json({ success: true });
     }
+    if (request.method() === 'PUT' && resource === 'transactions' && !state.oldServer) {
+      const edited = state.transactions.find((t) => t.id === id);
+      if (!edited) return json({ message: 'Opération introuvable' }, 404);
+      return ok(Object.assign(edited, operationOf(body)));
+    }
+    const [, movedId] = key.match(/^POST \/budgets\/([^/]+)\/reclasser$/) ?? [];
+    if (movedId && !state.oldServer) {
+      const target = state.categories.find((c) => c.id === body.vers);
+      if (!target) return json({ message: 'Catégorie introuvable' }, 404);
+      state.transactions.filter((t) => t.categorie?.id === movedId).forEach((t) => (t.categorie = target));
+      return json({ success: true });
+    }
     if (request.method() === 'PUT' && resource === 'budgets') {
       Object.assign(state.categories.find((c) => c.id === id) ?? {}, body);
       return json({ success: true });
@@ -155,7 +256,57 @@ export const mockApi = async (page: Page) => {
     switch (key) {
       case 'GET /user':
         return ok(state.user);
+      case 'PATCH /user':
+        Object.assign(state.user, body);
+        return ok(state.user);
+      case 'POST /user/email':
+        if (body.password !== state.password) {
+          return json({ message: 'Refusé', errors: { password: ['Mot de passe incorrect.'] } }, 422);
+        }
+        if (body.email === TAKEN_EMAIL) {
+          return json({ message: 'Refusé', errors: { email: ['Adresse déjà utilisée.'] } }, 422);
+        }
+        state.pendingEmail = body.email;
+        state.codesSent += 1;
+        return json({ success: true });
+      case 'POST /user/email/code':
+        state.codesSent += 1;
+        state.codeTries = 3;
+        return json({ success: true });
+      case 'POST /user/email/verifier':
+        if (body.code !== CODE) {
+          state.codeTries -= 1;
+          const refusal = { errors: { code: ['Code incorrect.'] }, essais_restants: state.codeTries };
+          return json({ message: 'Code incorrect.', ...refusal }, 422);
+        }
+        state.user.email_verifie = true;
+        state.user.email = state.pendingEmail || state.user.email;
+        state.pendingEmail = '';
+        return ok(state.user);
+      case 'PATCH /user/password':
+        if (state.user.a_mot_de_passe !== false && body.current_password !== state.password) {
+          return json({ success: false, message: 'Mot de passe actuel incorrect.' }, 422);
+        }
+        state.password = body.password;
+        if (state.user.a_mot_de_passe === false) state.user.a_mot_de_passe = true;
+        return json({ success: true });
+      case 'POST /user/password/verifier':
+        return body.password === state.password
+          ? json({ success: true })
+          : json({ message: 'Refusé', errors: { password: ['Mot de passe incorrect.'] } }, 422);
+      case 'DELETE /user':
+        if (body.password !== state.password) {
+          return json({ message: '', errors: { password: ['Mot de passe incorrect.'] } }, 422);
+        }
+        state.deleted = true;
+        state.sessionExpired = true;
+        return json({ success: true });
+      case 'POST /user/consentements':
+        state.consents[body.type] = body.accorde;
+        return json({ success: true });
       case 'PATCH /user/profil':
+        state.profile = body.profil && JSON.parse(body.profil);
+        state.user.profil = body.profil;
         return json({ success: true });
       case 'POST /logout':
         return json({});
@@ -182,6 +333,7 @@ export const mockApi = async (page: Page) => {
         });
         return json({});
       case 'POST /comptes': {
+        if (body.libelle === state.refusedAccount) return json({ message: 'Erreur' }, 500);
         const created = {
           id: newId(),
           libelle: body.libelle,
@@ -192,20 +344,16 @@ export const mockApi = async (page: Page) => {
         return ok(created);
       }
       case 'POST /budgets': {
+        if (body.libelle === state.refusedCategory) return json({ message: 'Erreur' }, 500);
         const created = { id: newId(), libelle: body.libelle, plafond: body.plafond };
         state.categories.push(created);
         return ok(created);
       }
       case 'POST /transactions': {
-        const created: ApiTransaction = {
-          id: newId(),
-          date: body.date,
-          type: body.type,
-          montant: body.montant,
-          description: body.description,
-          categorie: state.categories.find((c) => c.id === body.categorie_id),
-          compte: state.accounts.find((a) => a.id === body.compte_id),
-        };
+        if (!['depense', 'revenu'].includes(body.type) && state.oldServer) {
+          return json({ message: 'Type invalide', errors: { type: ['Le type est invalide'] } }, 422);
+        }
+        const created: ApiTransaction = { id: newId(), ...operationOf(body) };
         state.transactions.unshift(created);
         return ok(created);
       }

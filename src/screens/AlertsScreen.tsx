@@ -1,92 +1,93 @@
-import { useEffect } from 'react';
-import { FlatList, type ListRenderItemInfo, RefreshControl, StyleSheet, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
-import { AppHeader, Button, EmptyState, ErrorBanner, Screen } from '../components';
-import { BORDER_RADIUS, SPACING } from '../constants/theme';
+import { useCallback, useEffect, useState } from 'react';
+import { AlertRow } from '../components/alerts/AlertRow';
+import { useCategories } from '../context/CategoriesContext';
 import { useNotifications } from '../context/NotificationContext';
-import { useTheme } from '../context/ThemeContext';
 import type { StackProps } from '../navigation/types';
-import type { ApiAlert } from '../services/resources';
-import { relativeTime } from '../utils/date';
-import { createThemedStyles } from '../utils/themedStyles';
-
-const AlertRow = ({ alert }: { alert: ApiAlert }) => {
-  const { colors } = useTheme();
-  const styles = getStyles(colors);
-  return (
-    <View style={[styles.row, !alert.lue && styles.unread]} accessible>
-      <Ionicons
-        name={alert.lue ? 'notifications-outline' : 'notifications'}
-        size={20}
-        color={alert.lue ? colors.textSecondary : colors.warning}
-      />
-      <View style={styles.info}>
-        <Text style={styles.message}>{alert.message}</Text>
-        <Text style={styles.date}>
-          {!alert.lue && 'Non lue · '}
-          {relativeTime(alert.created_at ?? alert.date)}
-        </Text>
-      </View>
-    </View>
-  );
-};
-
-const renderItem = ({ item }: ListRenderItemInfo<ApiAlert>) => <AlertRow alert={item} />;
+import { getErrorMessage } from '../services/api';
+import { logError } from '../services/logger';
+import { Banner } from '../ui/Banner';
+import { Card, Rows } from '../ui/Card';
+import { EmptyState } from '../ui/EmptyState';
+import { Header } from '../ui/Header';
+import { Body, Screen, Section } from '../ui/Screen';
+import { ListSkeleton } from '../ui/Skeleton';
+import { TextButton } from '../ui/TextButton';
+import { useToast } from '../ui/Toast';
+import type { Alert } from '../utils/alerts';
 
 export const AlertsScreen = ({ navigation }: StackProps<'Alerts'>) => {
-  const { colors } = useTheme();
-  const styles = getStyles(colors);
-  const { alerts, loading, error, unreadCount, loadAlerts, markAllRead } = useNotifications();
+  const { alerts, loading, error, unreadCount, loadAlerts, markRead, markAllRead } = useNotifications();
+  const { categories } = useCategories();
+  const { showToast } = useToast();
+  const [refreshing, setRefreshing] = useState(false);
+
+  const refresh = useCallback(async () => {
+    setRefreshing(true);
+    await loadAlerts();
+    setRefreshing(false);
+  }, [loadAlerts]);
 
   useEffect(() => {
     loadAlerts();
   }, [loadAlerts]);
 
+  const open = (alert: Alert) => {
+    if (!alert.read) markRead(alert.id);
+    if (alert.kind === 'report') return navigation.navigate('Reports');
+    if (alert.kind === 'advice') return navigation.navigate('Recommandations');
+    if (alert.kind === 'other') return;
+    const category = categories.find(
+      ({ id, libelle }) => id === alert.categoryId || (!alert.categoryId && libelle === alert.categoryName),
+    );
+    if (category) navigation.navigate('Category', { id: category.id });
+    // Catégorie supprimée ou renommée depuis
+    else navigation.popTo('Main', { screen: 'Budgets' });
+  };
+
+  const readAll = () =>
+    markAllRead().catch((e: unknown) => {
+      logError('alerts', e);
+      showToast({
+        error: true,
+        text: getErrorMessage(e, 'Le service ne répond pas. Réessayez dans un instant.'),
+      });
+    });
+
+  const group = (title: string, items: Alert[]) =>
+    items.length > 0 && (
+      <Section title={title}>
+        <Card>
+          <Rows>
+            {items.map((alert) => (
+              <AlertRow key={alert.id} alert={alert} onPress={() => open(alert)} />
+            ))}
+          </Rows>
+        </Card>
+      </Section>
+    );
+
   return (
-    <Screen edges={['top', 'bottom']}>
-      <AppHeader title="Alertes" onBack={() => navigation.goBack()}>
-        {unreadCount > 0 && (
-          <Button title="Tout marquer lu" size="sm" variant="secondary" onPress={markAllRead} />
+    <Screen>
+      <Header title="Alertes" onBack={() => navigation.goBack()}>
+        {unreadCount > 0 && <TextButton label="Tout marquer comme lu" onPress={readAll} />}
+      </Header>
+      <Banner variant="error" text={error} action="Réessayer" onAction={refresh} busy={refreshing} />
+      <Body form refreshing={refreshing} onRefresh={refresh}>
+        {loading && <ListSkeleton count={4} />}
+        {!loading && !error && alerts.length === 0 && (
+          <Card>
+            <EmptyState icon="notifications" text="Aucune alerte. Vos alertes de budget s’afficheront ici." />
+          </Card>
         )}
-      </AppHeader>
-      <FlatList
-        data={alerts}
-        keyExtractor={(item) => item.id}
-        renderItem={renderItem}
-        contentContainerStyle={styles.list}
-        refreshControl={
-          <RefreshControl refreshing={loading} onRefresh={loadAlerts} tintColor={colors.primary} />
-        }
-        ListHeaderComponent={<ErrorBanner message={error} onRetry={loadAlerts} loading={loading} />}
-        ListEmptyComponent={
-          loading || error ? null : (
-            <EmptyState
-              icon="notifications-off-outline"
-              title="Aucune alerte"
-              hint="Vous serez prévenu quand un budget approche de son plafond."
-            />
-          )
-        }
-      />
+        {group(
+          'Nouvelles',
+          alerts.filter((a) => !a.read),
+        )}
+        {group(
+          'Plus anciennes',
+          alerts.filter((a) => a.read),
+        )}
+      </Body>
     </Screen>
   );
 };
-
-const getStyles = createThemedStyles((colors) =>
-  StyleSheet.create({
-    list: { padding: SPACING.marginX, gap: 10 },
-    row: {
-      flexDirection: 'row',
-      gap: 12,
-      padding: SPACING.md,
-      borderRadius: BORDER_RADIUS.md,
-      borderWidth: 1,
-      borderColor: colors.border,
-      backgroundColor: colors.cardBg,
-    },
-    unread: { borderColor: `${colors.warning}60`, backgroundColor: `${colors.warning}12` },
-    info: { flex: 1, gap: 4 },
-    message: { fontSize: 14, lineHeight: 20, color: colors.textPrimary },
-    date: { fontSize: 12, color: colors.textSecondary },
-  }),
-);

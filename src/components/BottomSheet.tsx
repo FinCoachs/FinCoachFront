@@ -12,6 +12,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { SPACING } from '../constants/theme';
 import { useTheme } from '../context/ThemeContext';
+import { useCovered } from '../ui/covered';
 import { createThemedStyles } from '../utils/themedStyles';
 import { IconButton } from './IconButton';
 
@@ -29,10 +30,17 @@ export const BottomSheet = ({ visible, title, onClose, headerRight, scroll = tru
   const { colors } = useTheme();
   const styles = getStyles(colors);
   const insets = useSafeAreaInsets();
+  const covered = useCovered();
   const bottom = { paddingBottom: Math.max(insets.bottom, 16) + 8 };
 
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose} statusBarTranslucent>
+    <Modal
+      visible={visible && !covered}
+      transparent
+      animationType="slide"
+      onRequestClose={onClose}
+      statusBarTranslucent
+    >
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.wrap}>
         <Pressable
           style={styles.backdrop}

@@ -3,6 +3,7 @@ import type { Id } from '../types';
 import { computeMonthlyBudgets } from '../utils/budget';
 import { AccountProvider } from './AccountContext';
 import { CategoriesProvider, useCategories } from './CategoriesContext';
+import { ConsentProvider } from './ConsentContext';
 import { NotificationProvider, useNotifications } from './NotificationContext';
 import { TransactionsProvider, useTransactions } from './TransactionsContext';
 
@@ -33,14 +34,16 @@ const BudgetWatcher = () => {
  * l'identifiant de l'utilisateur en `key` : changer de compte repart de zéro.
  */
 export const SessionProviders = ({ children }: { children: ReactNode }) => (
-  <AccountProvider>
-    <TransactionsProvider>
-      <CategoriesProvider>
-        <NotificationProvider>
-          <BudgetWatcher />
-          {children}
-        </NotificationProvider>
-      </CategoriesProvider>
-    </TransactionsProvider>
-  </AccountProvider>
+  <ConsentProvider>
+    <AccountProvider>
+      <TransactionsProvider>
+        <CategoriesProvider>
+          <NotificationProvider>
+            <BudgetWatcher />
+            {children}
+          </NotificationProvider>
+        </CategoriesProvider>
+      </TransactionsProvider>
+    </AccountProvider>
+  </ConsentProvider>
 );

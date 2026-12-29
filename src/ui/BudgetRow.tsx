@@ -1,20 +1,13 @@
 import { StyleSheet, View } from 'react-native';
-import type { ColorName } from '../constants/theme';
 import { useMoney } from '../context/PrivacyContext';
 import type { Budget } from '../types';
-import { type BudgetState, budgetState } from '../utils/budget';
+import { budgetState } from '../utils/budget';
 import { formatPercent } from '../utils/format';
-import { BudgetBar } from './BudgetBar';
+import { BUDGET_LOOK, BudgetBar } from './BudgetBar';
 import { CategoryIcon } from './CategoryIcon';
-import { type Glyph, Icon } from './Icon';
+import { Icon } from './Icon';
 import { Press } from './Press';
 import { Txt } from './Txt';
-
-const LOOK: Record<BudgetState, { icon: Glyph | null; color: ColorName }> = {
-  ok: { icon: null, color: 'textSecondary' },
-  near: { icon: 'warning', color: 'warning' },
-  over: { icon: 'alert-circle', color: 'danger' },
-};
 
 type Props = {
   budget: Budget;
@@ -32,10 +25,11 @@ export const BudgetRow = ({ budget, onPress, detailed = false, current = true }:
   const verb = state === 'over' ? 'Dépassé de' : 'Reste';
   const left = Math.abs(plafond - spent);
 
+  const look = BUDGET_LOOK[state];
   const status = (
     <View style={styles.status}>
-      {LOOK[state].icon && <Icon name={LOOK[state].icon} size={20} color={LOOK[state].color} />}
-      <Txt type="smallMedium" color={LOOK[state].color} style={styles.shrink}>
+      {look.icon && <Icon name={look.icon} size={20} color={look.color} />}
+      <Txt type="smallMedium" color={look.color} style={styles.shrink}>
         {verb} {money(left)}
       </Txt>
     </View>

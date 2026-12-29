@@ -4,9 +4,17 @@ import { type ColorName, DURATION, RADIUS } from '../constants/theme';
 import { useTheme } from '../context/ThemeContext';
 import { useReduceMotion } from '../hooks/useReduceMotion';
 import { type BudgetState, budgetState, monthElapsedPct } from '../utils/budget';
+import type { Glyph } from './Icon';
 import { Txt } from './Txt';
 
-export const BUDGET_COLOR: Record<BudgetState, ColorName> = {
+/** Icône et couleur du texte qui accompagne la barre : la couleur n'est jamais seule à parler. */
+export const BUDGET_LOOK: Record<BudgetState, { icon: Glyph | null; color: ColorName }> = {
+  ok: { icon: null, color: 'textSecondary' },
+  near: { icon: 'warning', color: 'warning' },
+  over: { icon: 'alert-circle', color: 'danger' },
+};
+
+const BAR_COLOR: Record<BudgetState, ColorName> = {
   ok: 'income',
   near: 'warning',
   over: 'danger',
@@ -18,12 +26,14 @@ type Props = {
   current?: boolean;
   /** Écrit « Aujourd’hui » sous le repère. */
   legend?: boolean;
+  /** Posée sur le fond de l'écran et non sur une carte. */
+  onBackground?: boolean;
 };
 
 const LEGEND_WIDTH = 96;
 
 /** Part du plafond dépensée, avec le jour du mois en repère. */
-export const BudgetBar = ({ pct, current = true, legend = false }: Props) => {
+export const BudgetBar = ({ pct, current = true, legend = false, onBackground = false }: Props) => {
   const { colors } = useTheme();
   const reduceMotion = useReduceMotion();
   const [grow] = useState(() => new Animated.Value(0));
@@ -53,13 +63,18 @@ export const BudgetBar = ({ pct, current = true, legend = false }: Props) => {
             styles.fill,
             {
               width: `${Math.min(pct, 100)}%`,
-              backgroundColor: colors[BUDGET_COLOR[state]],
+              backgroundColor: colors[BAR_COLOR[state]],
               transform: [{ scaleX: grow }],
             },
           ]}
         />
         {marker && (
-          <View style={[styles.marker, { left: `${day}%`, backgroundColor: colors.card }]}>
+          <View
+            style={[
+              styles.marker,
+              { left: `${day}%`, backgroundColor: onBackground ? colors.background : colors.card },
+            ]}
+          >
             <View style={[styles.markerLine, { backgroundColor: colors.text }]} />
           </View>
         )}

@@ -1,3 +1,4 @@
+import type { Tint } from '../constants/theme';
 import type { AccountType } from '../constants/accounts';
 // Toutes les routes de l'API utilisées par l'application, regroupées par ressource.
 import type { AxiosResponse } from 'axios';
@@ -72,10 +73,11 @@ type AccountPayload = {
   libelle: string;
   numero: string;
   type: AccountType;
-  couleur: string;
+  couleur: Tint;
   archive: boolean;
 };
-export type NewAccount = { libelle: string; numero: string; solde_initial: number };
+export type NewAccount = Pick<AccountPayload, 'libelle' | 'numero'> &
+  Partial<Pick<AccountPayload, 'type' | 'couleur'>> & { solde_initial: number };
 type CategoryPayload = {
   libelle: string;
   plafond: number | null;

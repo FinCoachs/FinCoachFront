@@ -48,6 +48,8 @@ const fetchAccounts = async () => {
   return sortByOrder(accounts, remoteOrder.length > 0 ? remoteOrder : saved.order);
 };
 
+type AccountFields = Required<Omit<NewAccount, 'solde_initial'>>;
+
 type AccountValue = {
   /** Comptes en service, dans l'ordre choisi. */
   accounts: Account[];
@@ -61,6 +63,7 @@ type AccountValue = {
   reload: Reload;
   /** Renvoie l'identifiant du compte créé. */
   addAccount: (fields: NewAccount) => Promise<Id>;
+  updateAccount: (id: Id, fields: AccountFields) => Promise<void>;
   deleteAccount: (id: Id) => Promise<void>;
   reorderAccounts: (order: Id[]) => Promise<void>;
   /** Sort un compte du total sans perdre son historique, ou l'y remet. */
@@ -83,13 +86,40 @@ export const AccountProvider = ({ children }: { children: ReactNode }) => {
 
   const addAccount = useCallback(
     async (fields: NewAccount) => {
-      const account = normalizeAccount(await accountsApi.create(fields));
+      const { type, couleur } = fields;
+      const extras = { kind: type && KIND_OF_TYPE[type], tint: couleur };
+      const response = await accountsApi.create(fields);
+      if (type || couleur) await saveExtras(response.id, extras);
+      const account = normalizeAccount(response, extras);
       // La réponse de création n'inclut pas toujours le solde de départ
       const created = { ...account, balance: account.balance || fields.solde_initial };
       mutate((prev) => [...prev, created]);
       return created.id;
     },
     [mutate],
+  );
+
+  const updateAccount = useCallback(
+    async (id: Id, fields: AccountFields) => {
+      const before = items.find((a) => a.id === id);
+      const renamed = before?.name !== fields.libelle || before.numero !== fields.numero;
+      try {
+        await accountsApi.update(id, fields);
+      } catch (e) {
+        // Le type et la couleur peuvent rester sur l'appareil, pas le nom ni le numéro
+        if (renamed || !isRouteMissing(e)) throw e;
+      }
+      const extras = { kind: KIND_OF_TYPE[fields.type], tint: fields.couleur };
+      await saveExtras(id, extras);
+      mutate((prev) =>
+        prev.map((a) =>
+          a.id === id
+            ? { ...normalizeAccount({ ...fields, id, solde: a.balance }, extras), archived: a.archived }
+            : a,
+        ),
+      );
+    },
+    [items, mutate],
   );
 
   const deleteAccount = useCallback(
@@ -137,12 +167,24 @@ export const AccountProvider = ({ children }: { children: ReactNode }) => {
       error,
       reload,
       addAccount,
+      updateAccount,
       deleteAccount,
       reorderAccounts,
       archiveAccount,
       totalBalance: sumBalances(accounts),
     };
-  }, [items, loading, ready, error, reload, addAccount, deleteAccount, reorderAccounts, archiveAccount]);
+  }, [
+    items,
+    loading,
+    ready,
+    error,
+    reload,
+    addAccount,
+    updateAccount,
+    deleteAccount,
+    reorderAccounts,
+    archiveAccount,
+  ]);
 
   return <AccountContextProvider value={value}>{children}</AccountContextProvider>;
 };

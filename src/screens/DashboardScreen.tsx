@@ -7,6 +7,7 @@ import { FirstSteps } from '../components/dashboard/FirstSteps';
 import { HomeHeader } from '../components/dashboard/HomeHeader';
 import { RemainingCard, RemainingSkeleton } from '../components/dashboard/RemainingCard';
 import { GUTTER, RADIUS } from '../constants/theme';
+import { useBalanceReminder } from '../hooks/useBalanceReminder';
 import { useDashboard } from '../hooks/useDashboard';
 import type { TabProps } from '../navigation/types';
 import type { Id } from '../types';
@@ -24,6 +25,7 @@ import { monthName } from '../utils/date';
 export const DashboardScreen = ({ navigation }: TabProps<'Home'>) => {
   const [refreshing, setRefreshing] = useState(false);
   const { reload, ...home } = useDashboard();
+  const reminder = useBalanceReminder();
 
   // Sans effet si les données ont moins de 30 s (voir useRemoteList)
   useFocusEffect(
@@ -70,6 +72,16 @@ export const DashboardScreen = ({ navigation }: TabProps<'Home'>) => {
         onAlerts={() => navigation.navigate('Alerts')}
       />
       <Banner variant="error" text={home.error} action="Réessayer" onAction={refresh} busy={refreshing} />
+      {reminder.visible && home.hasAccount && !home.error && (
+        <Banner
+          text="Vos soldes de départ sont à 0."
+          action="Corriger"
+          onAction={() => {
+            reminder.dismiss();
+            openAccounts();
+          }}
+        />
+      )}
 
       <Body refreshing={refreshing} onRefresh={refresh}>
         {!home.hasAccount && firstSteps}

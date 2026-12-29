@@ -17,6 +17,7 @@ export { RecommandationsScreen } from './RecommandationsScreen';
 export { ReportsScreen } from './ReportsScreen';
 export { SignupScreen } from './SignupScreen';
 export { SmsImportScreen } from './SmsImportScreen';
+export { StartAccountsScreen } from './StartAccountsScreen';
 export { StartupScreen } from './StartupScreen';
 export { TransferScreen } from './TransferScreen';
 export { UnlockScreen } from './UnlockScreen';

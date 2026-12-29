@@ -6,6 +6,7 @@ import { StepIntro } from '../components/onboarding/StepIntro';
 import { MAX_STATUS, OTHER } from '../constants/financialProfile';
 import { useFinishOnboarding } from '../hooks/useFinishOnboarding';
 import { useProfileQuestions } from '../hooks/useProfileQuestions';
+import type { StackProps } from '../navigation/types';
 import { Banner } from '../ui/Banner';
 import { Button } from '../ui/Button';
 import { Card, Rows } from '../ui/Card';
@@ -15,9 +16,9 @@ import { Body, Footer, Screen } from '../ui/Screen';
 import { SlideIn } from '../ui/SlideIn';
 import { StepBar } from '../ui/StepBar';
 
-export const ProfileSetupScreen = () => {
+export const ProfileSetupScreen = ({ navigation }: StackProps<'ProfileSetup'>) => {
   const { finish, ...ending } = useFinishOnboarding();
-  const form = useProfileQuestions(finish);
+  const form = useProfileQuestions(() => navigation.navigate('StartAccounts'));
   const { question, answer, previous } = form;
   const free = answer === OTHER;
   const busy = form.saving || ending.busy;

@@ -5,6 +5,16 @@ import { CODE, PASSWORD } from './mockApi';
 /** Nom exact : « Tout passer » contient aussi « passer ». */
 const skip = (app: Page) => app.getByRole('button', { name: 'Passer', exact: true }).click();
 
+/** Crée un compte, jusqu'à la première question du profil. */
+const startOnboarding = async (app: Page) => {
+  await button(app, 'Créer un compte').click();
+  await app.getByLabel('Nom complet').fill('Awa Test');
+  await app.getByLabel('E-mail').fill('awa@test.dev');
+  await app.getByLabel('Mot de passe', { exact: true }).fill(PASSWORD);
+  await button(app, 'Créer mon compte').click();
+  await expect(text(app, 'Étape 1 sur 6')).toBeVisible();
+};
+
 test('inscription : erreurs, puis premiers pas, puis tableau de bord', async ({ app, api }) => {
   await button(app, 'Créer un compte').click();
   await button(app, 'Créer mon compte').click();
@@ -27,6 +37,8 @@ test('inscription : erreurs, puis premiers pas, puis tableau de bord', async ({ 
   await skip(app);
   await app.getByRole('radio', { name: 'Épargner' }).click();
   await app.getByRole('radio', { name: 'Avec enfants' }).click();
+  await expect(text(app, 'Vos comptes')).toBeVisible();
+  await button(app, 'Tout passer').click();
 
   await expect(text(app, 'Bonjour, Awa')).toBeVisible();
   expect(api.profile).toEqual({
@@ -36,6 +48,38 @@ test('inscription : erreurs, puis premiers pas, puis tableau de bord', async ({ 
     household: 'family',
   });
   expect(api.categories.map((c) => c.libelle)).toContain('Aide reçue');
+});
+
+test('comptes de départ : solde oublié, création partielle, puis nouvel essai', async ({ app, api }) => {
+  api.accounts = [];
+  await startOnboarding(app);
+  for (let i = 0; i < 4; i++) {
+    await expect(text(app, `Étape ${i + 1} sur 6`)).toBeVisible();
+    await skip(app);
+  }
+  await app.getByRole('checkbox', { name: 'Moov Money' }).click();
+  await app.getByRole('checkbox', { name: 'Autre' }).click();
+  await button(app, 'Continuer').click();
+  await expect(text(app, 'Indiquez le solde, ou 0 si le compte est vide.')).toBeVisible();
+  await app.getByLabel('Nom du compte').fill('Tontine');
+  await app.getByLabel('Solde actuel, Moov Money').fill('23750');
+  await app.getByLabel('Solde actuel, Tontine').fill('0');
+
+  api.refusedAccount = 'Tontine';
+  await button(app, 'Continuer').click();
+  await expect(text(app, 'Tontine n’a pas pu être créé. Les autres comptes sont prêts.')).toBeVisible();
+  await expect(app.getByRole('checkbox', { name: 'Moov Money, compte créé' })).toBeDisabled();
+  api.refusedAccount = '';
+  await button(app, 'Je ne connais pas mes soldes').click();
+
+  await expect(text(app, 'Vos soldes de départ sont à 0.')).toBeVisible();
+  expect(api.accounts.map((a) => [a.libelle, a.solde])).toEqual([
+    ['Moov Money', 23_750],
+    ['Tontine', 0],
+  ]);
+  expect(api.profile).toBeNull();
+  await button(app, 'Corriger').click();
+  await expect(text(app, 'Mes comptes')).toBeVisible();
 });
 
 test('inscription : adresse déjà prise, puis sortie confirmée', async ({ app, api }) => {

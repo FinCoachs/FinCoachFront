@@ -22,6 +22,7 @@ import {
   ReportsScreen,
   SignupScreen,
   SmsImportScreen,
+  StartAccountsScreen,
   StartupScreen,
   VerifyEmailScreen,
   WelcomeScreen,
@@ -57,6 +58,13 @@ const SIGNED_OUT_SCREENS = (
   </>
 );
 
+const ONBOARDING_SCREENS = (
+  <>
+    <Stack.Screen name="ProfileSetup" component={ProfileSetupScreen} />
+    <Stack.Screen name="StartAccounts" component={StartAccountsScreen} />
+  </>
+);
+
 const SIGNED_IN_SCREENS = (
   <>
     <Stack.Screen name="Main" component={MainTabs} />
@@ -88,7 +96,7 @@ const SIGNED_IN_SCREENS = (
 const SCREENS: Partial<Record<AuthStatus, ReactElement>> = {
   [AUTH_STATUS.SIGNED_OUT]: SIGNED_OUT_SCREENS,
   [AUTH_STATUS.UNVERIFIED]: <Stack.Screen name="VerifyEmail" component={VerifyEmailScreen} />,
-  [AUTH_STATUS.ONBOARDING]: <Stack.Screen name="ProfileSetup" component={ProfileSetupScreen} />,
+  [AUTH_STATUS.ONBOARDING]: ONBOARDING_SCREENS,
   [AUTH_STATUS.SIGNED_IN]: SIGNED_IN_SCREENS,
 };
 

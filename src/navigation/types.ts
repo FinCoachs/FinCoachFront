@@ -28,6 +28,7 @@ export type RootStackParamList = {
   ForgotPassword: { email?: string } | undefined;
   VerifyEmail: undefined;
   ProfileSetup: undefined;
+  StartAccounts: undefined;
   Main: NavigatorScreenParams<TabParamList> | undefined;
   Profile: undefined;
   Accounts: undefined;

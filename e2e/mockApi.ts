@@ -99,6 +99,8 @@ const createState = () => {
     chatFails: false,
     password: PASSWORD,
     emailTaken: false,
+    /** Nom d'un compte que le serveur n'arrive pas à créer. */
+    refusedAccount: '',
     /** Dernier profil financier reçu. */
     profile: null as Record<string, string | null> | null,
     /** Secondes d'attente imposées après trop d'essais. */
@@ -258,6 +260,7 @@ export const mockApi = async (page: Page) => {
         });
         return json({});
       case 'POST /comptes': {
+        if (body.libelle === state.refusedAccount) return json({ message: 'Erreur' }, 500);
         const created = {
           id: newId(),
           libelle: body.libelle,

@@ -2,7 +2,7 @@ import { useCallback, useState } from 'react';
 import { type BottomTabBarProps, createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { BudgetScreen, CoachIAScreen, DashboardScreen, TransactionsScreen } from '../screens';
+import { BudgetScreen, CoachIAScreen, DashboardScreen, OperationsScreen } from '../screens';
 import { TAB_BAR_HEIGHT } from '../constants/theme';
 import { useToastInset } from '../ui/Toast';
 import { AddMenu } from './AddMenu';
@@ -40,7 +40,7 @@ export const MainTabs = ({ navigation }: StackProps<'Main'>) => {
         screenOptions={{ headerShown: false, animation: 'fade' }}
       >
         <Tab.Screen name="Home" component={DashboardScreen} />
-        <Tab.Screen name="Operations" component={TransactionsScreen} />
+        <Tab.Screen name="Operations" component={OperationsScreen} />
         <Tab.Screen name="Budgets" component={BudgetScreen} />
         <Tab.Screen name="Coach" component={CoachIAScreen} />
       </Tab.Navigator>

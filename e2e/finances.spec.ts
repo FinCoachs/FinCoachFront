@@ -47,12 +47,13 @@ test('premiers pas : ajout d’un compte', async ({ app, api }) => {
   expect(api.accounts.at(-1)).toMatchObject({ libelle: 'Caisse', solde: 7_500 });
 });
 
-test('transactions : mois en cours seulement, recherche sans accents', async ({ app }) => {
+test('opérations : mois en cours seulement, recherche sans accents', async ({ app }) => {
   await openTab(app, 'Opérations');
   await expect(button(app, /^Marché Dantokpa/)).toBeVisible();
   await expect(app.getByRole('button', { name: /^Vieille course/ })).toHaveCount(0);
 
-  await app.getByLabel('Rechercher une transaction').fill('marche');
+  await button(app, 'Rechercher').click();
+  await app.getByLabel('Rechercher une opération').fill('marche');
   await expect(app.getByRole('button', { name: /^Zem du mois/ })).toHaveCount(0);
   await expect(button(app, /^Marché Dantokpa/)).toBeVisible();
 });

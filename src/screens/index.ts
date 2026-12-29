@@ -1,4 +1,4 @@
-export { AddTransactionScreen } from './AddTransactionScreen';
+export { OperationFormScreen } from './OperationFormScreen';
 export { AlertsScreen } from './AlertsScreen';
 export { BudgetScreen } from './BudgetScreen';
 export { CoachIAScreen } from './CoachIAScreen';

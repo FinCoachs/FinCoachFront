@@ -42,7 +42,7 @@ export const DashboardScreen = ({ navigation }: TabProps<'Home'>) => {
   const openAccounts = () => navigation.navigate('Profile');
   const openBudgets = () => navigation.navigate('Budgets');
   const openOperations = () => navigation.navigate('Operations');
-  const addOperation = () => navigation.navigate('AddTransaction');
+  const addOperation = () => navigation.navigate('OperationForm');
 
   const steps = useMemo(
     () => [
@@ -50,7 +50,7 @@ export const DashboardScreen = ({ navigation }: TabProps<'Home'>) => {
       {
         label: 'Enregistrer une opération',
         done: home.hasOperation,
-        onPress: () => navigation.navigate('AddTransaction'),
+        onPress: () => navigation.navigate('OperationForm'),
       },
       { label: 'Fixer un plafond', done: home.hasBudget, onPress: () => navigation.navigate('Budgets') },
     ],

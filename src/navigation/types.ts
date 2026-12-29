@@ -10,7 +10,7 @@ export type RootStackParamList = {
   ProfileSetup: undefined;
   Main: NavigatorScreenParams<TabParamList> | undefined;
   Profile: undefined;
-  AddTransaction: { type?: EntryType } | undefined;
+  OperationForm: { type?: EntryType } | undefined;
   SmsImport: undefined;
   Recommandations: undefined;
   Reports: undefined;

@@ -169,7 +169,7 @@ export const TransactionsScreen = ({ navigation }: TabProps<'Operations'>) => {
 
       <TouchableOpacity
         style={[styles.fab, getShadow(isDark).glow(colors.primary)]}
-        onPress={() => navigation.navigate('AddTransaction')}
+        onPress={() => navigation.navigate('OperationForm')}
         activeOpacity={0.85}
         accessibilityRole="button"
         accessibilityLabel="Ajouter une transaction"

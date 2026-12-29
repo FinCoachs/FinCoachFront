@@ -58,9 +58,12 @@ test('transactions : mois en cours seulement, recherche sans accents', async ({ 
 test('transaction : saisie, détail, suppression', async ({ app, api }) => {
   await button(app, 'Ajouter').click();
   await button(app, 'Dépense').click();
-  for (const key of ['2', '5', '00']) await app.getByRole('button', { name: key, exact: true }).click();
-  await app.getByRole('radio', { name: 'Alimentation' }).filter({ visible: true }).last().click();
-  await app.getByLabel('Description (facultatif)').fill('Pain');
+  for (const key of ['2', '5', '0', '0']) await app.getByRole('button', { name: key, exact: true }).click();
+  await button(app, 'Enregistrer la dépense').click();
+  await expect(text(app, 'Choisissez une catégorie.')).toBeVisible();
+  await app.getByRole('button', { name: 'Alimentation', exact: true }).click();
+  await expect(text(app, /Alimentation.: il restera 35.500.FCFA/)).toBeVisible();
+  await app.getByLabel('Description (facultative)').fill('Pain');
   await button(app, 'Enregistrer la dépense').click();
 
   await button(app, /^Pain/).click();

@@ -23,14 +23,14 @@ const ENTRIES: Entry[] = [
     color: 'text',
     label: 'Dépense',
     detail: 'Un achat, une facture, un envoi d’argent',
-    open: (navigate) => navigate('AddTransaction', { type: TX_TYPE.EXPENSE }),
+    open: (navigate) => navigate('OperationForm', { type: TX_TYPE.EXPENSE }),
   },
   {
     icon: 'arrow-down',
     color: 'income',
     label: 'Revenu',
     detail: 'Un salaire, une vente, une aide reçue',
-    open: (navigate) => navigate('AddTransaction', { type: TX_TYPE.INCOME }),
+    open: (navigate) => navigate('OperationForm', { type: TX_TYPE.INCOME }),
   },
 ];
 

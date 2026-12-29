@@ -6,7 +6,7 @@ import { AUTH_STATUS, type AuthStatus, useAuth } from '../context/AuthContext';
 import { SessionProviders } from '../context/SessionProviders';
 import { useTheme } from '../context/ThemeContext';
 import {
-  AddTransactionScreen,
+  OperationFormScreen,
   AlertsScreen,
   LoginScreen,
   ProfileScreen,
@@ -52,8 +52,8 @@ const SIGNED_IN_SCREENS = (
   <>
     <Stack.Screen name="Main" component={MainTabs} />
     <Stack.Screen
-      name="AddTransaction"
-      component={AddTransactionScreen}
+      name="OperationForm"
+      component={OperationFormScreen}
       options={{ animation: 'slide_from_bottom' }}
     />
     <Stack.Screen name="SmsImport" component={SmsImportScreen} options={{ animation: 'slide_from_bottom' }} />

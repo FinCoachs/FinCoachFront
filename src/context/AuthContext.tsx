@@ -56,6 +56,7 @@ const toUser = (data: ApiUser): User => ({
   hasProfile: Boolean(data.profil),
   // Le serveur actuel ne vérifie pas les adresses et n'envoie pas ce champ
   emailVerified: data.email_verifie !== false,
+  canVerifyEmail: data.email_verifie !== undefined,
 });
 
 /** Ce que la personne doit encore faire avant d'entrer dans l'application. */

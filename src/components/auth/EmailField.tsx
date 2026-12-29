@@ -7,6 +7,7 @@ type Props = Pick<TextInputProps, 'returnKeyType' | 'submitBehavior' | 'onSubmit
   value: string;
   onChange: (email: string) => void;
   error?: string;
+  help?: string;
   /** Contour rouge, sans texte : voir `Field`. */
   invalid?: boolean;
 };

@@ -18,6 +18,8 @@ export type User = {
   photo: string | null;
   hasProfile: boolean;
   emailVerified: boolean;
+  /** Le serveur sait envoyer un code à une adresse. */
+  canVerifyEmail: boolean;
 };
 
 export type Account = {

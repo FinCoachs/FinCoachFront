@@ -121,10 +121,12 @@ export const authApi = {
     unwrap(api.post<Envelope<ApiSession>>('/auth/google', { token: accessToken })),
   logout: () => api.post('/logout', null, { timeout: 8_000 }),
   me: () => unwrap(api.get<Envelope<ApiUser>>('/user')),
-  updateInfo: (fields: { name: string; email: string }) =>
+  updateInfo: (fields: { name?: string; email?: string }) =>
     unwrap(api.patch<Envelope<ApiUser>>('/user', fields)),
   updatePassword: (fields: PasswordFields) => data(api.patch('/user/password', fields)),
-  // Les deux routes suivantes sont attendues du backend, absentes aujourd'hui
+  // Les trois routes suivantes sont attendues du backend, absentes aujourd'hui
+  /** Envoie un code à la nouvelle adresse. L'ancienne reste active tant qu'il n'est pas saisi. */
+  changeEmail: (fields: { email: string; password: string }) => data(api.post('/user/email', fields)),
   sendEmailCode: () => data(api.post('/user/email/code')),
   verifyEmail: (code: string) => unwrap(api.post<Envelope<ApiUser>>('/user/email/verifier', { code })),
   /** Même réponse que l'adresse ait un compte ou non. Attendue du backend, comme la suivante. */

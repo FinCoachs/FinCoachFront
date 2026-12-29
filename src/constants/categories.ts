@@ -1,12 +1,12 @@
 import type { Glyph } from '../ui/Icon';
 import { TINTS, TINT_NAMES, type Tint } from './theme';
-import { TX_TYPE, type TxType } from './transactions';
+import { type EntryType, TX_TYPE } from './transactions';
 
 export type CategoryStyle = { icon: Glyph; tint: Tint };
-export type CategoryModel = CategoryStyle & { name: string; type: TxType };
+export type CategoryModel = CategoryStyle & { name: string; type: EntryType };
 
 const { EXPENSE, INCOME } = TX_TYPE;
-const model = (name: string, type: TxType, tint: Tint, icon: Glyph): CategoryModel => ({
+const model = (name: string, type: EntryType, tint: Tint, icon: Glyph): CategoryModel => ({
   name,
   type,
   tint,

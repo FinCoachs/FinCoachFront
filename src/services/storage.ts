@@ -7,7 +7,9 @@ export const STORAGE_KEYS = {
   HIDE_AMOUNTS: 'hideAmounts',
   CONVERSATION: 'chatConversationId',
   ONBOARDING: 'onboardingPending',
+  /** Anciennes versions : couleur seule. */
   CATEGORY_COLORS: 'categoryColors',
+  CATEGORY_STYLES: 'categoryStyles',
   SMS_CONSENT: 'smsConsent',
 };
 
@@ -48,6 +50,7 @@ export const clearSessionStorage = () =>
     STORAGE_KEYS.CONVERSATION,
     STORAGE_KEYS.ONBOARDING,
     STORAGE_KEYS.CATEGORY_COLORS,
+    STORAGE_KEYS.CATEGORY_STYLES,
     STORAGE_KEYS.SMS_CONSENT,
     LEGACY_PENDING_SMS,
   );

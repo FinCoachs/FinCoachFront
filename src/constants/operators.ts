@@ -192,3 +192,19 @@ export const initialsOf = (name: string) =>
     .replace(/[\u0300-\u036f\s'’.-]/g, '')
     .slice(0, 2)
     .toUpperCase();
+
+const CASH_TINT: Tint = 'sauge';
+const OTHER_TINT: Tint = 'mauve';
+
+/** Opérateur d'un compte d'après le début de son nom : « BOA épargne » → BOA. */
+export const operatorOfAccount = (name: string) => {
+  const [first = '', second = ''] = name.trim().split(/\s+/);
+  return detectOperator(first + second) ?? detectOperator(first);
+};
+
+/** Teinte d'un compte : celle de son opérateur s'il est reconnu. */
+export const accountTint = (name: string): Tint => {
+  const operator = operatorOfAccount(name);
+  if (operator) return OPERATORS[operator].tint;
+  return /esp[èe]ce|cash|liquid|caisse/i.test(name) ? CASH_TINT : OTHER_TINT;
+};

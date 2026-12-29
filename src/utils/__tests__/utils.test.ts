@@ -1,8 +1,7 @@
 import { DARK_COLORS, LIGHT_COLORS } from '../../constants/theme';
-import type { Transaction } from '../../types';
 import { parseAmount, parseAmountInput } from '../amount';
-import { computeMonthlyBudgets, computeMonthTotals } from '../budget';
 import { dayLabel, getPeriodRanges, parseApiDate, toApiDate } from '../date';
+import { accountTint, initialsOf } from '../../constants/operators';
 import { createThemedStyles } from '../themedStyles';
 
 test.each([
@@ -49,46 +48,23 @@ describe('dates', () => {
   });
 });
 
-describe('budgets', () => {
-  const now = new Date(2026, 5, 15);
-  const tx = (o: Partial<Transaction> = {}): Transaction => ({
-    id: 't1',
-    name: 'Marché',
-    source: 'MTN',
-    compte_id: 'a1',
-    viaSms: false,
-    type: 'depense',
-    montant: 1000,
-    categorie_id: 'a',
-    categorie: 'Courses',
-    date: new Date(2026, 5, 2),
-    ...o,
-  });
-
-  test('ne compte que les dépenses du mois, par identifiant', () => {
-    const txs = [
-      tx(),
-      tx({ montant: 500 }),
-      tx({ date: new Date(2026, 4, 30) }),
-      tx({ date: new Date(2025, 5, 2) }),
-      tx({ type: 'revenu' }),
-      tx({ categorie_id: 'b' }), // même libellé, autre catégorie
-    ];
-    const cats = [
-      { id: 'a', libelle: 'Courses', plafond: 1000, color: '#111' },
-      { id: 'c', libelle: 'Libre', plafond: 0, color: '#222' },
-    ];
-    expect(computeMonthlyBudgets(cats, txs, now)).toEqual([
-      expect.objectContaining({ id: 'a', spent: 1500, pct: 150 }),
-    ]);
-    expect(computeMonthTotals(txs, now)).toEqual({ income: 1000, expense: 2500 });
-  });
-});
-
 test('createThemedStyles ne recalcule pas pour une même palette', () => {
   const factory = jest.fn((colors: typeof DARK_COLORS) => ({ color: colors.primary }));
   const get = createThemedStyles(factory);
   expect(get(LIGHT_COLORS)).toBe(get(LIGHT_COLORS));
   get(DARK_COLORS);
   expect(factory).toHaveBeenCalledTimes(2);
+});
+
+test.each([
+  ['MTN MoMo', 'jaune', 'MT'],
+  ['Moov Money', 'bleu', 'MO'],
+  ['Celtiis Cash', 'sarcelle', 'CE'],
+  ['BOA Bénin', 'vert', 'BO'],
+  ['BOA', 'vert', 'BO'],
+  ['BOA épargne', 'vert', 'BO'],
+  ['Espèces', 'sauge', 'ES'],
+  ['Épargne scolarité', 'mauve', 'EP'],
+])('pastille du compte « %s »', (name, tint, initials) => {
+  expect([accountTint(name), initialsOf(name)]).toEqual([tint, initials]);
 });

@@ -37,7 +37,7 @@ export const submitLogin = async (page: Page, password = PASSWORD) => {
 
 /** Connecte l'utilisateur et attend toutes ses données : aucune requête ne reste en vol. */
 export const signIn = async (page: Page) => {
-  await button(page, "J'ai déjà un compte").click();
+  await button(page, 'J’ai déjà un compte').click();
   await submitLogin(page);
   for (const loaded of ['Bonjour, Awa', 'BOA Bénin', 'À surveiller', 'Marché Dantokpa']) {
     await expect(text(page, loaded)).toBeVisible();

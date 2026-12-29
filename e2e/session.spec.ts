@@ -24,7 +24,7 @@ test('inscription : erreurs, puis profil financier, puis tableau de bord', async
 });
 
 test('connexion : refus, puis succès conservé au rechargement', async ({ app }) => {
-  await button(app, "J'ai déjà un compte").click();
+  await button(app, 'J’ai déjà un compte').click();
   await submitLogin(app, 'mauvais-mot-de-passe');
   await expect(text(app, 'Identifiants incorrects')).toBeVisible();
 
@@ -50,6 +50,7 @@ test("session expirée : retour à l'accueil avec une explication", async ({ app
   api.sessionExpired = true;
   await app.reload();
   await expect(text(app, 'Votre session a expiré')).toBeVisible();
+  await expect(app.getByRole('img', { name: 'Aperçu du tableau de bord' })).toBeVisible();
 });
 
 test('déconnexion : aucun jeton ne reste sur l’appareil', async ({ app }) => {

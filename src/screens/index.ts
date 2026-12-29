@@ -11,6 +11,7 @@ export { LoginScreen } from './LoginScreen';
 export { OperationFormScreen } from './OperationFormScreen';
 export { OperationScreen } from './OperationScreen';
 export { OperationsScreen } from './OperationsScreen';
+export { ProfileInfoScreen } from './ProfileInfoScreen';
 export { ProfileScreen } from './ProfileScreen';
 export { ProfileSetupScreen } from './ProfileSetupScreen';
 export { RecommandationsScreen } from './RecommandationsScreen';

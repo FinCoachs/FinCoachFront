@@ -16,6 +16,7 @@ import {
   CategoryScreen,
   ForgotPasswordScreen,
   LoginScreen,
+  ProfileInfoScreen,
   ProfileScreen,
   ProfileSetupScreen,
   RecommandationsScreen,
@@ -87,6 +88,7 @@ const SIGNED_IN_SCREENS = (
     <Stack.Screen name="Transfer" component={TransferScreen} options={{ animation: 'slide_from_bottom' }} />
     <Stack.Screen name="SmsImport" component={SmsImportScreen} options={{ animation: 'slide_from_bottom' }} />
     <Stack.Screen name="Profile" component={ProfileScreen} />
+    <Stack.Screen name="ProfileInfo" component={ProfileInfoScreen} />
     <Stack.Screen name="Recommandations" component={RecommandationsScreen} />
     <Stack.Screen name="Reports" component={ReportsScreen} />
     <Stack.Screen name="Alerts" component={AlertsScreen} />

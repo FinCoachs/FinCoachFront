@@ -12,6 +12,8 @@ import type {
 export const PASSWORD = 'motdepasse';
 /** Code reçu par e-mail. */
 export const CODE = '482915';
+/** Adresse qui appartient à un autre compte. */
+export const TAKEN_EMAIL = 'pris@test.dev';
 /** Horloge du navigateur : les écrans dépendent du mois en cours. */
 export const NOW = new Date('2026-06-15T10:00:00+01:00');
 const TOKEN = 'jeton-de-test';
@@ -109,6 +111,8 @@ const createState = () => {
     loginBlockedFor: 0,
     /** Serveur qui vérifie les adresses avec un code. */
     asksEmailCode: false,
+    /** Nouvelle adresse, active une fois son code saisi. */
+    pendingEmail: '',
     codeTries: 3,
     codesSent: 0,
   };
@@ -222,6 +226,16 @@ export const mockApi = async (page: Page) => {
       case 'PATCH /user':
         Object.assign(state.user, body);
         return ok(state.user);
+      case 'POST /user/email':
+        if (body.password !== state.password) {
+          return json({ message: 'Refusé', errors: { password: ['Mot de passe incorrect.'] } }, 422);
+        }
+        if (body.email === TAKEN_EMAIL) {
+          return json({ message: 'Refusé', errors: { email: ['Adresse déjà utilisée.'] } }, 422);
+        }
+        state.pendingEmail = body.email;
+        state.codesSent += 1;
+        return json({ success: true });
       case 'POST /user/email/code':
         state.codesSent += 1;
         state.codeTries = 3;
@@ -233,6 +247,8 @@ export const mockApi = async (page: Page) => {
           return json({ message: 'Code incorrect.', ...refusal }, 422);
         }
         state.user.email_verifie = true;
+        state.user.email = state.pendingEmail || state.user.email;
+        state.pendingEmail = '';
         return ok(state.user);
       case 'PATCH /user/profil':
         state.profile = JSON.parse(body.profil);

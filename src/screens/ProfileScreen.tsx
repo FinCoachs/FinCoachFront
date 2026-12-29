@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { LegalButtons } from '../components/auth/LegalButtons';
 import { APPEARANCE_NAMES, AppearanceSheet } from '../components/profile/AppearanceSheet';
-import { EditProfileForm } from '../components/profile/EditProfileForm';
 import { PasswordForm } from '../components/profile/PasswordForm';
 import { APP_VERSION } from '../config';
 import { LEGAL_PAGES } from '../constants/legal';
@@ -20,7 +19,7 @@ import { SettingRow } from '../ui/SettingRow';
 import { Sheet } from '../ui/Sheet';
 import { Txt } from '../ui/Txt';
 
-type Panel = 'edit' | 'password' | 'appearance' | 'signOut';
+type Panel = 'password' | 'appearance' | 'signOut';
 
 export const ProfileScreen = ({ navigation }: StackProps<'Profile'>) => {
   const { initial, signOut } = useAuth();
@@ -47,7 +46,11 @@ export const ProfileScreen = ({ navigation }: StackProps<'Profile'>) => {
         <Section title="Mon compte">
           <Card>
             <Rows>
-              <SettingRow icon="person" label="Mes informations" onPress={() => setPanel('edit')} />
+              <SettingRow
+                icon="person"
+                label="Mes informations"
+                onPress={() => navigation.navigate('ProfileInfo')}
+              />
               <SettingRow icon="card" label="Mes comptes" onPress={() => navigation.navigate('Accounts')} />
             </Rows>
           </Card>
@@ -78,9 +81,6 @@ export const ProfileScreen = ({ navigation }: StackProps<'Profile'>) => {
         <Button label="Se déconnecter" variant="danger" onPress={() => setPanel('signOut')} />
       </Body>
 
-      <Sheet visible={panel === 'edit'} title="Mes informations" onClose={close}>
-        <EditProfileForm onDone={close} />
-      </Sheet>
       <Sheet visible={panel === 'password'} title="Mot de passe" onClose={close}>
         <PasswordForm />
       </Sheet>

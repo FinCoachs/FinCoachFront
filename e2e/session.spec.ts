@@ -88,7 +88,7 @@ test('catégories de départ : choix, ajout, puis reprise après une panne', asy
   await startOnboarding(app);
   for (let i = 0; i < 4; i++) {
     await expect(text(app, `Étape ${i + 1} sur 6`)).toBeVisible();
-    await button(app, 'Passer').click();
+    await skip(app);
   }
   // Des comptes existent déjà : rien n'est à cocher pour continuer
   await button(app, 'Continuer').click();

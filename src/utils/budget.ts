@@ -1,8 +1,9 @@
 import { FEES_CATEGORY } from '../constants/categories';
-import { expenseOf, isTransfer, sumExpenses, sumIncome } from '../constants/transactions';
+import { TX_TYPE, expenseOf, incomeOf, isTransfer, sumExpenses, sumIncome } from '../constants/transactions';
 import type { Colors } from '../constants/theme';
 import type { Budget, Category, Id, Transaction } from '../types';
 import { daysInMonth, isInMonth } from './date';
+import { plural } from './format';
 import { sameName } from './text';
 
 // Les mêmes seuils partout : barres, alertes et rapport.
@@ -54,6 +55,35 @@ export const computeMonthlyBudgets = (
   });
 };
 
+export type CategoryTotal = { category: Category; total: number };
+
+const byTotal = (a: CategoryTotal, b: CategoryTotal) => b.total - a.total;
+
+/** Catégories d'un mois : plafonnées, les plus avancées d'abord, puis sans plafond, puis de revenus. */
+export const budgetOverview = (categories: Category[], transactions: Transaction[], month: Date) => {
+  const inMonth = inMonthOf(transactions, month);
+  const spentById = spendingByCategory(categories, inMonth);
+  const receivedById = new Map<Id | null, number>();
+  inMonth.forEach((t) => {
+    receivedById.set(t.categorie_id, (receivedById.get(t.categorie_id) ?? 0) + incomeOf(t));
+  });
+  const totals = (list: Category[], byId: Map<Id | null, number>) =>
+    list.map((category) => ({ category, total: byId.get(category.id) ?? 0 })).sort(byTotal);
+
+  const unlimited = categories.filter((c) => !hasLimit(c));
+  return {
+    budgets: computeMonthlyBudgets(categories, transactions, month).sort((a, b) => b.pct - a.pct),
+    unlimited: totals(
+      unlimited.filter((c) => c.type !== TX_TYPE.INCOME),
+      spentById,
+    ),
+    income: totals(
+      unlimited.filter((c) => c.type === TX_TYPE.INCOME),
+      receivedById,
+    ),
+  };
+};
+
 export const computeMonthTotals = (transactions: Transaction[], now = new Date()) => {
   const month = inMonthOf(transactions, now);
   return { income: sumIncome(month), expense: sumExpenses(month) };
@@ -68,6 +98,12 @@ export const budgetTotals = (budgets: Budget[]) => {
 
 /** Part du mois écoulée, jour en cours compris. */
 export const monthElapsedPct = (now = new Date()) => Math.round((now.getDate() / daysInMonth(now)) * 100);
+
+/** « 17 jours restants », sans compter aujourd'hui. */
+export const daysLeftLabel = (now = new Date()) => {
+  const days = daysInMonth(now) - now.getDate();
+  return days === 0 ? 'Dernier jour du mois' : `${plural(days, 'jour')} ${days > 1 ? 'restants' : 'restant'}`;
+};
 
 /** Compare la part dépensée au jour du mois. */
 export const spendingPace = (pct: number, now = new Date()) => {

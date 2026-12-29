@@ -2,11 +2,13 @@ import { type EntryType, accountEffect, signedAmount } from '../../constants/tra
 import type { Category, Transaction } from '../../types';
 import {
   budgetState,
+  budgetOverview,
   budgetToWatch,
   budgetTotals,
   computeMonthTotals,
   computeMonthlyBudgets,
   dailyAllowance,
+  daysLeftLabel,
   monthElapsedPct,
   spendingPace,
 } from '../budget';
@@ -70,6 +72,47 @@ describe('dépenses par catégorie', () => {
 
   test('effet d’un transfert sur chaque compte', () => {
     expect(['mtn', 'cash', 'boa'].map((id) => accountEffect(transfer, id))).toEqual([-20_200, 20_000, 0]);
+  });
+});
+
+describe('budgets d’un mois', () => {
+  const categories = [
+    category('t', 'Transport', 40_000),
+    category('a', 'Alimentation', 10_000),
+    category('l', 'Logement', null),
+    category('s', 'Santé', 0),
+    category('v', 'Salaire', null, 'revenu'),
+  ];
+  const txs = [
+    tx({ categorie_id: 'a', montant: 9_000 }),
+    tx({ categorie_id: 's', montant: 2_000 }),
+    tx({ categorie_id: 'v', type: 'revenu', montant: 150_000 }),
+    tx({ categorie_id: 'l', montant: 80_000, date: new Date(2026, 10, 3) }),
+  ];
+
+  test('les plus avancés d’abord, puis sans plafond et revenus par montant', () => {
+    const { budgets, unlimited, income } = budgetOverview(categories, txs, NOW);
+    expect(budgets.map((b) => [b.id, b.pct])).toEqual([
+      ['a', 90],
+      ['t', 0],
+    ]);
+    expect(unlimited.map((r) => [r.category.id, r.total])).toEqual([
+      ['s', 2_000],
+      ['l', 0],
+    ]);
+    expect(income.map((r) => r.total)).toEqual([150_000]);
+  });
+
+  test('un mois passé a ses propres dépenses', () => {
+    const { budgets, unlimited } = budgetOverview(categories, txs, new Date(2026, 10, 1));
+    expect(budgets.every((b) => b.spent === 0)).toBe(true);
+    expect(unlimited[0]).toMatchObject({ category: { id: 'l' }, total: 80_000 });
+  });
+
+  test('jours restants', () => {
+    expect(daysLeftLabel(NOW)).toBe('17\u00a0jours restants');
+    expect(daysLeftLabel(new Date(2026, 11, 30))).toBe('1\u00a0jour restant');
+    expect(daysLeftLabel(new Date(2026, 11, 31))).toBe('Dernier jour du mois');
   });
 });
 

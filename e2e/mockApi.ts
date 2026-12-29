@@ -101,6 +101,8 @@ const createState = () => {
     emailTaken: false,
     /** Nom d'un compte que le serveur n'arrive pas à créer. */
     refusedAccount: '',
+    /** Même chose pour une catégorie. */
+    refusedCategory: '',
     /** Dernier profil financier reçu. */
     profile: null as Record<string, string | null> | null,
     /** Secondes d'attente imposées après trop d'essais. */
@@ -271,6 +273,7 @@ export const mockApi = async (page: Page) => {
         return ok(created);
       }
       case 'POST /budgets': {
+        if (body.libelle === state.refusedCategory) return json({ message: 'Erreur' }, 500);
         const created = { id: newId(), libelle: body.libelle, plafond: body.plafond };
         state.categories.push(created);
         return ok(created);

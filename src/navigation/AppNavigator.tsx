@@ -23,6 +23,7 @@ import {
   SignupScreen,
   SmsImportScreen,
   StartAccountsScreen,
+  StartCategoriesScreen,
   StartupScreen,
   VerifyEmailScreen,
   WelcomeScreen,
@@ -62,6 +63,7 @@ const ONBOARDING_SCREENS = (
   <>
     <Stack.Screen name="ProfileSetup" component={ProfileSetupScreen} />
     <Stack.Screen name="StartAccounts" component={StartAccountsScreen} />
+    <Stack.Screen name="StartCategories" component={StartCategoriesScreen} />
   </>
 );
 

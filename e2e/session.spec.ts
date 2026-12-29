@@ -71,6 +71,7 @@ test('comptes de départ : solde oublié, création partielle, puis nouvel essai
   await expect(app.getByRole('checkbox', { name: 'Moov Money, compte créé' })).toBeDisabled();
   api.refusedAccount = '';
   await button(app, 'Je ne connais pas mes soldes').click();
+  await button(app, 'Terminer').click();
 
   await expect(text(app, 'Vos soldes de départ sont à 0.')).toBeVisible();
   expect(api.accounts.map((a) => [a.libelle, a.solde])).toEqual([
@@ -80,6 +81,44 @@ test('comptes de départ : solde oublié, création partielle, puis nouvel essai
   expect(api.profile).toBeNull();
   await button(app, 'Corriger').click();
   await expect(text(app, 'Mes comptes')).toBeVisible();
+});
+
+test('catégories de départ : choix, ajout, puis reprise après une panne', async ({ app, api }) => {
+  api.categories = [];
+  await startOnboarding(app);
+  for (let i = 0; i < 4; i++) {
+    await expect(text(app, `Étape ${i + 1} sur 6`)).toBeVisible();
+    await button(app, 'Passer').click();
+  }
+  // Des comptes existent déjà : rien n'est à cocher pour continuer
+  await button(app, 'Continuer').click();
+  await expect(text(app, '11 sur 11')).toBeVisible();
+  for (const name of ['Salaire', 'Vente et activité', 'Aide reçue', 'Autre revenu']) {
+    await app.getByRole('checkbox', { name }).click();
+  }
+  await expect(text(app, 'Gardez au moins une catégorie de revenu.')).toBeVisible();
+  await expect(button(app, 'Terminer')).toBeDisabled();
+  await app.getByRole('checkbox', { name: 'Salaire' }).click();
+
+  await button(app, 'Ajouter une catégorie').click();
+  await app.getByLabel('Nom', { exact: true }).fill('transport');
+  await app.getByRole('button', { name: 'Ajouter', exact: true }).click();
+  await expect(text(app, /Une catégorie porte déjà ce nom/)).toBeVisible();
+  await app.getByLabel('Nom', { exact: true }).fill('Tontine');
+  await app.getByRole('button', { name: 'Ajouter', exact: true }).click();
+  await expect(text(app, '12 sur 12')).toBeVisible();
+
+  api.refusedCategory = 'Loisirs';
+  await button(app, 'Terminer').click();
+  await expect(text(app, /Vos choix sont conservés/)).toBeVisible();
+  api.refusedCategory = '';
+  await button(app, 'Terminer').click();
+  await expect(text(app, 'Bonjour, Awa')).toBeVisible();
+  const names = api.categories.map((c) => c.libelle);
+  expect(names).toHaveLength(13);
+  expect(new Set(names).size).toBe(13);
+  expect(names).toContain('Tontine');
+  expect(names).not.toContain('Aide reçue');
 });
 
 test('inscription : adresse déjà prise, puis sortie confirmée', async ({ app, api }) => {

@@ -15,7 +15,7 @@ import { OTHER_ACCOUNT } from '../utils/startAccounts';
 
 export const StartAccountsScreen = ({ navigation }: StackProps<'StartAccounts'>) => {
   const { finish, ...ending } = useFinishOnboarding();
-  const form = useStartAccounts(finish);
+  const form = useStartAccounts(() => navigation.navigate('StartCategories'));
   const busy = form.busy || ending.busy;
   const waiting = form.empty || !form.ready;
 

@@ -18,6 +18,7 @@ export { ReportsScreen } from './ReportsScreen';
 export { SignupScreen } from './SignupScreen';
 export { SmsImportScreen } from './SmsImportScreen';
 export { StartAccountsScreen } from './StartAccountsScreen';
+export { StartCategoriesScreen } from './StartCategoriesScreen';
 export { StartupScreen } from './StartupScreen';
 export { TransferScreen } from './TransferScreen';
 export { UnlockScreen } from './UnlockScreen';

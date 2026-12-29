@@ -52,6 +52,8 @@ export type Transaction = {
   id: Id;
   name: string;
   viaSms: boolean;
+  /** Opération lue dans un SMS, puis confirmée par la personne. */
+  verified?: boolean;
   /** Toujours positif, sauf pour une correction de solde. */
   montant: number;
   type: TxType;

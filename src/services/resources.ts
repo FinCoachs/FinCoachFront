@@ -29,6 +29,8 @@ export type ApiTransaction = {
   categorie?: { id: Id; libelle: string } | null;
   compte?: { id: Id; libelle: string } | null;
   // Attendus du backend, absents aujourd'hui
+  origine?: 'manuel' | 'sms';
+  verifiee?: boolean;
   frais?: number | null;
   compte_destination?: { id: Id; libelle: string } | null;
 };
@@ -114,6 +116,8 @@ export const transactionsApi = {
   list: (limit: number) =>
     unwrap(api.get<Envelope<ApiTransaction[]>>('/transactions/', { params: { limit } })),
   create: (fields: NewTransaction) => unwrap(api.post<Envelope<ApiTransaction>>('/transactions/', fields)),
+  /** Attendu du backend, absent aujourd'hui. */
+  verify: (id: Id) => data(api.patch(`/transactions/${id}/verifier`)),
   remove: (id: Id) => data(api.delete(`/transactions/${id}`)),
 };
 

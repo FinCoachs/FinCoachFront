@@ -61,6 +61,9 @@ api.interceptors.response.use(
 export const getErrorStatus = (error: unknown) =>
   axios.isAxiosError(error) ? error.response?.status : undefined;
 
+/** Route absente du serveur : l'application est plus récente que lui. */
+export const isRouteMissing = (error: unknown) => [404, 405].includes(getErrorStatus(error) ?? 0);
+
 /** Message lisible par l'utilisateur. Le détail d'une erreur 5xx n'est jamais affiché. */
 export const getErrorMessage = (error: unknown, fallback: string) => {
   if (!axios.isAxiosError<{ message?: string; errors?: Record<string, string[]> }>(error)) return fallback;

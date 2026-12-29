@@ -3,7 +3,8 @@ import { BackHandler } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { STEPS, StepHeader } from '../components/onboarding/StepHeader';
 import { StepIntro } from '../components/onboarding/StepIntro';
-import { MAX_STATUS, OTHER } from '../constants/financialProfile';
+import { StatusField } from '../components/profile/StatusField';
+import { OTHER } from '../constants/financialProfile';
 import { useFinishOnboarding } from '../hooks/useFinishOnboarding';
 import { useProfileQuestions } from '../hooks/useProfileQuestions';
 import type { StackProps } from '../navigation/types';
@@ -11,7 +12,6 @@ import { Banner } from '../ui/Banner';
 import { Button } from '../ui/Button';
 import { Card, Rows } from '../ui/Card';
 import { ChoiceRow } from '../ui/ChoiceRow';
-import { Field } from '../ui/Field';
 import { Body, Footer, Screen } from '../ui/Screen';
 import { SlideIn } from '../ui/SlideIn';
 import { StepBar } from '../ui/StepBar';
@@ -67,19 +67,7 @@ export const ProfileSetupScreen = ({ navigation }: StackProps<'ProfileSetup'>) =
               ))}
             </Rows>
           </Card>
-          {free && (
-            <Field
-              label="Précisez votre situation"
-              placeholder="Par exemple : retraitée"
-              value={form.status}
-              onChangeText={form.setStatus}
-              help={`${form.status.length} sur ${MAX_STATUS} caractères`}
-              maxLength={MAX_STATUS}
-              autoCapitalize="sentences"
-              autoFocus
-              returnKeyType="done"
-            />
-          )}
+          {free && <StatusField value={form.status} onChange={form.setStatus} />}
         </SlideIn>
       </Body>
     </Screen>

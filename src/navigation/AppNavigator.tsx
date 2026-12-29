@@ -22,6 +22,7 @@ import {
   ProfileSetupScreen,
   RecommandationsScreen,
   ReportsScreen,
+  SecurityScreen,
   SignupScreen,
   SmsImportScreen,
   StartAccountsScreen,
@@ -91,6 +92,7 @@ const SIGNED_IN_SCREENS = (
     <Stack.Screen name="Profile" component={ProfileScreen} />
     <Stack.Screen name="ProfileInfo" component={ProfileInfoScreen} />
     <Stack.Screen name="FinancialProfile" component={FinancialProfileScreen} />
+    <Stack.Screen name="Security" component={SecurityScreen} />
     <Stack.Screen name="Recommandations" component={RecommandationsScreen} />
     <Stack.Screen name="Reports" component={ReportsScreen} />
     <Stack.Screen name="Alerts" component={AlertsScreen} />

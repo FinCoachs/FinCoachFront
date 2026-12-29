@@ -4,6 +4,7 @@ import type {
   ApiAlert,
   ApiCategory,
   ApiConversation,
+  ApiDevice,
   ApiRecommendation,
   ApiTransaction,
   ApiUser,
@@ -105,6 +106,8 @@ const createState = () => {
     refusedAccount: '',
     /** Même chose pour une catégorie. */
     refusedCategory: '',
+    /** Appareils connectés, si le serveur sait les lister. */
+    devices: null as ApiDevice[] | null,
     /** Dernier profil financier reçu. */
     profile: null as Record<string, string | null> | null,
     /** Secondes d'attente imposées après trop d'essais. */
@@ -190,6 +193,15 @@ export const mockApi = async (page: Page) => {
       compte_destination: state.accounts.find((a) => a.id === fields.compte_destination_id),
     });
 
+    // Routes attendues par la refonte : absentes tant que `devices` est vide
+    if (path.startsWith('/user/appareils')) {
+      if (!state.devices) return json({ message: '' }, 404);
+      if (request.method() === 'GET') return ok(state.devices);
+      const gone = path.split('/')[3];
+      state.devices = state.devices.filter((d) => (gone ? d.id !== gone : d.actuel));
+      return json({ success: true });
+    }
+
     const [, resource, id] =
       path.match(/^\/(comptes|budgets|transactions|chat\/conversations)\/([^/]+)$/) ?? [];
     if (request.method() === 'DELETE' && id) {
@@ -250,6 +262,17 @@ export const mockApi = async (page: Page) => {
         state.user.email = state.pendingEmail || state.user.email;
         state.pendingEmail = '';
         return ok(state.user);
+      case 'PATCH /user/password':
+        if (state.user.a_mot_de_passe !== false && body.current_password !== state.password) {
+          return json({ success: false, message: 'Mot de passe actuel incorrect.' }, 422);
+        }
+        state.password = body.password;
+        if (state.user.a_mot_de_passe === false) state.user.a_mot_de_passe = true;
+        return json({ success: true });
+      case 'POST /user/password/verifier':
+        return body.password === state.password
+          ? json({ success: true })
+          : json({ message: 'Refusé', errors: { password: ['Mot de passe incorrect.'] } }, 422);
       case 'PATCH /user/profil':
         state.profile = body.profil && JSON.parse(body.profil);
         state.user.profil = body.profil;

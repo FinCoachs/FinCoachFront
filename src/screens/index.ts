@@ -17,6 +17,7 @@ export { ProfileScreen } from './ProfileScreen';
 export { ProfileSetupScreen } from './ProfileSetupScreen';
 export { RecommandationsScreen } from './RecommandationsScreen';
 export { ReportsScreen } from './ReportsScreen';
+export { SecurityScreen } from './SecurityScreen';
 export { SignupScreen } from './SignupScreen';
 export { SmsImportScreen } from './SmsImportScreen';
 export { StartAccountsScreen } from './StartAccountsScreen';

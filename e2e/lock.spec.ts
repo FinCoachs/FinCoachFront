@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 import { button, expect, signIn, test, text } from './fixtures';
-import { CODE } from './mockApi';
+import { CODE, PASSWORD } from './mockApi';
 
 const press = async (app: Page, code: string) => {
   for (const key of code) await app.getByRole('button', { name: key, exact: true }).click();
@@ -69,4 +69,90 @@ test('code oublié : la déconnexion efface le code', async ({ app }) => {
   await button(app, 'Se déconnecter').click();
   await expect(text(app, 'Votre argent, enfin sous contrôle.')).toBeVisible();
   expect(await app.evaluate(() => localStorage.getItem('appLock'))).toBeNull();
+});
+
+const openSecurity = async (app: Page) => {
+  await button(app, 'Ouvrir mon profil').click();
+  await button(app, 'Sécurité').click();
+};
+
+test('sécurité : code activé, demandé au lancement, puis retiré', async ({ app }) => {
+  await signIn(app);
+  await openSecurity(app);
+  const toggle = app.getByRole('switch', { name: /^Code de verrouillage/ });
+  await toggle.click();
+  await expect(text(app, 'Nouveau code')).toBeVisible();
+  await press(app, CODE);
+  await expect(text(app, 'Confirmez le code')).toBeVisible();
+  await press(app, '111111');
+  await expect(text(app, 'Les deux codes sont différents. Recommencez.')).toBeVisible();
+  await press(app, CODE);
+  await expect(text(app, 'Confirmez le code')).toBeVisible();
+  await press(app, CODE);
+  await expect(text(app, 'Code activé.')).toBeVisible();
+  await expect(toggle).toBeChecked();
+  // Le code lui-même n'est écrit nulle part
+  expect(await app.evaluate(() => localStorage.getItem('appLock'))).not.toContain(CODE);
+
+  await button(app, 'Délai, 2 minutes').click();
+  await app.getByRole('radio', { name: 'Immédiat' }).click();
+  await expect(button(app, 'Délai, Immédiat')).toBeVisible();
+  await setHidden(app, true);
+  await setHidden(app, false);
+  await expect(text(app, 'Saisissez votre code')).toBeVisible();
+  await press(app, CODE);
+  await expect(text(app, 'Appareils connectés')).toBeVisible();
+
+  await toggle.click();
+  await expect(text(app, 'Code actuel')).toBeVisible();
+  await press(app, '111111');
+  await expect(text(app, /Code incorrect. Il reste 4.essais/)).toBeVisible();
+  await press(app, CODE);
+  await expect(text(app, 'Code retiré.')).toBeVisible();
+  await expect(toggle).not.toBeChecked();
+  expect(await app.evaluate(() => localStorage.getItem('appLock'))).toBeNull();
+});
+
+test('sécurité : identité vérifiée, mot de passe modifié, appareils déconnectés', async ({ app, api }) => {
+  api.user.a_mot_de_passe = true;
+  api.devices = [
+    { id: 'd-2', nom: 'Tecno Spark 20', actuel: false, actif_le: '2026-06-14T21:40:00' },
+    { id: 'd-1', nom: 'Samsung Galaxy A15', actuel: true, actif_le: null },
+    { id: 'd-3', nom: 'iPhone 12', actuel: false, actif_le: '2026-06-02T08:00:00' },
+    { id: 'd-4', nom: 'Itel A70', actuel: false, actif_le: null },
+  ];
+  await signIn(app);
+  await openSecurity(app);
+  await expect(text(app, 'Actif hier à 21:40')).toBeVisible();
+  await button(app, 'Déconnecter Tecno Spark 20').click();
+  await app.getByRole('button', { name: 'Déconnecter', exact: true }).click();
+  await expect(text(app, 'Appareil déconnecté.')).toBeVisible();
+  await button(app, 'Déconnecter tous les autres').click();
+  await expect(text(app, /Déconnecter 2.appareils/)).toBeVisible();
+  await app.getByRole('button', { name: 'Déconnecter', exact: true }).click();
+  await expect(text(app, /2.appareils déconnectés/)).toBeVisible();
+  expect(api.devices.map((d) => d.id)).toEqual(['d-1']);
+
+  await app.getByRole('switch', { name: /^Code de verrouillage/ }).click();
+  const password = app.getByLabel('Mot de passe', { exact: true });
+  await password.fill('mauvais');
+  await button(app, 'Continuer').click();
+  await expect(text(app, 'Mot de passe incorrect. Vérifiez-le.')).toBeVisible();
+  await password.fill(PASSWORD);
+  await button(app, 'Continuer').click();
+  await expect(text(app, 'Nouveau code')).toBeVisible();
+  await button(app, 'Fermer').click();
+
+  await button(app, 'Modifier le mot de passe').click();
+  await app.getByLabel('Mot de passe actuel').fill('mauvais');
+  await app.getByLabel('Nouveau mot de passe').fill('zemi');
+  await button(app, 'Enregistrer le mot de passe').click();
+  await expect(text(app, /Il manque 4.caractères/)).toBeVisible();
+  await app.getByLabel('Nouveau mot de passe').fill('zemidjan-2026');
+  await button(app, 'Enregistrer le mot de passe').click();
+  await expect(text(app, 'Mot de passe incorrect. Vérifiez-le.')).toBeVisible();
+  await app.getByLabel('Mot de passe actuel').fill(PASSWORD);
+  await button(app, 'Enregistrer le mot de passe').click();
+  await expect(text(app, 'Mot de passe modifié.')).toBeVisible();
+  expect(api.password).toBe('zemidjan-2026');
 });

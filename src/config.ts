@@ -16,5 +16,7 @@ export const PRIVACY_URL = process.env.EXPO_PUBLIC_PRIVACY_URL || '';
 /** Clé publique d'envoi des rapports de plantage. Vide : aucun rapport. */
 export const SENTRY_DSN = process.env.EXPO_PUBLIC_SENTRY_DSN || '';
 
+export const APP_VERSION = Constants.expoConfig?.version ?? '1.0.0';
+
 export const EAS_PROJECT_ID =
   Constants.easConfig?.projectId ?? Constants.expoConfig?.extra?.eas?.projectId ?? null;

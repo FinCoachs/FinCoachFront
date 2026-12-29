@@ -239,7 +239,12 @@ test('déconnexion : aucun jeton ne reste sur l’appareil', async ({ app }) => 
   await signIn(app);
   await button(app, 'Ouvrir mon profil').click();
   await button(app, 'Se déconnecter').click();
-  await app.getByRole('alert').getByRole('button', { name: 'Se déconnecter' }).click();
+  await expect(text(app, 'Se déconnecter ?')).toBeVisible();
+  await button(app, 'Rester connecté').click();
+  await expect(text(app, 'Se déconnecter ?')).toBeHidden();
+  await button(app, 'Se déconnecter').click();
+  await expect(text(app, 'Se déconnecter ?')).toBeVisible();
+  await app.getByRole('button', { name: 'Se déconnecter' }).last().click();
   await expect(text(app, 'Votre argent, enfin sous contrôle.')).toBeVisible();
   expect(await app.evaluate(() => JSON.stringify(localStorage))).not.toContain('jeton-de-test');
 });

@@ -87,7 +87,7 @@ export const SettingRow = ({
       style={styles.row}
     >
       {icon && <Icon name={icon} color={iconColor} />}
-      <View style={styles.text}>
+      <View style={value ? styles.textWithValue : styles.text}>
         <Txt color={disabled ? 'textSecondary' : color}>{label}</Txt>
         {!!detail && (
           <Txt type="small" color="textSecondary">
@@ -96,7 +96,7 @@ export const SettingRow = ({
         )}
       </View>
       {!!value && (
-        <Txt type="small" color="textSecondary">
+        <Txt type="small" color="textSecondary" align="right" style={styles.value}>
           {value}
         </Txt>
       )}
@@ -111,6 +111,9 @@ export const SettingRow = ({
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, paddingVertical: 8 },
   text: { flex: 1, minWidth: 0 },
+  // Le libellé garde ses mots entiers : c'est la valeur qui passe à la ligne
+  textWithValue: { flexGrow: 1, flexShrink: 0, maxWidth: '70%' },
+  value: { flexShrink: 1 },
   track: { width: 48, height: 32, borderWidth: 2, borderRadius: RADIUS.full, padding: 2 },
   thumb: {
     width: 24,

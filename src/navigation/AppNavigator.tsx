@@ -14,6 +14,7 @@ import {
   TransferScreen,
   AlertsScreen,
   CategoryScreen,
+  CoachConsentScreen,
   FinancialProfileScreen,
   ForgotPasswordScreen,
   LoginScreen,
@@ -93,6 +94,11 @@ const SIGNED_IN_SCREENS = (
     <Stack.Screen name="ProfileInfo" component={ProfileInfoScreen} />
     <Stack.Screen name="FinancialProfile" component={FinancialProfileScreen} />
     <Stack.Screen name="Security" component={SecurityScreen} />
+    <Stack.Screen
+      name="CoachConsent"
+      component={CoachConsentScreen}
+      options={{ animation: 'slide_from_bottom' }}
+    />
     <Stack.Screen name="Recommandations" component={RecommandationsScreen} />
     <Stack.Screen name="Reports" component={ReportsScreen} />
     <Stack.Screen name="Alerts" component={AlertsScreen} />

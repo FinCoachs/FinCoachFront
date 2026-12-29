@@ -108,6 +108,8 @@ const createState = () => {
     refusedCategory: '',
     /** Appareils connectés, si le serveur sait les lister. */
     devices: null as ApiDevice[] | null,
+    /** Autorisations reçues : coach, sms. */
+    consents: {} as Record<string, boolean>,
     /** Dernier profil financier reçu. */
     profile: null as Record<string, string | null> | null,
     /** Secondes d'attente imposées après trop d'essais. */
@@ -273,6 +275,9 @@ export const mockApi = async (page: Page) => {
         return body.password === state.password
           ? json({ success: true })
           : json({ message: 'Refusé', errors: { password: ['Mot de passe incorrect.'] } }, 422);
+      case 'POST /user/consentements':
+        state.consents[body.type] = body.accorde;
+        return json({ success: true });
       case 'PATCH /user/profil':
         state.profile = body.profil && JSON.parse(body.profil);
         state.user.profil = body.profil;

@@ -23,8 +23,7 @@ export const useCodeStep = <T>({ send, verify, onVerified }: Options<T>) => {
   const [sending, setSending] = useState(false);
   /** Code expiré ou trop d'essais : il en faut un nouveau. */
   const [spent, setSpent] = useState(false);
-  const [resendAt, setResendAt] = useState(() => Date.now() + RESEND_AFTER);
-  const wait = useCountdown(resendAt);
+  const countdown = useCountdown(RESEND_AFTER);
 
   const write = async (next: string) => {
     if (checking || spent) return;
@@ -52,7 +51,7 @@ export const useCodeStep = <T>({ send, verify, onVerified }: Options<T>) => {
       setCode('');
       setError('');
       setSpent(false);
-      setResendAt(Date.now() + RESEND_AFTER);
+      countdown.start(RESEND_AFTER);
       showToast({ text: 'Code renvoyé.' });
     } catch (e) {
       logError('code', e);
@@ -69,7 +68,7 @@ export const useCodeStep = <T>({ send, verify, onVerified }: Options<T>) => {
     checking,
     sending,
     /** Secondes avant de pouvoir redemander un code. */
-    wait: spent ? 0 : wait,
+    wait: spent ? 0 : countdown.left,
     resend,
   };
 };
